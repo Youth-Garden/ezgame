@@ -397,6 +397,19 @@ class SoundManager {
   public playTimerWarning() {
     this.playTimerTickSound();
   }
+
+  public play(name: "place" | "forbidden" | "click" | "move" | "win" | "lose" | string) {
+    if (!this.enabled) return;
+    if (name === "place" || name === "move") {
+      this.playPieceDropSound();
+    } else if (name === "forbidden" || name === "lose") {
+      this.playLoseTone();
+    } else if (name === "win") {
+      this.playWinFanfare();
+    } else {
+      this.playClick();
+    }
+  }
 }
 
 export const sounds = new SoundManager();

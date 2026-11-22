@@ -16,6 +16,7 @@ This guide specifies the mandatory frontend engineering standards, design system
 5. Portal System: Overlays, modals, and dialogs must use `usePortal` or `usePortalWithoutBackdrop` via `@/shared/components/portal`. Do not mount local overlays deep in the component tree.
 6. Layout Shifts: Never introduce vertical layout shift when action buttons appear or disappear. Wrap tools in fixed height containers (e.g. `h-8`).
 7. Routes: Use `RouteEnum` and `formatUrl` for navigation. No hardcoded URL strings.
+8. Mandatory Documentation Sync: Whenever UI behavior, routing, component contracts, dialog workflows, or game logic are modified, the corresponding documentation in `docs/` (such as `docs/design-system.md`, `docs/games/[game].md`, or `docs/codegraph.md`) MUST be updated in the same change set.
 
 ## Directory Layout in `src/features/[module]/`
 

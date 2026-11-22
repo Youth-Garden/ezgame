@@ -36,6 +36,17 @@ export const ANIMAL_NAMES_VI: Record<AnimalType, string> = {
   [AnimalType.ELEPHANT]: "Voi",
 };
 
+export const ANIMAL_SVG_PATHS: Record<AnimalType, string> = {
+  [AnimalType.RAT]: "/games/animal-chess/rat.png",
+  [AnimalType.CAT]: "/games/animal-chess/cat.png",
+  [AnimalType.WOLF]: "/games/animal-chess/wolf.png",
+  [AnimalType.DOG]: "/games/animal-chess/dog.png",
+  [AnimalType.LEOPARD]: "/games/animal-chess/leopard.png",
+  [AnimalType.TIGER]: "/games/animal-chess/tiger.png",
+  [AnimalType.LION]: "/games/animal-chess/lion.png",
+  [AnimalType.ELEPHANT]: "/games/animal-chess/elephant.png",
+};
+
 // Check if a cell is river
 // River spans row 3, 4, 5 and cols 1, 2 and 4, 5
 export function isRiver(row: number, col: number): boolean {

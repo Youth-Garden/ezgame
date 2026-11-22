@@ -13,15 +13,11 @@ import {
   hasAnyLegalMoves,
   isGeneralInCheck,
 } from "../utils/xiangqi-rules";
-import { GameWinner, PlayerRole, RealtimeEventType, type RealtimeEvent } from "@/shared/types/room";
+import { GameWinner, PlayerRole, RealtimeEventType } from "@/shared/types/room";
+import { type UseGameEngineParams } from "@/shared/types/engine";
 import { sounds } from "@/shared/lib/sound-effects";
 
-interface UseXiangqiGameProps {
-  myRole: PlayerRole;
-  sendEvent: (event: RealtimeEvent) => Promise<unknown>;
-  onShowResultDialog: (winner: GameWinner) => void;
-  onDismissResultDialog: () => void;
-}
+export type UseXiangqiGameProps = UseGameEngineParams<GameWinner>;
 
 export function useXiangqiGame({
   myRole,
@@ -65,7 +61,7 @@ export function useXiangqiGame({
     setCapturedByRed([]);
     setCapturedByBlack([]);
     setWinner(null);
-    onDismissResultDialog();
+    onDismissResultDialog?.();
     sounds.playRematchSound();
   }, [onDismissResultDialog]);
 

@@ -49,91 +49,97 @@ export function ChessBoard({
 
   return (
     <div className="w-full flex flex-col items-center select-none">
-      {/* Board Outer Card - Minimalist Clean Style matching Caro and Xiangqi */}
-      <div className="p-2 sm:p-3.5 rounded-3xl bg-card border border-border/50 shadow-[0_2px_8px_rgba(15,23,42,0.04),0_16px_36px_rgba(15,23,42,0.08)] max-w-full flex flex-col items-center">
-        {/* 8x8 Grid Container - Responsive sizing that scales up on desktop and fullscreen */}
-        <div className="relative w-[min(90vw,min(calc(100vh-210px),580px))] aspect-square grid grid-cols-8 grid-rows-8 rounded-2xl overflow-hidden border border-slate-300 dark:border-neutral-800 shadow-md">
-          {displayedBoard.map((rowSquares, rowIndex) => {
-            return rowSquares.map((cell, colIndex) => {
-              const file = filesList[colIndex];
-              const rank = ranksList[rowIndex];
-              const squareName = `${file}${rank}` as Square;
+      {/* 3D Handcrafted Birch Wood Board: Matches Caro, Xiangqi and Animal Chess standards */}
+      <div
+        className="w-full p-2.5 sm:p-4 rounded-3xl border-4 border-[#C89B6D] shadow-[0_20px_40px_rgba(0,0,0,0.22),0_4px_10px_rgba(0,0,0,0.1),inset_0_2px_4px_rgba(255,255,255,0.7),inset_0_-2px_4px_rgba(150,90,40,0.2)] flex flex-col items-center relative overflow-hidden"
+        style={{
+          backgroundImage: "url('/textures/wood-birch.png')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        {/* Recessed Inner 8x8 Chess Stage with rich wooden bezel */}
+        <div className="w-full p-1 sm:p-1.5 rounded-2xl border-2 border-[#A67848] shadow-[inset_0_3px_8px_rgba(0,0,0,0.3)] flex flex-col items-center overflow-hidden relative">
+          {/* 8x8 Grid Container */}
+          <div className="relative w-full aspect-square grid grid-cols-8 grid-rows-8 overflow-hidden rounded-xl">
+            {displayedBoard.map((rowSquares, rowIndex) => {
+              return rowSquares.map((cell, colIndex) => {
+                const file = filesList[colIndex];
+                const rank = ranksList[rowIndex];
+                const squareName = `${file}${rank}` as Square;
 
-              const actualFileIdx = FILES.indexOf(file);
-              const actualRankIdx = 8 - parseInt(rank, 10);
-              const isLight = (actualFileIdx + actualRankIdx) % 2 === 0;
+                const actualFileIdx = FILES.indexOf(file);
+                const actualRankIdx = 8 - parseInt(rank, 10);
+                const isLight = (actualFileIdx + actualRankIdx) % 2 === 0;
 
-              const isSelected = selectedSquare === squareName;
-              const isValidTarget = validTargetsSet.has(squareName);
-              const isLastMoveSquare =
-                lastMove && (lastMove.from === squareName || lastMove.to === squareName);
-              const isChecked = isCheckSquare === squareName;
+                const isSelected = selectedSquare === squareName;
+                const isValidTarget = validTargetsSet.has(squareName);
+                const isLastMoveSquare =
+                  lastMove && (lastMove.from === squareName || lastMove.to === squareName);
+                const isChecked = isCheckSquare === squareName;
 
-              const showFileCoord = rowIndex === 7;
-              const showRankCoord = colIndex === 0;
+                const showFileCoord = rowIndex === 7;
+                const showRankCoord = colIndex === 0;
 
-              return (
-                <div
-                  key={squareName}
-                  onClick={() => !disabled && onSquareClick(squareName)}
-                  className={`relative flex items-center justify-center cursor-pointer transition-colors ${
-                    isLight
-                      ? "bg-[#EEEED2] dark:bg-[#E2D6B5]"
-                      : "bg-[#769656] dark:bg-[#738A53]"
-                  } ${isSelected ? "!bg-[#BACA44]" : ""} ${
-                    isLastMoveSquare && !isSelected ? "!bg-[#F5F682]/70" : ""
-                  } ${isChecked ? "!bg-rose-500/80" : ""}`}
-                >
-                  {/* Rank number coordinate (top left of cell) */}
-                  {showRankCoord && (
-                    <span
-                      className={`absolute top-0.5 left-1 text-[9px] sm:text-[11px] font-bold font-mono pointer-events-none ${
-                        isLight
-                          ? "text-[#769656] dark:text-[#738A53]"
-                          : "text-[#EEEED2] dark:text-[#E2D6B5]"
-                      }`}
-                    >
-                      {rank}
-                    </span>
-                  )}
+                return (
+                  <div
+                    key={squareName}
+                    onClick={() => !disabled && onSquareClick(squareName)}
+                    className={`relative flex items-center justify-center cursor-pointer transition-colors ${
+                      isLight
+                        ? "bg-[#F7EBD4]/95 text-[#8B5A2B]"
+                        : "bg-[#B58863] text-[#F7EBD4]"
+                    } ${isSelected ? "!bg-[#D6A054]" : ""} ${
+                      isLastMoveSquare && !isSelected ? "!bg-[#E8C582]/85" : ""
+                    } ${isChecked ? "!bg-rose-500/80" : ""}`}
+                  >
+                    {/* Rank number coordinate (top left of cell) */}
+                    {showRankCoord && (
+                      <span
+                        className={`absolute top-0.5 left-1 text-[9px] sm:text-[11px] font-bold font-mono pointer-events-none select-none ${
+                          isLight ? "text-[#8B5A2B]/70" : "text-[#F7EBD4]/75"
+                        }`}
+                      >
+                        {rank}
+                      </span>
+                    )}
 
-                  {/* File letter coordinate (bottom right of cell) */}
-                  {showFileCoord && (
-                    <span
-                      className={`absolute bottom-0.5 right-1 text-[9px] sm:text-[11px] font-bold font-mono pointer-events-none ${
-                        isLight
-                          ? "text-[#769656] dark:text-[#738A53]"
-                          : "text-[#EEEED2] dark:text-[#E2D6B5]"
-                      }`}
-                    >
-                      {file}
-                    </span>
-                  )}
+                    {/* File letter coordinate (bottom right of cell) */}
+                    {showFileCoord && (
+                      <span
+                        className={`absolute bottom-0.5 right-1 text-[9px] sm:text-[11px] font-bold font-mono pointer-events-none select-none ${
+                          isLight ? "text-[#8B5A2B]/70" : "text-[#F7EBD4]/75"
+                        }`}
+                      >
+                        {file}
+                      </span>
+                    )}
 
-                  {/* Chess Piece */}
-                  {cell && (
-                    <div className="w-[84%] h-[84%] relative z-10 flex items-center justify-center transition-transform hover:scale-105 active:scale-95 drop-shadow-sm">
-                      <ChessPieceView
-                        type={cell.type as ChessPieceType}
-                        color={cell.color as ChessPieceColor}
-                      />
-                    </div>
-                  )}
+                    {/* Chess Piece */}
+                    {cell && (
+                      <div className="w-[84%] h-[84%] relative z-10 flex items-center justify-center transition-transform hover:scale-105 active:scale-95 drop-shadow-sm">
+                        <ChessPieceView
+                          type={cell.type as ChessPieceType}
+                          color={cell.color as ChessPieceColor}
+                        />
+                      </div>
+                    )}
 
-                  {/* Valid Target Move Hint */}
-                  {isValidTarget && (
-                    <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
-                      {cell ? (
-                        <div className="w-full h-full border-4 sm:border-[5px] border-black/25 rounded-full scale-90 animate-pulse" />
-                      ) : (
-                        <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 bg-black/20 rounded-full" />
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            });
-          })}
+                    {/* Valid Target Move Hint */}
+                    {isValidTarget && (
+                      <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+                        {cell ? (
+                          <div className="w-full h-full border-4 sm:border-[5px] border-amber-900/40 rounded-full scale-90 animate-pulse" />
+                        ) : (
+                          <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 bg-amber-900/30 rounded-full" />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              });
+            })}
+          </div>
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import {
   useSyncNetwork,
   useSyncPlayerProfile,
   useSyncAudioGesture,
+  useSyncDialogRoute,
 } from "./hooks";
 
 /**
@@ -13,7 +14,7 @@ import {
  *
  * Centralizes all global synchronization, network detection,
  * theme management, player profile initialization, Web Audio gesture unlocking,
- * and lifecycle events without cluttering UI.
+ * URL dialog routing, and lifecycle events without cluttering UI.
  */
 export function Updater() {
   useSyncLocale();
@@ -21,6 +22,7 @@ export function Updater() {
   useSyncNetwork();
   useSyncPlayerProfile();
   useSyncAudioGesture();
+  useSyncDialogRoute();
 
   return null;
 }

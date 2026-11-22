@@ -7,6 +7,7 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   errorMessage?: string;
   rightElement?: React.ReactNode;
   containerClassName?: string;
+  inputSize?: "default" | "sm" | "lg";
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -18,6 +19,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       rightElement,
       className = "",
       containerClassName = "",
+      inputSize = "default",
       type = "text",
       id,
       ...props
@@ -27,6 +29,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const generatedId = React.useId();
     const inputId = id || generatedId;
 
+    const sizeStyles = {
+      sm: "h-9 px-3 text-xs rounded-xl",
+      default: "h-10 px-3.5 text-xs sm:text-sm rounded-xl",
+      lg: "h-11 px-4 text-sm rounded-2xl",
+    };
+
     const inputNode = (
       <div className="relative w-full flex items-center">
         <input
@@ -34,15 +42,16 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           type={type}
           ref={ref}
           className={cn(
-            "w-full px-3.5 py-2.5 rounded-2xl bg-secondary text-foreground placeholder:text-muted-foreground text-xs outline-none border-none focus:ring-1.5 focus:ring-primary transition-all",
-            rightElement && "pr-10",
+            "w-full bg-secondary text-foreground placeholder:text-muted-foreground/60 placeholder:font-normal outline-none border-none focus:ring-1.5 focus:ring-primary transition-all font-normal",
+            sizeStyles[inputSize],
+            rightElement && "pr-11",
             error && "focus:ring-destructive text-destructive",
             className
           )}
           {...props}
         />
         {rightElement && (
-          <div className="absolute right-2.5 flex items-center justify-center">
+          <div className="absolute right-1 sm:right-1.5 flex items-center justify-center">
             {rightElement}
           </div>
         )}

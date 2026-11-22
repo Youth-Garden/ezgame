@@ -1,3 +1,8 @@
+import {
+  type BoardPosition,
+  type BasePiece,
+} from "@/shared/types/board";
+
 export enum ChessPieceColor {
   WHITE = "w",
   BLACK = "b",
@@ -12,15 +17,9 @@ export enum ChessPieceType {
   KING = "k",
 }
 
-export interface ChessPiece {
-  type: ChessPieceType;
-  color: ChessPieceColor;
-}
+export type ChessPiece = BasePiece<ChessPieceColor, ChessPieceType>;
 
-export interface SquareCoord {
-  row: number; // 0 to 7
-  col: number; // 0 to 7
-}
+export type SquareCoord = BoardPosition;
 
 export interface ChessMovePayload {
   from: string; // e.g. "e2"

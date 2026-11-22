@@ -3,25 +3,12 @@
 import { useTranslations } from "next-intl";
 import { GameScoreboard } from "@/shared/components/game-scoreboard";
 import { Badge } from "@/shared/components/ui/badge";
-import { GameWinner, PlayerRole } from "@/shared/types/room";
-import { type PlayerProfile } from "@/shared/hooks/use-player-profile";
+import { PlayerRole } from "@/shared/types/room";
+import { type BaseGameScoreboardProps } from "@/shared/types/scoreboard";
 import { ChessPieceColor, ChessPieceType } from "../types";
 import { PIECE_SYMBOLS } from "../utils/chess-display";
 
-interface ChessScoreboardProps {
-  myRole: PlayerRole;
-  myProfile?: PlayerProfile;
-  opponentProfile?: {
-    name: string;
-    avatarUrl: string;
-    role: PlayerRole;
-  } | null;
-  currentTurn: PlayerRole.X | PlayerRole.O;
-  isOpponentOnline: boolean;
-  timeLeft: number;
-  timeFraction: number;
-  isTimerWarning: boolean;
-  winner: GameWinner | null;
+export interface ChessScoreboardProps extends BaseGameScoreboardProps<PlayerRole.X | PlayerRole.O> {
   isInCheckColor: ChessPieceColor | null;
   capturedWhite: ChessPieceType[]; // Pieces captured from White
   capturedBlack: ChessPieceType[]; // Pieces captured from Black

@@ -1,5 +1,4 @@
-import { GameWinner } from "@/shared/types/room";
-
+import { GameWinner } from "@/shared/types";
 export { GameWinner };
 
 export enum CaroPlayer {

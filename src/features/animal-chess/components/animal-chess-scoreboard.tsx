@@ -1,27 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { GameScoreboard } from "@/shared/components/game-scoreboard";
 import { Badge } from "@/shared/components/ui/badge";
-import { GameWinner, PlayerRole } from "@/shared/types/room";
-import { type PlayerProfile } from "@/shared/hooks/use-player-profile";
+import { PlayerRole } from "@/shared/types/room";
+import { type BaseGameScoreboardProps } from "@/shared/types/scoreboard";
 import { AnimalColor, AnimalType } from "../types";
-import { ANIMAL_EMOJIS } from "../utils/animal-chess-rules";
+import { ANIMAL_NAMES_VI, ANIMAL_SVG_PATHS } from "../utils/animal-chess-rules";
 
-interface AnimalChessScoreboardProps {
-  myRole: PlayerRole;
-  myProfile?: PlayerProfile;
-  opponentProfile?: {
-    name: string;
-    avatarUrl: string;
-    role: PlayerRole;
-  } | null;
-  currentTurn: PlayerRole.X | PlayerRole.O;
-  isOpponentOnline: boolean;
-  timeLeft: number;
-  timeFraction: number;
-  isTimerWarning: boolean;
-  winner: GameWinner | null;
+export interface AnimalChessScoreboardProps extends BaseGameScoreboardProps<PlayerRole.X | PlayerRole.O> {
   capturedByBlue: AnimalType[]; // Captured from Red
   capturedByRed: AnimalType[];  // Captured from Blue
 }
@@ -36,19 +24,28 @@ function CapturedAnimalsList({
   if (pieces.length === 0) return null;
 
   return (
-    <div className="flex items-center gap-0.5 overflow-hidden max-w-[75px] xs:max-w-[90px] sm:max-w-[120px]">
+    <div className="flex items-center gap-1 overflow-hidden max-w-[85px] xs:max-w-[100px] sm:max-w-[130px]">
       {pieces.slice(-5).map((type, idx) => (
-        <span
+        <div
           key={idx}
-          className={`text-xs sm:text-sm drop-shadow-xs select-none ${
-            color === AnimalColor.BLUE ? "text-blue-500" : "text-rose-500"
+          className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full p-0.5 shrink-0 shadow-xs ${
+            color === AnimalColor.BLUE
+              ? "bg-sky-500/80 ring-1 ring-sky-300"
+              : "bg-rose-500/80 ring-1 ring-rose-300"
           }`}
+          title={ANIMAL_NAMES_VI[type]}
         >
-          {ANIMAL_EMOJIS[type]}
-        </span>
+          <Image
+            src={ANIMAL_SVG_PATHS[type]}
+            alt={ANIMAL_NAMES_VI[type]}
+            width={16}
+            height={16}
+            className="w-full h-full object-contain pointer-events-none"
+          />
+        </div>
       ))}
       {pieces.length > 5 && (
-        <span className="text-[10px] font-bold text-muted-foreground ml-0.5">
+        <span className="text-[10px] font-black text-muted-foreground ml-0.5">
           +{pieces.length - 5}
         </span>
       )}
@@ -107,7 +104,7 @@ export function AnimalChessScoreboard({
             size="sm"
             className="shrink-0 font-bold px-1.5 py-0.5"
           >
-            <span>{isBlue ? `${t("blue")} (🦁)` : `${t("red")} (🐯)`}</span>
+            <span>{isBlue ? t("blue") : t("red")}</span>
           </Badge>
         }
       >
@@ -117,17 +114,17 @@ export function AnimalChessScoreboard({
       {/* Center: Turn Info */}
       <GameScoreboard.Center
         isWaiting={!isOpponentOnline && !isGameFinished}
-        waitingText={t("waitingForOpponent")}
+        waitingText={t("waiting")}
         turnText={
           isGameFinished ? (
             <span className="text-xs font-bold text-muted-foreground">
-              {t("matchOver", { defaultMessage: "Kết thúc" })}
+              {t("matchOver")}
             </span>
           ) : (
             <Badge
               variant={isMyTurn ? "success" : "secondary"}
               size="sm"
-              className={`whitespace-nowrap text-[9px] sm:text-[11px] px-2 sm:px-3 ${
+              className={`whitespace-nowrap text-[10px] sm:text-xs font-bold px-2 sm:px-2.5 ${
                 isMyTurn ? "animate-pulse" : ""
               }`}
             >
@@ -156,7 +153,7 @@ export function AnimalChessScoreboard({
             size="sm"
             className="shrink-0 font-bold px-1.5 py-0.5"
           >
-            <span>{!isBlue ? `${t("blue")} (🦁)` : `${t("red")} (🐯)`}</span>
+            <span>{!isBlue ? t("blue") : t("red")}</span>
           </Badge>
         }
       >

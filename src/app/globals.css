@@ -23,6 +23,7 @@
   --destructive: #ff3434;
   --destructive-foreground: #ffffff;
   --border: transparent;
+  --card-border: rgba(15, 23, 42, 0.08);
   --input: transparent;
   --ring: #3280ff;
   --chart-1: #3280ff;
@@ -38,10 +39,7 @@
   --sidebar-accent-foreground: #0830a0;
   --sidebar-border: #e4e7ec;
   --sidebar-ring: #3280ff;
-  --font-sans: var(--font-sans), system-ui, sans-serif;
-  --font-game: var(--font-sans), system-ui, sans-serif;
   --font-serif: Source Serif 4, serif;
-  --font-mono: var(--font-mono), monospace;
   --radius: 1.15rem;
   --shadow-x: 0;
   --shadow-y: 1px;
@@ -82,6 +80,7 @@
   --destructive: #ff3434;
   --destructive-foreground: #ffffff;
   --border: #27272a;
+  --card-border: rgba(255, 255, 255, 0.07);
   --input: #27272a;
   --ring: #3280ff;
   --chart-1: #5ba4ff;
@@ -97,10 +96,7 @@
   --sidebar-accent-foreground: #bedbff;
   --sidebar-border: #404040;
   --sidebar-ring: #3280ff;
-  --font-sans: var(--font-sans), system-ui, sans-serif;
-  --font-game: var(--font-sans), system-ui, sans-serif;
   --font-serif: Source Serif 4, serif;
-  --font-mono: var(--font-mono), monospace;
   --radius: 1.15rem;
   --shadow-x: 0;
   --shadow-y: 1px;
@@ -139,6 +135,7 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-card-border: var(--card-border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
@@ -155,9 +152,9 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: var(--font-sans);
-  --font-game: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-sans: var(--font-sans), "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-game: var(--font-sans), "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono), monospace;
   --font-serif: var(--font-serif);
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -252,6 +249,7 @@
 /* Responsive root rem unit scaling across display widths */
 html {
   font-size: 16px;
+  scrollbar-gutter: stable;
 }
 
 /* Medium-Large screens & Laptops (tăng nhẹ từ 1280px để các thành phần nở đều) */
@@ -273,6 +271,44 @@ html {
   html {
     font-size: 19.5px;
   }
+}
+
+/* Subtle Page Scale Entrance and Exit */
+@keyframes stage-scale-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes stage-scale-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.animate-stage-scale {
+  animation: stage-scale-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.animate-stage-scale-out {
+  animation: stage-scale-out 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  pointer-events: none;
 }
 
 /* Default Mobile: Bottom sheet slide from bottom screen edge */

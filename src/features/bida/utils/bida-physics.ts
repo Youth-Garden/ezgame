@@ -2,25 +2,29 @@ import { BidaBall, BidaBallType } from "../types";
 
 export const TABLE_WIDTH = 840;
 export const TABLE_HEIGHT = 440;
-export const CUSHION_WIDTH = 42;
+// Exact cushion thicknesses matching the authoritative 3D GLB table model:
+// Left/Right short rails thickness is 62.8px (play area X from 62.8 to 777.2)
+// Top/Bottom long rails thickness is 37.8px (play area Y from 37.8 to 402.2)
+export const CUSHION_WIDTH = 62.8; // Left/Right cushion thickness
+export const CUSHION_HEIGHT = 37.8; // Top/Bottom cushion thickness
 export const BALL_RADIUS = 13.5;
 export const POCKET_RADIUS = 28;
 
 export const PLAY_AREA = {
   left: CUSHION_WIDTH,
   right: TABLE_WIDTH - CUSHION_WIDTH,
-  top: CUSHION_WIDTH,
-  bottom: TABLE_HEIGHT - CUSHION_WIDTH,
+  top: CUSHION_HEIGHT,
+  bottom: TABLE_HEIGHT - CUSHION_HEIGHT,
 };
 
-// 6 Tournament Pocket Positions with realistic inset into table pockets
+// 6 Tournament Pocket Positions with exact alignment to 3D table model pockets
 export const POCKETS = [
-  { id: "TL", x: 42, y: 42, radius: 28 }, // Top-Left Corner
-  { id: "TC", x: 420, y: 30, radius: 26 }, // Top-Center Side Pocket
-  { id: "TR", x: 798, y: 42, radius: 28 }, // Top-Right Corner
-  { id: "BL", x: 42, y: 398, radius: 28 }, // Bottom-Left Corner
-  { id: "BC", x: 420, y: 410, radius: 26 }, // Bottom-Center Side Pocket
-  { id: "BR", x: 798, y: 398, radius: 28 }, // Bottom-Right Corner
+  { id: "TL", x: 31.8, y: 13.0, radius: 28 }, // Top-Left Corner
+  { id: "TC", x: 420.0, y: 5.1, radius: 26 }, // Top-Center Side Pocket
+  { id: "TR", x: 807.9, y: 14.0, radius: 28 }, // Top-Right Corner
+  { id: "BL", x: 31.8, y: 427.0, radius: 28 }, // Bottom-Left Corner
+  { id: "BC", x: 420.0, y: 434.9, radius: 26 }, // Bottom-Center Side Pocket
+  { id: "BR", x: 807.9, y: 426.0, radius: 28 }, // Bottom-Right Corner
 ];
 
 // Color definitions matching official billiard ball specs

@@ -58,3 +58,9 @@ src/features/[game]/
   - LocalStorage: `player_profile`, `locale`
   - SessionStorage: `client_id`, `role_${roomCode}`
   - Cookies: `theme`, `NEXT_LOCALE`
+
+## 6. Mandatory Documentation Synchronization
+- Whenever game logic, rules, validation algorithms, turn timers, or realtime event payloads are modified:
+  1. Update the dedicated game documentation under `docs/games/[game].md`.
+  2. Update `docs/srs.md` and `docs/api.md` if realtime contracts or endpoints were affected.
+  3. Ensure code comments and documentation strictly follow plain-text English standards without decorative emojis.

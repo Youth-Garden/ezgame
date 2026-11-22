@@ -81,7 +81,7 @@ export function PlayerAvatar({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 sm:gap-3 transition-all duration-300 select-none",
+        "flex items-center gap-1.5 sm:gap-2.5 transition-all duration-300 select-none",
         isRight && "flex-row-reverse",
         isActiveTurn ? "scale-102 opacity-100" : "opacity-60"
       )}
@@ -148,7 +148,7 @@ export function PlayerAvatar({
         )}
       >
         {/* Name and optional beside badge */}
-        <div className="flex items-center gap-1 max-w-[70px] xs:max-w-[95px] sm:max-w-[150px] min-w-0">
+        <div className="flex items-center gap-1 max-w-[85px] xs:max-w-[110px] sm:max-w-[160px] min-w-0">
           {isRight && badgePosition === "beside" && subBadge}
           <span className="text-[11px] sm:text-xs font-bold text-foreground truncate min-w-0">
             {name || fallbackText}

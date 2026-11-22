@@ -1,6 +1,7 @@
 import Matter from "matter-js";
 import {
   BALL_RADIUS,
+  CUSHION_HEIGHT,
   CUSHION_WIDTH,
   POCKETS,
   TABLE_HEIGHT,
@@ -29,11 +30,11 @@ export interface MatterPoolSimulation {
 export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPoolSimulation {
   const { Engine, Bodies, Composite, Body, Events } = Matter;
 
-  // 1. Create Matter Engine with zero gravity (top-down 2D pool table)
+  // 1. Create Matter Engine with high iteration accuracy for pool rails & pockets
   const engine = Engine.create({
     gravity: { x: 0, y: 0, scale: 0 },
-    positionIterations: 8,
-    velocityIterations: 8,
+    positionIterations: 12,
+    velocityIterations: 12,
   });
 
   const world = engine.world;
@@ -135,29 +136,29 @@ export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPool
 
     let maxSpeed = 0;
 
-    // Hard boundary clamping: prevent any fast-moving ball from tunneling through cushion rails
+    // Hard boundary margins matching the 3D table model cushions
     const minX = CUSHION_WIDTH + BALL_RADIUS;
     const maxX = TABLE_WIDTH - CUSHION_WIDTH - BALL_RADIUS;
-    const minY = CUSHION_WIDTH + BALL_RADIUS;
-    const maxY = TABLE_HEIGHT - CUSHION_WIDTH - BALL_RADIUS;
+    const minY = CUSHION_HEIGHT + BALL_RADIUS;
+    const maxY = TABLE_HEIGHT - CUSHION_HEIGHT - BALL_RADIUS;
 
     ballsMap.forEach((body, ballId) => {
-      // Check if ball fell into any pocket first (generous pocket radius with smooth gravity drop)
+      // Check pocket drop with realistic funnel gravity pull
       let fellInPocket = false;
       for (let i = 0; i < POCKETS.length; i++) {
         const pocket = POCKETS[i];
         const dist = Math.hypot(body.position.x - pocket.x, body.position.y - pocket.y);
 
-        // Suction pull towards pocket center when ball enters the pocket throat
-        if (dist < pocket.radius * 1.5) {
-          const pullFactor = 0.0012;
-          const pullX = (pocket.x - body.position.x) * pullFactor;
-          const pullY = (pocket.y - body.position.y) * pullFactor;
+        // Funnel pull when entering pocket throat (within 1.7x radius)
+        if (dist < pocket.radius * 1.7) {
+          const pullFactor = 0.0035 * (1 - dist / (pocket.radius * 2.0));
+          const pullX = (pocket.x - body.position.x) * Math.max(0.0008, pullFactor);
+          const pullY = (pocket.y - body.position.y) * Math.max(0.0008, pullFactor);
           Body.applyForce(body, body.position, { x: pullX, y: pullY });
         }
 
-        // Pocket drop threshold: once ball center is within the pocket mouth (1.25x radius), pocket it cleanly
-        if (dist < pocket.radius * 1.25) {
+        // Pocket drop threshold: once ball center is within 1.35x pocket radius, ball drops cleanly into pocket
+        if (dist < pocket.radius * 1.35) {
           newlyPocketedIds.push(ballId);
           Composite.remove(world, body);
           ballsMap.delete(ballId);
@@ -171,45 +172,55 @@ export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPool
       const speed = Math.hypot(body.velocity.x, body.velocity.y);
       if (speed > maxSpeed) maxSpeed = speed;
 
-      // Force-stop tiny drifting to ensure crisp settling
-      if (speed < 0.12 && speed > 0) {
-        Body.setVelocity(body, { x: 0, y: 0 });
-        Body.setAngularVelocity(body, 0);
+      // Pure table felt rolling deceleration
+      if (speed > 0) {
+        if (speed < 0.15) {
+          Body.setVelocity(body, { x: 0, y: 0 });
+          Body.setAngularVelocity(body, 0);
+        } else {
+          // Linear deceleration across felt cloth
+          const decel = 0.988;
+          Body.setVelocity(body, { x: body.velocity.x * decel, y: body.velocity.y * decel });
+        }
       }
 
-      // Check if ball is near any of the 6 pockets; if near pocket mouth, do NOT clamp to cushion
+      // Hard boundary margins for catastrophic tunneling guard (deep outside the cushion rails)
+      const outerMinX = 25;
+      const outerMaxX = TABLE_WIDTH - 25;
+      const outerMinY = 15;
+      const outerMaxY = TABLE_HEIGHT - 15;
+
       const isNearAnyPocket = POCKETS.some((p) => {
-        return Math.hypot(body.position.x - p.x, body.position.y - p.y) < p.radius * 1.7;
+        return Math.hypot(body.position.x - p.x, body.position.y - p.y) < p.radius * 2.2;
       });
 
-      // Clamp ball strictly within cushion perimeter only when far from pocket mouths
       if (!isNearAnyPocket) {
-        if (body.position.x < minX) {
-          Body.setPosition(body, { x: minX, y: body.position.y });
-          if (body.velocity.x < 0) Body.setVelocity(body, { x: -body.velocity.x * 0.7, y: body.velocity.y });
-        } else if (body.position.x > maxX) {
-          Body.setPosition(body, { x: maxX, y: body.position.y });
-          if (body.velocity.x > 0) Body.setVelocity(body, { x: -body.velocity.x * 0.7, y: body.velocity.y });
+        if (body.position.x < outerMinX) {
+          Body.setPosition(body, { x: outerMinX, y: body.position.y });
+          if (body.velocity.x < 0) Body.setVelocity(body, { x: -body.velocity.x * 0.85, y: body.velocity.y });
+        } else if (body.position.x > outerMaxX) {
+          Body.setPosition(body, { x: outerMaxX, y: body.position.y });
+          if (body.velocity.x > 0) Body.setVelocity(body, { x: -body.velocity.x * 0.85, y: body.velocity.y });
         }
 
-        if (body.position.y < minY) {
-          Body.setPosition(body, { x: body.position.x, y: minY });
-          if (body.velocity.y < 0) Body.setVelocity(body, { x: body.velocity.x, y: -body.velocity.y * 0.7 });
-        } else if (body.position.y > maxY) {
-          Body.setPosition(body, { x: body.position.x, y: maxY });
-          if (body.velocity.y > 0) Body.setVelocity(body, { x: body.velocity.x, y: -body.velocity.y * 0.7 });
+        if (body.position.y < outerMinY) {
+          Body.setPosition(body, { x: body.position.x, y: outerMinY });
+          if (body.velocity.y < 0) Body.setVelocity(body, { x: body.velocity.x, y: -body.velocity.y * 0.85 });
+        } else if (body.position.y > outerMaxY) {
+          Body.setPosition(body, { x: body.position.x, y: outerMaxY });
+          if (body.velocity.y > 0) Body.setVelocity(body, { x: body.velocity.x, y: -body.velocity.y * 0.85 });
         }
       }
     });
 
-    if (maxSpeed < 0.12) {
+    if (maxSpeed < 0.15) {
       lowSpeedFrames += 1;
     } else {
       lowSpeedFrames = 0;
     }
 
-    // Still moving if maxSpeed is above threshold AND hasn't been low speed for 6 consecutive frames
-    const isStillMoving = maxSpeed > 0.12 && lowSpeedFrames < 6;
+    // Still moving if maxSpeed is above threshold AND hasn't been low speed for 5 consecutive frames
+    const isStillMoving = maxSpeed > 0.15 && lowSpeedFrames < 5;
 
     if (!isStillMoving) {
       // Crisp zeroing of all residual momentum
@@ -247,14 +258,15 @@ export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPool
     spinLinear = englishY;
 
     // Force magnitude scale proportional to power (0 to 100)
-    const forceMagnitude = (power / 100) * 0.065;
+    // Scaled up for authentic realistic break shots & solid pocketing impact
+    const forceMagnitude = (power / 100) * 0.125;
 
-    // Slight squirt effect (deflection when hitting off-center english)
-    const squirtAngle = cueAngle - (englishX * 0.035);
+    // Angle of force application directly matches the aimed line
+    const forceAngle = cueAngle;
 
     const force = {
-      x: Math.cos(squirtAngle) * forceMagnitude,
-      y: Math.sin(squirtAngle) * forceMagnitude,
+      x: Math.cos(forceAngle) * forceMagnitude,
+      y: Math.sin(forceAngle) * forceMagnitude,
     };
 
     Body.applyForce(cueBody, cueBody.position, force);

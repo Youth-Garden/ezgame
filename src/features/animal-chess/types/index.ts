@@ -1,3 +1,9 @@
+import {
+  type BoardPosition,
+  type BasePiece,
+  type BaseBoardMove,
+} from "@/shared/types/board";
+
 export enum AnimalColor {
   BLUE = "BLUE",
   RED = "RED",
@@ -21,22 +27,12 @@ export enum TerrainType {
   DEN = "DEN",
 }
 
-export interface AnimalPiece {
+export interface AnimalPiece extends BasePiece<AnimalColor, AnimalType> {
   id: string;
-  type: AnimalType;
-  color: AnimalColor;
 }
 
-export interface Position {
-  row: number; // 0 to 8 (9 rows total)
-  col: number; // 0 to 6 (7 cols total)
-}
+export type Position = BoardPosition;
 
-export interface AnimalMove {
-  from: Position;
-  to: Position;
-  piece: AnimalPiece;
-  captured?: AnimalPiece | null;
-}
+export type AnimalMove = BaseBoardMove<Position, AnimalPiece>;
 
 export type AnimalBoardState = (AnimalPiece | null)[][];

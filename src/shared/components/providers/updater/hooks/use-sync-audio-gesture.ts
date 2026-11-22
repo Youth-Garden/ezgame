@@ -1,7 +1,6 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import { sounds } from "@/shared/lib/sound-effects";
+import { useEffect } from 'react';
 
 /**
  * Headless Hook: Syncs browser user-gesture unlock for Web Audio API.
@@ -9,17 +8,18 @@ import { sounds } from "@/shared/lib/sound-effects";
  */
 export function useSyncAudioGesture() {
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
 
     const handleFirstGesture = () => {
       // Accessing sound context triggers ctx.resume() on valid user gesture
       try {
         const AudioCtx =
           window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+          (window as unknown as { webkitAudioContext: typeof AudioContext })
+            .webkitAudioContext;
         if (AudioCtx) {
           const dummy = new AudioCtx();
-          if (dummy.state === "suspended") {
+          if (dummy.state === 'suspended') {
             dummy.resume().catch(() => {});
           }
         }
@@ -27,16 +27,18 @@ export function useSyncAudioGesture() {
         // Ignore gesture audio errors
       }
 
-      window.removeEventListener("pointerdown", handleFirstGesture);
-      window.removeEventListener("keydown", handleFirstGesture);
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
     };
 
-    window.addEventListener("pointerdown", handleFirstGesture, { passive: true });
-    window.addEventListener("keydown", handleFirstGesture, { passive: true });
+    window.addEventListener('pointerdown', handleFirstGesture, {
+      passive: true,
+    });
+    window.addEventListener('keydown', handleFirstGesture, { passive: true });
 
     return () => {
-      window.removeEventListener("pointerdown", handleFirstGesture);
-      window.removeEventListener("keydown", handleFirstGesture);
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
     };
   }, []);
 }

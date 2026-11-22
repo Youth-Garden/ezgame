@@ -1,9 +1,27 @@
 import type { ComponentType, SVGProps } from "react";
 import * as LucideIcons from "lucide-react";
-import { FlagVnIcon, FlagUsIcon, FlagJpIcon } from "./svgs/flag-icons";
-import { EzGameLogo } from "./svgs/logo";
-import { VictoryIcon3D, DefeatIcon3D, DrawIcon3D, LeaveMatchIcon3D } from "./svgs/game-result-icons";
-import { ArrowDownIcon } from "./svgs/arrow-down";
+import {
+  FlagVnIcon,
+  FlagUsIcon,
+  FlagJpIcon,
+  EzGameLogo,
+  VictoryIcon3D,
+  DefeatIcon3D,
+  DrawIcon3D,
+  LeaveMatchIcon3D,
+  ArrowDownIcon,
+  MessengerIcon,
+  TelegramIcon,
+  WhatsAppIcon,
+  CaroXIcon,
+  CaroOIcon,
+  ChessPawnIcon,
+  ChessKnightIcon,
+  ChessBishopIcon,
+  ChessRookIcon,
+  ChessQueenIcon,
+  ChessKingIcon,
+} from "./svgs";
 
 export type IconComponent = ComponentType<SVGProps<SVGSVGElement> & { size?: number | string }>;
 
@@ -26,6 +44,23 @@ export const iconRegistry: Record<string, IconComponent> = {
   "flag-vn": FlagVnIcon,
   "flag-us": FlagUsIcon,
   "flag-jp": FlagJpIcon,
+
+  // Social & Messaging Brands
+  "messenger": MessengerIcon,
+  "telegram": TelegramIcon,
+  "whatsapp": WhatsAppIcon,
+
+  // Caro Piece Vectors
+  "caro-x": CaroXIcon,
+  "caro-o": CaroOIcon,
+
+  // Chess Piece Vectors
+  "chess-pawn": ChessPawnIcon as unknown as IconComponent,
+  "chess-knight": ChessKnightIcon as unknown as IconComponent,
+  "chess-bishop": ChessBishopIcon as unknown as IconComponent,
+  "chess-rook": ChessRookIcon as unknown as IconComponent,
+  "chess-queen": ChessQueenIcon as unknown as IconComponent,
+  "chess-king": ChessKingIcon as unknown as IconComponent,
 
   // Common semantic aliases
   search: LucideIcons.Search,
@@ -70,4 +105,6 @@ export const iconRegistry: Record<string, IconComponent> = {
   "qr-code": LucideIcons.QrCode,
   send: LucideIcons.Send,
   message: LucideIcons.MessageCircle,
+  keyboard: LucideIcons.Keyboard,
+  delete: LucideIcons.Delete,
 };

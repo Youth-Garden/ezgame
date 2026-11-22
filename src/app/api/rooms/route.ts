@@ -40,6 +40,12 @@ function parseGameType(raw: string | undefined): GameType {
   const lower = raw.toLowerCase();
   if (lower === "tictactoe") return GameType.TICTACTOE;
   if (lower === "bida") return GameType.BIDA;
+  if (lower === "xiangqi") return GameType.XIANGQI;
+  if (lower === "chess") return GameType.CHESS;
+  if (lower === "animal-chess") return GameType.ANIMAL_CHESS;
+  if (lower === "word-duel") return GameType.WORD_DUEL;
+  if (lower === "word-grid") return GameType.WORD_GRID;
+  if (lower === "vocab-blitz") return GameType.VOCAB_BLITZ;
   return GameType.CARO;
 }
 
@@ -48,7 +54,7 @@ export async function POST(req: Request) {
     cleanupStaleRooms();
     const body = await req.json().catch(() => ({}));
     const gameType = parseGameType(body?.gameType);
-    const code = generateRoomCode();
+    const code = generateRoomCode((generated) => activeRooms.has(generated));
 
     const roomData = {
       code,

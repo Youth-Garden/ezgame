@@ -1,3 +1,4 @@
+import Matter from "matter-js";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { PlayerRole, RealtimeEventType, GameWinner, type RealtimeEvent } from "@/shared/types/room";
 import { sounds } from "@/shared/lib/sound-effects";
@@ -119,7 +120,6 @@ export function useBidaGame({
 
   const handleShotSettled = useCallback(
     (stepResult: SimulationStepResult, currentBalls: BidaBall[]) => {
-      setTurnState(BidaTurnState.AIMING);
       const activePlayer = stateRef.current.currentTurn;
       const evaluation = evaluate8BallShot({
         isBreakShot: stateRef.current.isBreakShot,
@@ -134,6 +134,7 @@ export function useBidaGame({
       setAssignedGroups(evaluation.assignedGroups);
       setLastFoul(evaluation.foulMessage);
       setIsBreakShot(false);
+      setTurnState(evaluation.isBallInHand ? BidaTurnState.BALL_IN_HAND : BidaTurnState.AIMING);
 
       if (simulationRef.current) {
         simulationRef.current.destroy();
@@ -153,11 +154,20 @@ export function useBidaGame({
         sendEventRef.current({
           type: RealtimeEventType.BIDA_STATE_SYNC,
           payload: {
-            balls: evaluation.settledBalls.map((b) => ({ id: b.id, x: b.x, y: b.y, isPocketed: b.isPocketed })),
+            balls: evaluation.settledBalls.map((b) => ({
+              id: b.id,
+              x: b.x,
+              y: b.y,
+              number: b.id,
+              type: b.type,
+              color: b.color,
+              isPocketed: b.isPocketed,
+            })),
             currentTurn: evaluation.nextTurn,
             assignedGroups: evaluation.assignedGroups,
             winner: winnerRole,
             foulMessage: evaluation.foulMessage,
+            isBallInHand: evaluation.isBallInHand,
             timestamp: Date.now(),
           },
         });
@@ -175,10 +185,9 @@ export function useBidaGame({
       if (simulationRef.current) {
         const cueBody = simulationRef.current.ballsMap.get(0);
         if (cueBody) {
-          cueBody.position.x = cueBallX;
-          cueBody.position.y = cueBallY;
-          cueBody.velocity.x = 0;
-          cueBody.velocity.y = 0;
+          Matter.Body.setPosition(cueBody, { x: cueBallX, y: cueBallY });
+          Matter.Body.setVelocity(cueBody, { x: 0, y: 0 });
+          Matter.Body.setAngularVelocity(cueBody, 0);
         }
         simulationRef.current.applyShot(cueAngle, power, englishX, englishY);
       }
@@ -194,11 +203,23 @@ export function useBidaGame({
       assignedGroups?: { [PlayerRole.X]: string | null; [PlayerRole.O]: string | null };
       winner?: PlayerRole | null;
       foulMessage?: string | null;
+      isBallInHand?: boolean;
     }) => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-      setBalls(payload.balls);
+      setBalls((prev) =>
+        payload.balls.map((b) => {
+          const existing = prev.find((p) => p.id === b.id);
+          return {
+            ...existing,
+            ...b,
+            id: b.id,
+            type: b.type ?? existing?.type ?? (b.id === 0 ? BidaBallType.CUE : b.id === 8 ? BidaBallType.EIGHT_BALL : b.id < 8 ? BidaBallType.SOLIDS : BidaBallType.STRIPES),
+            color: b.color ?? existing?.color ?? "#ffffff",
+          };
+        })
+      );
       setCurrentTurn(payload.currentTurn);
-      setTurnState(BidaTurnState.AIMING);
+      setTurnState(payload.isBallInHand ? BidaTurnState.BALL_IN_HAND : BidaTurnState.AIMING);
       setLastFoul(payload.foulMessage ?? null);
       setIsBreakShot(false);
 
@@ -253,10 +274,28 @@ export function useBidaGame({
       setCurrentTurn(nextTurnPlayer);
       setLastFoul("Lượt chuyển do hết thời gian");
       setTurnState(BidaTurnState.AIMING);
+      // Ensure cue ball is unpocketed and active if it was accidentally marked pocketed
+      setBalls((prev) =>
+        prev.map((b) => (b.type === BidaBallType.CUE && b.isPocketed ? { ...b, isPocketed: false } : b))
+      );
     },
     resetGame,
     applyShot,
     applyAuthoritativeSync,
     fireShot,
+    placeCueBall: (x: number, y: number) => {
+      setBalls((prev) =>
+        prev.map((b) => (b.type === BidaBallType.CUE ? { ...b, x, y, vx: 0, vy: 0, isPocketed: false } : b))
+      );
+      setTurnState(BidaTurnState.AIMING);
+      if (simulationRef.current) {
+        const cueBody = simulationRef.current.ballsMap.get(0);
+        if (cueBody) {
+          Matter.Body.setPosition(cueBody, { x, y });
+          Matter.Body.setVelocity(cueBody, { x: 0, y: 0 });
+          Matter.Body.setAngularVelocity(cueBody, 0);
+        }
+      }
+    },
   };
 }

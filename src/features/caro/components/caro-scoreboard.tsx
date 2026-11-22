@@ -2,27 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { PlayerRole } from "@/shared/types/room";
+import { type BaseGameScoreboardProps } from "@/shared/types/scoreboard";
 import { CaroPlayer } from "../types";
-import { type PlayerProfile } from "@/shared/hooks/use-player-profile";
 import { Badge } from "@/shared/components/ui/badge";
 import { GameScoreboard } from "@/shared/components/game-scoreboard";
 import { CaroPieceMark } from "./caro-piece-mark";
 
-interface CaroScoreboardProps {
-  currentTurn: CaroPlayer;
-  myRole: PlayerRole;
-  winner?: CaroPlayer | null;
-  myProfile?: PlayerProfile;
-  opponentProfile?: {
-    name: string;
-    avatarUrl: string;
-    role: PlayerRole;
-  } | null;
-  isOpponentOnline?: boolean;
-  timeLeft?: number;
-  timeFraction?: number;
-  isTimerWarning?: boolean;
-}
+export type CaroScoreboardProps = BaseGameScoreboardProps<CaroPlayer, CaroPlayer>;
 
 export function CaroScoreboard({
   currentTurn,
@@ -61,9 +47,8 @@ export function CaroScoreboard({
         size="sm"
         timer={!isGameFinished ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 30 } : undefined}
         badge={
-          <Badge variant="subtle" size="sm" className="gap-1 shrink-0 font-bold px-1.5 py-0.5">
-            <CaroPieceMark value={myTurnRole} size="xs" />
-            <span>{isMeX ? "Player X" : "Player O"}</span>
+          <Badge variant="subtle" size="sm" className="shrink-0 font-black px-2 py-0.5">
+            <span>{isMeX ? "X" : "O"}</span>
           </Badge>
         }
       />
@@ -99,9 +84,8 @@ export function CaroScoreboard({
         size="sm"
         timer={!isGameFinished ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 30 } : undefined}
         badge={
-          <Badge variant="subtle" size="sm" className="gap-1 shrink-0 font-bold px-1.5 py-0.5">
-            <CaroPieceMark value={opponentTurnRole} size="xs" />
-            <span>{isMeX ? "Player O" : "Player X"}</span>
+          <Badge variant="subtle" size="sm" className="shrink-0 font-black px-2 py-0.5">
+            <span>{isMeX ? "O" : "X"}</span>
           </Badge>
         }
       />

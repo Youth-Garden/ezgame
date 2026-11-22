@@ -3,8 +3,12 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { getSupabaseClient, isSupabaseConfigured } from "@/shared/lib/supabase";
-import { PlayerRole, type PlayerPresence, type RealtimeEvent } from "@/shared/types/room";
-import { type PlayerProfile } from "./use-player-profile";
+import {
+  PlayerRole,
+  type PlayerPresence,
+  type RealtimeEvent,
+  type PlayerProfile,
+} from "@/shared/types";
 import { getAvatarUrl, type AvatarStyle } from "@/shared/lib/avatar";
 
 interface UseRoomRealtimeOptions {
@@ -62,7 +66,7 @@ export function useRoomRealtime({
   }, [onRoleAssigned]);
 
   const expectedOpponentRole: PlayerRole =
-    myRole === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+    myRole === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
 
   // Immediate presence check from active peers
   const hasOpponentInPeers = useMemo(() => {
@@ -158,7 +162,7 @@ export function useRoomRealtime({
 
       if (existingPeer && existingPeer.role) {
         // There is already a player in the room: give me the opposite role
-        const oppositeRole = existingPeer.role === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+        const oppositeRole = existingPeer.role === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
         if (myRoleRef.current !== oppositeRole && myRoleRef.current !== PlayerRole.SPECTATOR) {
           onRoleAssignedRef.current?.(oppositeRole);
           await channel.track({
@@ -187,7 +191,7 @@ export function useRoomRealtime({
         // Fast handshake role assignment on immediate join
         const otherPeer = incoming.find((p) => p.id !== clientId);
         if (otherPeer && otherPeer.role && myRoleRef.current === otherPeer.role) {
-          const oppositeRole = otherPeer.role === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+          const oppositeRole = otherPeer.role === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
           onRoleAssignedRef.current?.(oppositeRole);
           channel.track({
             id: clientId,

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { BOARD_SIZE, createEmptyBoard, checkWin } from "./check-win";
-import { CaroPlayer, GameWinner } from "../types";
+import { CaroPlayer } from "../types";
+import { GameWinner } from "@/shared/types";
 
 describe("Caro (Gomoku) - checkWin Unit Tests", () => {
   it("should create an empty 15x15 board", () => {

@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 import { BidaBall, BidaBallType } from "../types";
-import { PlayerRole, type GameWinner } from "@/shared/types/room";
-import { type PlayerProfile } from "@/shared/hooks/use-player-profile";
+import { PlayerRole, type GameWinner, type PlayerProfile } from "@/shared/types";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/icons";
@@ -89,28 +88,24 @@ export function BidaScoreboard({
         activeColor="amber"
         timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 45 } : undefined}
         badge={
-          myGroup === null ? (
-            <Badge variant="subtle" size="sm" className="shrink-0">
-              {t("open")}
-            </Badge>
-          ) : (
+          myGroup === null ? null : (
             <Badge
               variant={myGroup === BidaBallType.SOLIDS ? "solids" : "stripes"}
               size="sm"
               className="shrink-0"
             >
-              {myGroup === BidaBallType.SOLIDS
-                ? `${t("solids")} ${7 - solidsRemaining}/7`
-                : `${t("stripes")} ${7 - stripesRemaining}/7`}
+              {myGroup === BidaBallType.SOLIDS ? t("solids") : t("stripes")}
             </Badge>
           )
         }
       >
-        <div className="flex items-center gap-1 sm:gap-1.5 mt-1.5 px-2 py-1 rounded-full bg-secondary/50 dark:bg-muted/40 shrink-0">
-          {(myGroup === BidaBallType.STRIPES ? stripeBalls : solidBalls).map((b) => (
-            <BidaBallItem key={b.id} id={b.id} ball={b} size="sm" />
-          ))}
-        </div>
+        {myGroup !== null && (
+          <div className="flex items-center gap-1 sm:gap-1.5 mt-1.5 px-2 py-1 rounded-full bg-secondary/50 dark:bg-muted/40 shrink-0">
+            {(myGroup === BidaBallType.STRIPES ? stripeBalls : solidBalls).map((b) => (
+              <BidaBallItem key={b.id} id={b.id} ball={b} size="sm" />
+            ))}
+          </div>
+        )}
       </GameScoreboard.Left>
 
       {/* Center: Turn Info & Foul Notice */}
@@ -171,28 +166,24 @@ export function BidaScoreboard({
         activeColor="sky"
         timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 45 } : undefined}
         badge={
-          opponentGroup === null ? (
-            <Badge variant="subtle" size="sm" className="shrink-0">
-              {t("open")}
-            </Badge>
-          ) : (
+          opponentGroup === null ? null : (
             <Badge
               variant={opponentGroup === BidaBallType.STRIPES ? "stripes" : "solids"}
               size="sm"
               className="shrink-0"
             >
-              {opponentGroup === BidaBallType.STRIPES
-                ? `${t("stripes")} ${7 - stripesRemaining}/7`
-                : `${t("solids")} ${7 - solidsRemaining}/7`}
+              {opponentGroup === BidaBallType.STRIPES ? t("stripes") : t("solids")}
             </Badge>
           )
         }
       >
-        <div className="flex items-center gap-1 sm:gap-1.5 mt-1.5 px-2 py-1 rounded-full bg-secondary/50 dark:bg-muted/40 shrink-0">
-          {(opponentGroup === BidaBallType.SOLIDS ? solidBalls : stripeBalls).map((b) => (
-            <BidaBallItem key={b.id} id={b.id} ball={b} size="sm" />
-          ))}
-        </div>
+        {opponentGroup !== null && (
+          <div className="flex items-center gap-1 sm:gap-1.5 mt-1.5 px-2 py-1 rounded-full bg-secondary/50 dark:bg-muted/40 shrink-0">
+            {(opponentGroup === BidaBallType.SOLIDS ? solidBalls : stripeBalls).map((b) => (
+              <BidaBallItem key={b.id} id={b.id} ball={b} size="sm" />
+            ))}
+          </div>
+        )}
       </GameScoreboard.Right>
     </GameScoreboard.Root>
   );

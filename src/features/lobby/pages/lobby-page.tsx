@@ -1,21 +1,25 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { usePortal } from "@/shared/components/portal";
 import { GameType } from "@/shared/types/room";
 import { GameCard } from "../components/game-card";
 import { RoomSelectionDialog } from "../components/room-selection-dialog";
+import { SearchDialog, type SearchDialogData } from "../components/search-dialog";
 import type { GameMetadata, GameRoomModalData } from "../types";
 import { GAME_CATALOG_CONFIGS, SUPPORTED_LANGUAGES } from "../constants/lobby-config";
 import { Icons } from "@/shared/icons";
 import { Button } from "@/shared/components/ui/button";
 import { useSyncLocale, useSyncTheme } from "@/shared/components/providers/updater/hooks";
 import { UserProfileMenu } from "../components/user-profile-menu";
+import { dialogRouteDispatcher } from "@/shared/lib/dialog-route-dispatcher";
+import { DialogRouteType } from "@/shared/types/dialog-route.types";
 
 export function LobbyPage() {
   const tLobby = useTranslations("lobby");
   const tGames = useTranslations("games");
+  const tSearch = useTranslations("search");
 
   const { currentLocale, changeLocale } = useSyncLocale();
   const currentLang = SUPPORTED_LANGUAGES.find((item) => item.code === currentLocale) || SUPPORTED_LANGUAGES[1];
@@ -25,6 +29,7 @@ export function LobbyPage() {
   const langDropdownRef = useRef<HTMLDivElement>(null);
 
   const [presentRoomModal] = usePortal<GameRoomModalData>(RoomSelectionDialog);
+  const [presentSearchModal] = usePortal<SearchDialogData>(SearchDialog);
 
   // Dynamic games catalog derived from centralized constants & i18n
   const games: GameMetadata[] = useMemo(
@@ -58,19 +63,64 @@ export function LobbyPage() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleGameSelect = (game: GameMetadata) => {
+  const handleGameSelect = useCallback((game: GameMetadata) => {
     if (!game.isAvailable) return;
+    dialogRouteDispatcher.pushUrl({
+      dialogType: DialogRouteType.ROOM,
+      gameId: game.id,
+      tab: "create",
+    });
     presentRoomModal({
       gameType: game.id,
       gameTitle: game.title,
     });
-  };
+  }, [presentRoomModal]);
+
+  const handleOpenSearch = useCallback(() => {
+    dialogRouteDispatcher.pushUrl({
+      dialogType: DialogRouteType.SEARCH,
+    });
+    presentSearchModal({
+      games,
+      onSelectGame: (selected) => {
+        handleGameSelect(selected);
+      },
+    });
+  }, [dialogRouteDispatcher, games, handleGameSelect, presentSearchModal]);
+
+  // Global Ctrl+K / Cmd+K shortcut for search
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        handleOpenSearch();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleOpenSearch]);
+
+  // Register SEARCH dialog handler for URL query dispatch (?dialog=search)
+  useEffect(() => {
+    const unregister = dialogRouteDispatcher.register(
+      DialogRouteType.SEARCH,
+      () => {
+        presentSearchModal({
+          games,
+          onSelectGame: (selected) => {
+            handleGameSelect(selected);
+          },
+        });
+      }
+    );
+    return () => unregister();
+  }, [games, handleGameSelect, presentSearchModal]);
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-background text-foreground font-sans selection:bg-muted">
       {/* Top Header */}
       <header className="w-full bg-background/80 backdrop-blur-md sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-border/40">
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg overflow-hidden flex items-center justify-center shrink-0">
               <Icons name="logo" size={28} className="sm:hidden" />
@@ -86,8 +136,19 @@ export function LobbyPage() {
             </div>
           </div>
 
-          {/* Right Actions: Language Dropdown, Theme Toggle & User Profile */}
+          {/* Right Actions: Search, Language Dropdown, Theme Toggle & User Profile */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {/* Search Button */}
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              onClick={handleOpenSearch}
+              aria-label={tSearch("title")}
+              title={tSearch("buttonTooltip")}
+            >
+              <Icons name="search" size={15} className="text-foreground" />
+            </Button>
+
             {/* Language Select Dropdown */}
             <div className="relative" ref={langDropdownRef}>
               <Button
@@ -171,7 +232,7 @@ export function LobbyPage() {
       </header>
 
       {/* Main Section - Centered Clean Gaming Canvas with Reduced Container Width */}
-      <main className="flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-start">
         {/* Section Header */}
         <div className="mb-6 flex flex-col gap-1.5">
           <h2 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
@@ -182,8 +243,8 @@ export function LobbyPage() {
           </p>
         </div>
 
-        {/* Clean Responsive Cards Grid - Prominent Large Game Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 w-full">
+        {/* Clean Responsive Cards Grid - 2 columns on mobile, 3 columns on tablet/desktop */}
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6 w-full">
           {games.map((game) => (
             <GameCard key={game.id} game={game} onSelect={handleGameSelect} />
           ))}
@@ -192,7 +253,7 @@ export function LobbyPage() {
 
       {/* Minimal Footer */}
       <footer className="w-full py-5 px-4 text-center text-xs text-text-secondary">
-        <div className="max-w-2xl mx-auto flex items-center justify-center">
+        <div className="max-w-5xl mx-auto flex items-center justify-center">
           {tLobby("footer")}
         </div>
       </footer>

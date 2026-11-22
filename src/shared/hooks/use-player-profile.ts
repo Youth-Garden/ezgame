@@ -1,6 +1,4 @@
-import { usePlayerStore, type PlayerProfile } from "@/shared/store/player.store";
-
-export type { PlayerProfile };
+import { usePlayerStore } from "@/shared/store/player.store";
 
 export function usePlayerProfile() {
   const profile = usePlayerStore((state) => state.profile);

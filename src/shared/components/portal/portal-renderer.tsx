@@ -17,7 +17,6 @@ export const PortalRenderer = () => {
     () => false
   );
 
-  // Check if any portal modal is currently open
   const isAnyOpen = portals.some((p) => p.isOpen);
 
   // Lock body scroll whenever at least one portal is opened and active
@@ -42,13 +41,15 @@ export const PortalRenderer = () => {
 
   if (!isClient || portals.length === 0) return null;
 
-  // Global backdrop: active if any portal without disableBackdrop is currently open
-  const activeBackdropPortal = portals.find(
-    (portal) => !portal.disableBackdrop && portal.isOpen
-  );
-  const isAnyBackdropOpen = Boolean(activeBackdropPortal);
+  // Identify the top-most active portal that requests a backdrop
+  const activeBackdropIndex = portals.reduce((lastIdx, p, idx) => {
+    if (!p.disableBackdrop && p.isOpen) return idx;
+    return lastIdx;
+  }, -1);
 
-  // When clicking backdrop, dismiss the top-most dismissable portal
+  const hasActiveBackdrop = activeBackdropIndex !== -1;
+  const backdropZIndex = 50 + activeBackdropIndex * 10;
+
   const handleBackdropPress = () => {
     const topPortal = [...portals].reverse().find((p) => !p.disableBackdrop && p.isOpen);
     if (topPortal && !topPortal.disableCloseByBackdrop) {
@@ -58,19 +59,26 @@ export const PortalRenderer = () => {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
-      {/* Single centralized backdrop configured in 1 place for all portals */}
-      <Backdrop
-        isOpen={isAnyBackdropOpen}
-        onPress={handleBackdropPress}
-      />
+      {/* Exactly ONE global backdrop rendered right below the highest active dialog */}
+      {hasActiveBackdrop && (
+        <Backdrop
+          isOpen={true}
+          onPress={handleBackdropPress}
+          style={{ zIndex: backdropZIndex }}
+        />
+      )}
 
-      {/* Render all modal/dialog component instances on top of backdrop */}
-      {portals.map((instance) => {
+      {/* Render all stacked modal/dialog instances */}
+      {portals.map((instance, index) => {
         const Component = instance.component;
+        // Inactive dialogs below the active one sit beneath the backdrop; active ones sit above
+        const contentZIndex = 50 + index * 10 + 1;
+
         return (
           <div
             key={instance.id}
-            className="absolute inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none"
+            style={{ zIndex: contentZIndex }}
+            className="absolute inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none"
           >
             <div className="pointer-events-auto w-full sm:w-auto flex justify-center">
               <Component

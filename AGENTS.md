@@ -11,6 +11,7 @@
 - **Portal & Floating UI**: When creating Modals, Dialogs, Sheets, or Popovers that render over the main layout, you **MUST** use the Portal Stack system located at `@/shared/components/portal` (`usePortal` or `usePortalWithoutBackdrop`).
 - **Do not embed overlays deep in the DOM tree**: Absolutely do not embed modals deep inside child components or manage `useState(isOpen)` locally within the page.
 - **Dialog Component Standards**: Every Dialog/Modal must implement the `PortalProps<T>` interface (`isOpen`, `onDismiss`, `data`). The parent component only needs to call `const [presentModal] = usePortal(MyDialog)` and pass data via `presentModal(data)`.
+- **Dialog Header Strict Rule**: Absolutely NEVER place floating icons with circular/badge background wrappers at the top center of Dialog headers (e.g. no floating circle share/info icon above title). Dialog headers must be clean, structured, and title-focused.
 - `<PortalRenderer />` is mounted exactly once at the Root Layout (`src/app/layout.tsx`).
 
 ## 3. Module Architecture & Directory Convention (`app/` vs `features/`)
@@ -35,6 +36,13 @@
 ## 5. Frontend Components & Hook Convention
 - **Component Line Count Limit**: Components in `features/[module]/components/` and page files must not exceed **300 lines**. If they do, you must split them into sub-components or extract logic into custom hooks.
 - **Component Sub-folder Organization**: Related components should be grouped into contextual sub-folders inside `features/[module]/components/` rather than kept flat.
+- **Mandatory Shared Components Usage**: Always use centralized shared components from `@/shared/components/` (such as `<Button>`, `<Badge>`, `<Dialog>`, `<Icons>`, `<SpreadPing>`, etc.) instead of writing raw HTML tags (e.g. raw `<button>`, custom badge divs) or inventing one-off mock components. Every interactive button MUST use the shared `<Button>` component.
+- **Icon and SVG Standardization Rule**:
+  - ALL custom SVG icons used across games, navigation, dialogs, or actions MUST NOT be written inline directly inside feature components.
+  - They MUST be placed in `@/shared/icons/svgs/` (e.g., `caro-icons.tsx`, `chess-icons.tsx`, `social-icons.tsx`).
+  - They MUST be re-exported through `@/shared/icons/svgs/index.ts`.
+  - They MUST be registered into `iconRegistry` in `@/shared/icons/registry.ts`.
+  - In feature components, ALWAYS render icons uniformly via `<Icons name="..." />`.
 - **Strictly No Re-styling / Overriding Button (MUST USE VARIANT)**: Absolutely DO NOT manually re-style or override classes (`bg-*`, `border-*`, `rounded-*`, `shadow-*`, padding, etc.) on the `<Button>` component. The `Button` component already has standard `variant`s (`default`, `secondary`, `outline`, `ghost`, `subtle`, `destructive`) and `size`s (`default`, `sm`, `lg`, `icon`, `icon-sm`). You MUST ONLY use the `variant` and `size` props; do not pass custom override classes that break the design system.
 - **Respect User Code**: Absolutely DO NOT automatically modify, interfere with, or re-style components/files that the user is currently opening or manually adjusting.
 - **No Buttons Inside Links**: Absolutely DO NOT nest a `<button>` tag inside a `<Link>` or vice versa to avoid hydration errors and focus ring issues.
@@ -62,6 +70,8 @@
 ## 10. Documentation Standards & Plan Specifications
 - **English Language Requirement**: All documentation, technical specifications, architecture records, roadmap files, and plans MUST be written entirely in English.
 - **Strictly No Decorative Emojis or Icons**: Absolutely DO NOT use decorative emojis (such as 🚀, 💡, 🦁, 🌾, 🃏, 🗺️, 📊, 🎯, 📌, ✅, ❌, etc.) in any documentation, plans, code comments, or architectural records. Keep documentation completely professional, clean, and plain-text standard.
+- **Mandatory Plan Documentation**: Whenever planning a new feature, game mode, or major architectural refactor, an explicit plan document MUST be created under `docs/plans/` (e.g. `docs/plans/[feature]-plan.md`) following the `ba-workflow` specification before beginning code execution.
+- **Mandatory Code & Documentation Synchronization**: Whenever modifying frontend logic, UI components, game rules, movement algorithms, or realtime protocols, the corresponding technical documents (e.g., in `docs/games/[game].md`, `docs/design-system.md`, `docs/architecture.md`, `docs/srs.md`) MUST be updated immediately in the same prompt to reflect the latest state.
 - **Mandatory Technical Document Suite**:
   - `docs/architecture.md`: System topology, layered boundaries, FSD module communication, ADRs.
   - `docs/roadmap.md`: Game release stages, delivery phases, dependency order.
@@ -75,6 +85,26 @@
   - `docs/coding-standards.md`: Code quality, imports, naming rules, line limits.
   - `docs/testing.md`: Unit test strategy, engine validation, execution commands.
   - `docs/security.md`: Authentication boundaries, input sanitization, realtime authorization.
+
+## 11. Internationalization & Localization Policy (Strict Single Language Rule)
+- **Strict Single Language Policy**: Every UI label, game title, role badge, scoreboard tag, and dialog message must only be rendered in the specific active language.
+- **Never Mix Languages with Parentheses**: Absolutely DO NOT create dual-language compound strings with parentheses such as `"Animal Chess (Cờ Thú)"`, `"Xiangqi (Chinese Chess)"`, `"Red (先)"`, `"Black (後)"`, or emoji markers like `"Blue (🦁)"`.
+- **Localization Keys**: All titles and role indicators must be registered under their respective keys in `messages/{en,vi,ja}.json` and accessed via `useTranslations` (e.g. `tGames("animalChess.title")`, `t("red")`, `t("blue")`).
+
+## 12. Scoreboard & Room Interface Conventions
+- **Shared Scoreboard Base Contract**: All game scoreboards must inherit from `BaseGameScoreboardProps<TTurn, TWinner>` located in `@/shared/types/scoreboard.ts`.
+- **Shared Opponent Profile**: All game headers and scoreboards must type `opponentProfile` using `OpponentProfile` from `@/shared/types/scoreboard.ts` (`{ name: string; avatarUrl: string; role: PlayerRole; }`). Do not redefine inline opponent profile types in feature modules.
+
+## 13. Thematic Game Board Decoration & Modern UI Standards (Mandatory)
+- **Zero Cheap/Gaudy AI Gradients**: Absolutely DO NOT use oversaturated, artificial multi-color radial or linear gradients (`from-pink-500 via-purple-500 to-indigo-500` or aggressive backdrop glows) that cheapen the interface.
+- **Thematic Organic Tactility**: Game boards must evoke their authentic thematic world through subtle, high-contrast material tokens:
+  - **Animal Chess**: Lush jungle canopy environment, stepping stones across natural river water, camouflaged foliage traps, and ancient stone shrine dens.
+  - **Xiangqi**: Dignified imperial antique wood (rosewood/walnut), crisp traditional river line calligraphy, and clean laser-etched brass/ink lines.
+  - **Chess**: Minimalist studio elegance with matte birch and basalt marble contrast.
+  - **Billiards**: Physics-accurate worsted wool cloth, mahogany cushion rails, and inlaid mother-of-pearl diamond sights.
+- **Asset Directory Structure**: All standalone decorative board assets must reside in `@/public/board-themes/[game]/` or `@/shared/icons/svgs/` for reusable vectors.
+- **Non-blocking Layering**: All decorative board layers MUST use `pointer-events-none` and strict CSS/WebGL z-indexes so they never block user interaction, drag-and-drop, or click triggers on board pieces.
+- **Piece Contrast Guarantee**: Background decorations must maintain high contrast with playable game pieces. Ground textures and decorative foliage must use muted opacity and desaturated palettes so piece visibility and game readability are never compromised.
 
 ---
 

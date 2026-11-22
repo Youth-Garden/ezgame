@@ -14,6 +14,7 @@ import { useBidaGame } from "../hooks/use-bida-game";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { DEFAULT_BIDA_CONFIG } from "../config/bida-config";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
+import { PageTransition } from "@/shared/components/page-transition";
 import { BidaTurnState, type BidaBall } from "../types";
 
 export function BidaPlayPage() {
@@ -40,7 +41,7 @@ export function BidaPlayPage() {
     startGame,
   } = useGameRoom({
     gameTitle: DEFAULT_BIDA_CONFIG.title,
-    gameType: "bida",
+    gameType: GameType.BIDA,
     defaultRoomCode: DEFAULT_BIDA_CONFIG.defaultRoomCode,
     onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
     onSurrenderConfirmed: async () => {
@@ -73,6 +74,7 @@ export function BidaPlayPage() {
     applyAuthoritativeSync,
     fireShot,
     passTurnTimeout,
+    placeCueBall,
   } = useBidaGame({
     myRole,
     sendEvent: async (e) => sendEventRef.current(e),
@@ -153,6 +155,9 @@ export function BidaPlayPage() {
                 id: b.id,
                 x: b.x,
                 y: b.y,
+                number: b.id,
+                type: b.type,
+                color: b.color,
                 isPocketed: b.isPocketed,
               })),
               currentTurn: activeTurn,
@@ -173,6 +178,7 @@ export function BidaPlayPage() {
           assignedGroups: event.payload.assignedGroups,
           winner: event.payload.winner,
           foulMessage: event.payload.foulMessage,
+          isBallInHand: event.payload.isBallInHand,
         });
       } else if (event.type === RealtimeEventType.BIDA_SHOT) {
         if (event.payload.player !== myRole) {
@@ -224,7 +230,10 @@ export function BidaPlayPage() {
 
   // Turn Countdown Timer
   const isMyTurn = currentTurn === myRole;
-  const isGameActive = isOpponentOnline && isGameStarted && turnState === BidaTurnState.AIMING;
+  const isGameActive =
+    isOpponentOnline &&
+    isGameStarted &&
+    (turnState === BidaTurnState.AIMING || turnState === BidaTurnState.BALL_IN_HAND);
 
   const { timeLeft, timeFraction, isWarning: isTimerWarning } = useTurnTimer({
     currentTurn,
@@ -249,19 +258,13 @@ export function BidaPlayPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-game">
+    <PageTransition variant="scale" className="min-h-screen bg-background text-foreground flex flex-col font-game">
       {/* Header with players and room code */}
       <RoomHeader
         roomCode={roomCode}
         gameTitle="Pocket Billiards (8-Ball)"
-        gameType="bida"
-        myRole={myRole}
-        myProfile={myProfile}
-        opponentProfile={opponentProfile}
-        onRandomizeAvatar={randomizeAvatar}
+        gameType={GameType.BIDA}
         isOpponentOnline={isOpponentOnline}
-        expectedOpponentRole={expectedOpponentRole}
-        isSupabaseConfigured={isSupabaseConfigured}
         isGameActive={isOpponentOnline}
         onSurrender={promptSurrender}
       />
@@ -318,9 +321,23 @@ export function BidaPlayPage() {
             isVertical={isVertical}
             isOpponentOnline={isOpponentOnline}
             onFireShot={fireShot}
+            onPlaceCueBall={(x, y) => {
+              placeCueBall(x, y);
+              sendEvent({
+                type: RealtimeEventType.BIDA_STATE_SYNC,
+                payload: {
+                  balls: balls.map((b) => (b.id === 0 ? { ...b, x, y, isPocketed: false } : b)),
+                  currentTurn,
+                  assignedGroups,
+                  winner: null,
+                  foulMessage: null,
+                  timestamp: Date.now(),
+                },
+              }).catch(() => {});
+            }}
           />
         </GameBoard>
       </main>
-    </div>
+    </PageTransition>
   );
 }

@@ -1,15 +1,10 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { CaroPlayer, GameWinner, type CaroGameState } from "../types";
-import { PlayerRole, RealtimeEventType, type RealtimeEvent } from "@/shared/types/room";
+import { CaroPlayer, type CaroGameState } from "../types";
+import { GameWinner, PlayerRole, RealtimeEventType, type UseGameEngineParams } from "@/shared/types";
 import { checkWin, createEmptyBoard } from "../utils/check-win";
 import { sounds } from "@/shared/lib/sound-effects";
 
-interface UseCaroGameParams {
-  myRole: PlayerRole;
-  sendEvent: (event: RealtimeEvent) => Promise<void>;
-  onShowResultDialog: (winner: GameWinner | null) => void;
-  onDismissResultDialog: () => void;
-}
+export type UseCaroGameParams = UseGameEngineParams<GameWinner>;
 
 export function useCaroGame({
   myRole,
@@ -42,7 +37,7 @@ export function useCaroGame({
         winningLine: null,
         moveCount: 0,
       });
-      onDismissResultDialog();
+      onDismissResultDialog?.();
       sounds.playRematchSound();
     },
     [onDismissResultDialog]

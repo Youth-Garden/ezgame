@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { RoomHeader } from "@/shared/components/room-header";
+import { PageTransition } from "@/shared/components/page-transition";
 import { GameBoard } from "@/shared/components/game-board";
 import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/icons";
@@ -23,6 +24,7 @@ import type { AnimalBoardState } from "../types";
 
 export function AnimalChessPlayPage() {
   const t = useTranslations("game");
+  const tGames = useTranslations("games");
 
   // Shared room realtime, presence, profiles, and portal dialogs
   const {
@@ -40,21 +42,19 @@ export function AnimalChessPlayPage() {
     dismissResultDialog,
     promptSurrender,
   } = useGameRoom({
-    gameTitle: DEFAULT_ANIMAL_CHESS_CONFIG.title,
-    gameType: "animal-chess",
+    gameTitle: tGames("animalChess.title"),
+    gameType: GameType.ANIMAL_CHESS,
     defaultRoomCode: DEFAULT_ANIMAL_CHESS_CONFIG.defaultRoomCode,
     onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
+    onResetGame: () => {
+      resetGame(PlayerRole.X);
+      resetTimer();
+    },
     onSurrenderConfirmed: async () => {
       const gameWinner: GameWinner =
         myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
       setGameWinner(gameWinner);
-      showResultDialog(
-        gameWinner,
-        false,
-        false,
-        () => handleRequestRematchRef.current(),
-        () => handleAcceptRematchRef.current()
-      );
+      showResultDialog(gameWinner);
       await sendEvent({
         type: RealtimeEventType.PLAYER_SURRENDER,
         payload: { player: myRole },
@@ -82,57 +82,18 @@ export function AnimalChessPlayPage() {
   } = useAnimalChessGame({
     myRole,
     sendEvent: async (e) => sendEventRef.current(e),
-    onShowResultDialog: (win) =>
-      showResultDialog(
-        win,
-        false,
-        false,
-        () => handleRequestRematchRef.current(),
-        () => handleAcceptRematchRef.current()
-      ),
+    onShowResultDialog: (win) => showResultDialog(win),
     onDismissResultDialog: dismissResultDialog,
   });
 
   const latestStateRef = useRef({ board, currentTurn, winner, lastMove });
   latestStateRef.current = { board, currentTurn, winner, lastMove };
 
-  const handleRequestRematchRef = useRef<() => void>(() => {});
-  const handleAcceptRematchRef = useRef<() => void>(() => {});
-
-  // Realtime rematch handlers
-  const handleRequestRematch = useCallback(async () => {
-    const currentWinner = latestStateRef.current.winner;
-    showResultDialog(
-      currentWinner,
-      true, // isRequestedByMe
-      false, // isRequestedByOpponent
-      () => handleRequestRematchRef.current(),
-      () => handleAcceptRematchRef.current()
-    );
-    await sendEventRef.current({
-      type: RealtimeEventType.REMATCH_REQUEST,
-      payload: { from: myRole },
-    });
-  }, [myRole, showResultDialog]);
-
-  const handleAcceptRematch = useCallback(async () => {
-    resetGame(PlayerRole.X);
-    await sendEventRef.current({
-      type: RealtimeEventType.REMATCH_ACCEPT,
-      payload: { acceptedBy: myRole },
-    });
-  }, [myRole, resetGame]);
-
-  useEffect(() => {
-    handleRequestRematchRef.current = handleRequestRematch;
-    handleAcceptRematchRef.current = handleAcceptRematch;
-  }, [handleRequestRematch, handleAcceptRematch]);
-
   // Turn timer hook (matches Caro and Chess pattern)
   const { timeLeft, timeFraction, isWarning, resetTimer } = useTurnTimer({
     currentTurn,
     isGameActive: isOpponentOnline && !winner,
-    timeLimitSeconds: DEFAULT_ANIMAL_CHESS_CONFIG.turnTimeoutSeconds,
+    timeLimitSeconds: DEFAULT_ANIMAL_CHESS_CONFIG.turnTimeLimitSeconds,
     onTimeOut: () => {
       passTurnTimeout(currentTurn);
     },
@@ -191,31 +152,7 @@ export function AnimalChessPlayPage() {
           const gameWinner =
             event.payload.player === PlayerRole.X ? GameWinner.O : GameWinner.X;
           setGameWinner(gameWinner);
-          showResultDialog(
-            gameWinner,
-            false,
-            false,
-            () => handleRequestRematchRef.current(),
-            () => handleAcceptRematchRef.current()
-          );
-          break;
-        }
-
-        case RealtimeEventType.REMATCH_REQUEST: {
-          const currentWinner = latestStateRef.current.winner;
-          showResultDialog(
-            currentWinner,
-            false, // isRequestedByMe
-            true,  // isRequestedByOpponent
-            () => handleRequestRematchRef.current(),
-            () => handleAcceptRematchRef.current()
-          );
-          break;
-        }
-
-        case RealtimeEventType.REMATCH_ACCEPT: {
-          resetGame(PlayerRole.X);
-          resetTimer();
+          showResultDialog(gameWinner);
           break;
         }
 
@@ -237,35 +174,28 @@ export function AnimalChessPlayPage() {
       setBoard,
       setGameWinner,
       showResultDialog,
-      resetGame,
       passTurnTimeout,
     ]
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-game">
+    <PageTransition variant="scale" className="min-h-screen bg-background text-foreground flex flex-col font-game">
       {/* Universal Room Header */}
       <RoomHeader
         roomCode={roomCode}
-        gameTitle="Animal Chess (Cờ Thú)"
-        gameType="animal-chess"
-        myRole={myRole}
-        myProfile={myProfile}
-        opponentProfile={opponentProfile}
-        onRandomizeAvatar={randomizeAvatar}
+        gameTitle={tGames("animalChess.title")}
+        gameType={GameType.ANIMAL_CHESS}
         isOpponentOnline={isOpponentOnline}
-        expectedOpponentRole={expectedOpponentRole}
-        isSupabaseConfigured={isSupabaseConfigured}
         isGameActive={!winner && isOpponentOnline}
         onSurrender={promptSurrender}
       />
 
       {/* Main Game Stage */}
-      <main className="flex-1 flex flex-col items-center justify-center p-2 sm:p-4 w-full">
-        {/* Game Stage Content Container */}
-        <div className="w-full sm:w-fit flex flex-col items-center justify-center">
+      <main className="flex-1 flex flex-col items-center justify-start p-2 sm:p-4 w-full">
+        {/* Game Stage Content Container: Fits tightly to the board width, aligned towards top */}
+        <div className="w-full max-w-[560px] flex flex-col items-center justify-start">
           {/* Desktop Game Tools & Quick Actions - Reserved height container (h-8) */}
-          <div className="hidden sm:flex w-full h-8 items-center justify-end gap-2 mb-2">
+          <div className="hidden sm:flex w-full h-8 items-center justify-end gap-2 mb-1.5">
             {isOpponentOnline && !winner && (
               <Button
                 variant="destructive"
@@ -280,7 +210,7 @@ export function AnimalChessPlayPage() {
           </div>
 
           {/* Live Scoreboard directly on table */}
-          <div className="mb-2.5 w-full">
+          <div className="mb-2 w-full">
             <AnimalChessScoreboard
               myRole={myRole}
               myProfile={myProfile}
@@ -310,6 +240,6 @@ export function AnimalChessPlayPage() {
           </GameBoard>
         </div>
       </main>
-    </div>
+    </PageTransition>
   );
 }

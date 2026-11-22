@@ -45,29 +45,19 @@ export const CaroCell = memo(function CaroCell({
       aria-label={`Row ${row + 1}, Column ${col + 1}${value ? `, piece ${value}` : ""}`}
       className={cn(
         "relative w-[calc((100vw-36px)/15)] h-[calc((100vw-36px)/15)] max-w-[42px] max-h-[42px] min-w-[20px] min-h-[20px] sm:w-8 sm:h-8 md:w-9 md:h-9 flex items-center justify-center transition-colors duration-100 select-none group shrink-0",
-        "border-r border-b border-neutral-200 dark:border-neutral-800 bg-card",
-        !value && canClick && "hover:bg-secondary/40 cursor-pointer",
+        "border-r border-b border-[#A67848]/35 bg-transparent",
+        !value && canClick && "hover:bg-amber-400/20 cursor-pointer",
         !value && !canClick && "cursor-default",
         value && "cursor-default",
         isWinningCell &&
-          "bg-amber-500/20 dark:bg-amber-500/25 z-10 animate-pulse",
+          "bg-amber-400/40 z-10 animate-pulse",
         isLastMove && !isWinningCell && (
           value === CaroPlayer.O
-            ? "bg-rose-500/15 dark:bg-rose-500/20"
-            : "bg-sky-500/15 dark:bg-sky-500/20"
+            ? "bg-rose-400/25"
+            : "bg-sky-400/25"
         )
       )}
     >
-      {/* Tengen / Hoshi points on Go board (Traditional 15x15 markers) */}
-      {((row === 3 && col === 3) ||
-        (row === 3 && col === 11) ||
-        (row === 7 && col === 7) ||
-        (row === 11 && col === 3) ||
-        (row === 11 && col === 11)) &&
-        !value && (
-          <div className="absolute w-1.5 h-1.5 rounded-full bg-neutral-400/80 dark:bg-neutral-600 pointer-events-none" />
-        )}
-
       {/* Render Value: X */}
       {value === CaroPlayer.X && (
         <div className="relative flex items-center justify-center animate-in zoom-in-90 duration-100">

@@ -4,13 +4,12 @@ import { useCallback, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { CaroBoard } from "../components/caro-board";
 import { CaroScoreboard } from "../components/caro-scoreboard";
-import { CaroPlayer, GameWinner } from "../types";
+import { CaroPlayer } from "../types";
 import { RoomHeader } from "@/shared/components/room-header";
+import { PageTransition } from "@/shared/components/page-transition";
 import { GameActionBar } from "@/shared/components/game-action-bar";
-import { PlayerRole, RealtimeEventType, type RealtimeEvent } from "@/shared/types/room";
-import { Icons } from "@/shared/icons";
 import { GameBoard } from "@/shared/components/game-board";
-import { GameType } from "@/shared/types/room";
+import { GameWinner, GameType, PlayerRole, RealtimeEventType, type RealtimeEvent } from "@/shared/types";
 import { useCaroGame } from "../hooks/use-caro-game";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { DEFAULT_CARO_CONFIG } from "../config/caro-config";
@@ -36,19 +35,15 @@ export function CaroPlayPage() {
     promptSurrender,
   } = useGameRoom({
     gameTitle: DEFAULT_CARO_CONFIG.title,
+    gameType: GameType.CARO,
     defaultRoomCode: DEFAULT_CARO_CONFIG.defaultRoomCode,
+    onResetGame: () => resetGame(CaroPlayer.X),
     onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
     onSurrenderConfirmed: async () => {
       const winner: GameWinner =
         myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
       setGameState((prev) => ({ ...prev, winner }));
-      showResultDialog(
-        winner,
-        false,
-        false,
-        () => handleRequestRematchRef.current(),
-        () => handleAcceptRematchRef.current()
-      );
+      showResultDialog(winner);
       await sendEvent({
         type: RealtimeEventType.PLAYER_SURRENDER,
         payload: { player: myRole },
@@ -66,50 +61,12 @@ export function CaroPlayPage() {
   } = useCaroGame({
     myRole,
     sendEvent: async (e) => sendEventRef.current(e),
-    onShowResultDialog: (winner) =>
-      showResultDialog(
-        winner,
-        false,
-        false,
-        () => handleRequestRematchRef.current(),
-        () => handleAcceptRematchRef.current()
-      ),
+    onShowResultDialog: (winner) => showResultDialog(winner),
     onDismissResultDialog: dismissResultDialog,
   });
 
   const latestGameStateRef = useRef(gameState);
   latestGameStateRef.current = gameState;
-
-  const handleRequestRematchRef = useRef<() => void>(() => {});
-  const handleAcceptRematchRef = useRef<() => void>(() => {});
-
-  const handleRequestRematch = useCallback(async () => {
-    const currentWinner = latestGameStateRef.current.winner;
-    showResultDialog(
-      currentWinner,
-      true, // isRequestedByMe
-      false, // isRequestedByOpponent
-      () => handleRequestRematchRef.current(),
-      () => handleAcceptRematchRef.current()
-    );
-    await sendEventRef.current({
-      type: RealtimeEventType.REMATCH_REQUEST,
-      payload: { from: myRole },
-    });
-  }, [myRole, showResultDialog]);
-
-  const handleAcceptRematch = useCallback(async () => {
-    resetGame(CaroPlayer.X);
-    await sendEventRef.current({
-      type: RealtimeEventType.REMATCH_ACCEPT,
-      payload: { acceptedBy: myRole },
-    });
-  }, [resetGame]);
-
-  useEffect(() => {
-    handleRequestRematchRef.current = handleRequestRematch;
-    handleAcceptRematchRef.current = handleAcceptRematch;
-  }, [handleRequestRematch, handleAcceptRematch]);
 
   // Handle incoming broadcast events from peer
   const handleRealtimeEvent = useCallback(
@@ -155,23 +112,6 @@ export function CaroPlayPage() {
           break;
         }
 
-        case RealtimeEventType.REMATCH_REQUEST: {
-          const currentWinner = latestGameStateRef.current.winner;
-          showResultDialog(
-            currentWinner,
-            false,
-            true,
-            () => handleRequestRematchRef.current(),
-            () => handleAcceptRematchRef.current()
-          );
-          break;
-        }
-
-        case RealtimeEventType.REMATCH_ACCEPT: {
-          resetGame(CaroPlayer.X);
-          break;
-        }
-
         case RealtimeEventType.GAME_TIMEOUT_PASS_TURN: {
           const nextCaroTurn =
             event.payload.nextTurn === PlayerRole.X ? CaroPlayer.X : CaroPlayer.O;
@@ -186,13 +126,7 @@ export function CaroPlayPage() {
           const winner =
             event.payload.player === PlayerRole.X ? GameWinner.O : GameWinner.X;
           setGameState((prev) => ({ ...prev, winner }));
-          showResultDialog(
-            winner,
-            false,
-            false,
-            () => handleRequestRematchRef.current(),
-            () => handleAcceptRematchRef.current()
-          );
+          showResultDialog(winner);
           break;
         }
 
@@ -200,7 +134,7 @@ export function CaroPlayPage() {
           break;
       }
     },
-    [applyMove, resetGame, setGameState, showResultDialog]
+    [applyMove, setGameState, showResultDialog]
   );
 
   // Turn permission calculation
@@ -239,19 +173,13 @@ export function CaroPlayPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-game">
+    <PageTransition variant="scale" className="min-h-screen bg-background text-foreground flex flex-col font-game">
       {/* Room Header */}
       <RoomHeader
         roomCode={roomCode}
         gameTitle="Caro 15x15"
-        gameType="caro"
-        myRole={myRole}
-        myProfile={myProfile}
-        opponentProfile={opponentProfile}
-        onRandomizeAvatar={randomizeAvatar}
+        gameType={GameType.CARO}
         isOpponentOnline={isOpponentOnline}
-        expectedOpponentRole={expectedOpponentRole}
-        isSupabaseConfigured={isSupabaseConfigured}
         isGameActive={!gameState.winner && isOpponentOnline}
         onSurrender={promptSurrender}
       />
@@ -297,6 +225,6 @@ export function CaroPlayPage() {
           </GameBoard>
         </div>
       </main>
-    </div>
+    </PageTransition>
   );
 }

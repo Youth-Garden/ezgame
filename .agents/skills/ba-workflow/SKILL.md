@@ -12,6 +12,8 @@ This skill provides the mandatory guidelines, plan structure, and checklists req
 1. Language: Must be written strictly in English.
 2. Icon Policy: Absolutely zero decorative emojis or icons (no rockets, trophies, animals, ticks, checkmarks, etc.). Use clean markdown headers, bullet points, and plain-text indicators.
 3. Resource Prerequisite Identification: Every feature plan must explicitly list every required asset, library, route, message bundle, and database schema modification before implementation starts.
+4. Mandatory Plan Document Creation: Whenever planning a new feature or game, a formal plan document MUST be created first under `docs/plans/[feature-or-game]-plan.md` using the standard plan template below, before starting any implementation.
+5. Mandatory Technical Document Update: Whenever modifying game rules, logic, architectural structure, or workflows, the corresponding technical documents under `docs/` (e.g. `docs/games/[game].md`, `docs/architecture.md`, `docs/srs.md`) MUST be updated immediately to reflect the changes.
 
 ## Standard Feature Plan Template
 

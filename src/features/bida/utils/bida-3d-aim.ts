@@ -1,11 +1,126 @@
 import * as THREE from "three";
 import {
   BALL_RADIUS,
+  CUSHION_HEIGHT,
   CUSHION_WIDTH,
+  POCKETS,
   TABLE_HEIGHT,
   TABLE_WIDTH,
 } from "./bida-physics";
 import { BidaBall, BidaBallType } from "../types";
+
+/**
+ * Accurately traces the trajectory of the target ball, detecting whether it hits
+ * a table cushion rail (reflecting the guide line with realistic bounce) or enters
+ * a pocket cleanly.
+ */
+function calculateTargetTrajectory(
+  startX: number,
+  startY: number,
+  dirX: number,
+  dirY: number,
+  maxLen: number
+): { points: Array<{ x: number; y: number }>; isPocket: boolean; isCushion: boolean } {
+  const points: Array<{ x: number; y: number }> = [{ x: startX, y: startY }];
+
+  const minX = CUSHION_WIDTH + BALL_RADIUS;
+  const maxX = TABLE_WIDTH - CUSHION_WIDTH - BALL_RADIUS;
+  const minY = CUSHION_HEIGHT + BALL_RADIUS;
+  const maxY = TABLE_HEIGHT - CUSHION_HEIGHT - BALL_RADIUS;
+
+  let closestDist = maxLen;
+  let hitNormal: { x: number; y: number } | null = null;
+  let isPocket = false;
+
+  // 1. Raycast against Bottom Rail
+  if (dirY > 1e-4) {
+    const d = (maxY - startY) / dirY;
+    if (d > 0 && d < closestDist) {
+      const hx = startX + dirX * d;
+      if ((hx >= 86.2 && hx <= 396.6) || (hx >= 443.4 && hx <= 753.8)) {
+        closestDist = d;
+        hitNormal = { x: 0, y: -1 };
+      }
+    }
+  }
+
+  // 2. Raycast against Top Rail
+  if (dirY < -1e-4) {
+    const d = (minY - startY) / dirY;
+    if (d > 0 && d < closestDist) {
+      const hx = startX + dirX * d;
+      if ((hx >= 86.2 && hx <= 396.6) || (hx >= 443.4 && hx <= 753.8)) {
+        closestDist = d;
+        hitNormal = { x: 0, y: 1 };
+      }
+    }
+  }
+
+  // 3. Raycast against Left Rail
+  if (dirX < -1e-4) {
+    const d = (minX - startX) / dirX;
+    if (d > 0 && d < closestDist) {
+      const hy = startY + dirY * d;
+      if (hy >= 60.7 && hy <= TABLE_HEIGHT - 60.7) {
+        closestDist = d;
+        hitNormal = { x: 1, y: 0 };
+      }
+    }
+  }
+
+  // 4. Raycast against Right Rail
+  if (dirX > 1e-4) {
+    const d = (maxX - startX) / dirX;
+    if (d > 0 && d < closestDist) {
+      const hy = startY + dirY * d;
+      if (hy >= 60.7 && hy <= TABLE_HEIGHT - 60.7) {
+        closestDist = d;
+        hitNormal = { x: -1, y: 0 };
+      }
+    }
+  }
+
+  // 5. Check if ray enters a pocket mouth
+  for (let i = 0; i < POCKETS.length; i++) {
+    const p = POCKETS[i];
+    const px = p.x - startX;
+    const py = p.y - startY;
+    const proj = px * dirX + py * dirY;
+    if (proj > 0 && proj < closestDist + p.radius) {
+      const perp = Math.abs(px * -dirY + py * dirX);
+      if (perp <= p.radius * 0.95) {
+        if (proj <= closestDist) {
+          closestDist = proj;
+          isPocket = true;
+          hitNormal = null;
+        }
+      }
+    }
+  }
+
+  const hitX = startX + dirX * closestDist;
+  const hitY = startY + dirY * closestDist;
+  points.push({ x: hitX, y: hitY });
+
+  if (isPocket) {
+    return { points, isPocket: true, isCushion: false };
+  }
+
+  if (hitNormal) {
+    // Reflect bounce line: v_refl = v - 2 * (v . n) * n
+    const dot = dirX * hitNormal.x + dirY * hitNormal.y;
+    const reflX = dirX - 2 * dot * hitNormal.x;
+    const reflY = dirY - 2 * dot * hitNormal.y;
+    const bounceLen = Math.max(30, Math.min(100, maxLen - closestDist));
+    points.push({
+      x: hitX + reflX * bounceLen,
+      y: hitY + reflY * bounceLen,
+    });
+    return { points, isPocket: false, isCushion: true };
+  }
+
+  return { points, isPocket: false, isCushion: false };
+}
 
 export function updateAimAndCue(
   aimContext: {
@@ -52,10 +167,10 @@ export function updateAimAndCue(
     if (d > 0 && d < cushionDist) cushionDist = d;
   }
   if (sinA > 0.0001) {
-    const d = (TABLE_HEIGHT - CUSHION_WIDTH - BALL_RADIUS - cueBall.y) / sinA;
+    const d = (TABLE_HEIGHT - CUSHION_HEIGHT - BALL_RADIUS - cueBall.y) / sinA;
     if (d > 0 && d < cushionDist) cushionDist = d;
   } else if (sinA < -0.0001) {
-    const d = (CUSHION_WIDTH + BALL_RADIUS - cueBall.y) / sinA;
+    const d = (CUSHION_HEIGHT + BALL_RADIUS - cueBall.y) / sinA;
     if (d > 0 && d < cushionDist) cushionDist = d;
   }
 
@@ -149,20 +264,34 @@ export function updateAimAndCue(
     if (normalLen > 0.001) {
       const dirX = normalX / normalLen;
       const dirY = normalY / normalLen;
-      const targetLineLen = isIllegalTarget ? 40 : 120;
+      const maxTargetLineLen = isIllegalTarget ? 40 : 200;
 
-      const tStart = new THREE.Vector3(targetBall.x - TABLE_WIDTH / 2, -(targetBall.y - TABLE_HEIGHT / 2), BALL_RADIUS);
-      const tEnd = new THREE.Vector3(
-        targetBall.x + dirX * targetLineLen - TABLE_WIDTH / 2,
-        -(targetBall.y + dirY * targetLineLen - TABLE_HEIGHT / 2),
-        BALL_RADIUS
+      // Calculate trajectory points taking into account cushion collisions and pocket mouths
+      const trajectory = calculateTargetTrajectory(
+        targetBall.x,
+        targetBall.y,
+        dirX,
+        dirY,
+        maxTargetLineLen
+      );
+
+      const targetThreePoints = trajectory.points.map(
+        (p) => new THREE.Vector3(p.x - TABLE_WIDTH / 2, -(p.y - TABLE_HEIGHT / 2), BALL_RADIUS)
       );
 
       const targetMat = targetGuideLine.material as THREE.LineDashedMaterial;
       if (targetMat) {
-        targetMat.color.setHex(isIllegalTarget ? 0xf43f5e : 0x38bdf8);
+        if (isIllegalTarget) {
+          targetMat.color.setHex(0xf43f5e);
+        } else if (trajectory.isPocket) {
+          targetMat.color.setHex(0x22c55e); // Bright emerald green into pocket
+        } else if (trajectory.isCushion) {
+          targetMat.color.setHex(0xf59e0b); // Amber/orange indicates rail bounce
+        } else {
+          targetMat.color.setHex(0x38bdf8); // Sky blue
+        }
       }
-      targetGuideLine.geometry.setFromPoints([tStart, tEnd]);
+      targetGuideLine.geometry.setFromPoints(targetThreePoints);
       targetGuideLine.computeLineDistances();
       targetGuideLine.visible = true;
 

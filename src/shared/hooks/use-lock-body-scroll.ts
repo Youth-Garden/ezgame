@@ -11,22 +11,13 @@ export function useLockBodyScroll(isLocked: boolean = true): void {
     if (!isLocked || typeof window === "undefined") return;
 
     const originalOverflow = document.body.style.overflow;
-    const originalPaddingRight = document.body.style.paddingRight;
 
-    // Calculate scrollbar width
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-
-    // Lock scrolling on body
+    // Lock scrolling on body without adding manual paddingRight,
+    // as scrollbar-gutter: stable already preserves the exact scrollbar space.
     document.body.style.overflow = "hidden";
-
-    // Compensate for disappearing scrollbar to avoid content shift
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
 
     return () => {
       document.body.style.overflow = originalOverflow;
-      document.body.style.paddingRight = originalPaddingRight;
     };
   }, [isLocked]);
 }

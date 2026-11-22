@@ -27,6 +27,8 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 
+import { useAutoFocus } from "@/shared/hooks/use-auto-focus";
+
 const CARO_TIME_OPTIONS = [15, 30, 45, 60] as const;
 const CARO_BOARD_OPTIONS = [15, 19] as const;
 const BIDA_TIME_OPTIONS = [30, 45, 60, 90] as const;
@@ -43,6 +45,7 @@ export function RoomSelectionDialog({
   const t = useTranslations("modal");
   const [activeTab, setActiveTab] = useState<"create" | "join">("create");
   const [roomCodeInput, setRoomCodeInput] = useState("");
+  const inputRef = useAutoFocus<HTMLInputElement>(Boolean(isOpen && activeTab === "join"), { delayMs: 60 });
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -60,11 +63,11 @@ export function RoomSelectionDialog({
     isCaro
       ? DEFAULT_CARO_CONFIG.turnTimeLimitSeconds
       : isXiangqi
-      ? DEFAULT_XIANGQI_CONFIG.turnTimeoutSeconds
+      ? DEFAULT_XIANGQI_CONFIG.turnTimeLimitSeconds
       : isChess
-      ? DEFAULT_CHESS_CONFIG.turnTimeoutSeconds
+      ? DEFAULT_CHESS_CONFIG.turnTimeLimitSeconds
       : isAnimalChess
-      ? DEFAULT_ANIMAL_CHESS_CONFIG.turnTimeoutSeconds
+      ? DEFAULT_ANIMAL_CHESS_CONFIG.turnTimeLimitSeconds
       : DEFAULT_BIDA_CONFIG.turnTimeLimitSeconds
   );
   const [caroBoardSize, setCaroBoardSize] = useState<number>(
@@ -375,6 +378,7 @@ export function RoomSelectionDialog({
                     {t("inputLabel")}
                   </label>
                   <Input
+                    ref={inputRef}
                     id="room-code-input"
                     type="text"
                     value={roomCodeInput}

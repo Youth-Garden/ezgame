@@ -15,6 +15,7 @@ import { Icons } from '@/shared/icons';
 import { sounds } from '@/shared/lib/sound-effects';
 import type { PortalProps } from '@/shared/types/portal.types';
 import { GameWinner, PlayerRole } from '@/shared/types/room';
+import { useAppStore } from '@/shared/store/app.store';
 import confetti from 'canvas-confetti';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -36,6 +37,7 @@ export function ResultDialog({
   data,
 }: PortalProps<ResultDialogData>) {
   const router = useRouter();
+  const setIsPageExiting = useAppStore((state) => state.setIsPageExiting);
   const tResult = useTranslations('result');
   const winner = data?.winner ?? null;
   const myRole = data?.myRole ?? PlayerRole.X;
@@ -74,7 +76,7 @@ export function ResultDialog({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
       <DialogContent
         showCloseButton={false}
-        className="sm:w-[460px] sm:max-w-[460px] flex flex-col items-center text-center p-6 sm:p-9 relative overflow-visible bg-transparent backdrop-blur-none rounded-3xl border-none shadow-none"
+        className="sm:w-[460px] sm:max-w-[460px] flex flex-col items-center text-center p-6 sm:p-9 relative overflow-visible bg-transparent backdrop-blur-none border-none shadow-none"
       >
         <DialogHeader className="items-center text-center relative z-10 w-full">
           {/* Trophy / Icon container - Clean and focused with subtle radial ambient glow */}
@@ -118,25 +120,25 @@ export function ResultDialog({
         </DialogHeader>
 
         {/* Action Buttons */}
-        <div className="w-full flex flex-col gap-2.5 relative z-10">
+        <div className="w-full flex flex-col gap-3 relative z-10 px-2 sm:px-4">
           {reason !== "opponent_left" && (
             <>
               {isRematchRequestedByOpponent ? (
                 <Button
                   variant="default"
-                  size="default"
+                  size="lg"
                   onClick={() => data?.onAcceptRematch?.()}
-                  className="w-full gap-2"
+                  className="w-full h-11 sm:h-12 text-sm sm:text-base font-semibold gap-2"
                 >
-                  <Icons name="rotateccw" size={16} />
+                  <Icons name="rotateccw" size={18} />
                   <span>{tResult("rematchAccept")}</span>
                 </Button>
               ) : isRematchRequestedByMe ? (
                 <Button
                   variant="subtle"
-                  size="default"
+                  size="lg"
                   disabled
-                  className="w-full gap-2 text-muted-foreground"
+                  className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium gap-2 text-foreground/80 bg-muted/80"
                 >
                   <SpreadPing variant="primary" size="sm" />
                   <span>{tResult("rematchPending")}</span>
@@ -144,11 +146,11 @@ export function ResultDialog({
               ) : (
                 <Button
                   variant="default"
-                  size="default"
+                  size="lg"
                   onClick={() => data?.onRequestRematch?.()}
-                  className="w-full gap-2"
+                  className="w-full h-11 sm:h-12 text-sm sm:text-base font-semibold gap-2"
                 >
-                  <Icons name="rotateccw" size={16} />
+                  <Icons name="rotateccw" size={18} />
                   <span>{tResult("rematchRequest")}</span>
                 </Button>
               )}
@@ -157,14 +159,17 @@ export function ResultDialog({
 
           <Button
             variant="outline"
-            size="default"
+            size="lg"
             onClick={() => {
               onDismiss?.();
-              router.push(RouteEnum.LOBBY);
+              setIsPageExiting(true);
+              setTimeout(() => {
+                router.push(RouteEnum.LOBBY);
+              }, 200);
             }}
-            className="w-full gap-2"
+            className="w-full h-11 sm:h-12 text-sm sm:text-base font-semibold gap-2"
           >
-            <Icons name="home" size={16} />
+            <Icons name="home" size={18} />
             <span>{tResult("backToLobby")}</span>
           </Button>
         </div>

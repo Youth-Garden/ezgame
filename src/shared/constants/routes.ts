@@ -11,6 +11,9 @@ export enum RouteEnum {
   XIANGQI_PLAY = "/play/xiangqi/:code",
   CHESS_PLAY = "/play/chess/:code",
   ANIMAL_CHESS_PLAY = "/play/animal-chess/:code",
+  WORD_DUEL_PLAY = "/play/word-duel/:code",
+  WORD_GRID_PLAY = "/play/word-grid/:code",
+  VOCAB_BLITZ_PLAY = "/play/vocab-blitz/:code",
 }
 
 /**
@@ -33,6 +36,12 @@ export function getGamePlayRoute(gameType: GameType | string): RouteEnum {
       return RouteEnum.CHESS_PLAY;
     case GameType.ANIMAL_CHESS:
       return RouteEnum.ANIMAL_CHESS_PLAY;
+    case GameType.WORD_DUEL:
+      return RouteEnum.WORD_DUEL_PLAY;
+    case GameType.WORD_GRID:
+      return RouteEnum.WORD_GRID_PLAY;
+    case GameType.VOCAB_BLITZ:
+      return RouteEnum.VOCAB_BLITZ_PLAY;
     case GameType.CARO:
     default:
       return RouteEnum.CARO_PLAY;
@@ -72,4 +81,14 @@ export function formatUrl(
   }
 
   return url;
+}
+
+/**
+ * Generates an absolute URL for sharing or invites (e.g. https://domain.com/play/caro/XYZ123)
+ */
+export function getAbsoluteUrl(path: string): string {
+  if (typeof window !== "undefined") {
+    return `${window.location.origin}${path}`;
+  }
+  return path;
 }

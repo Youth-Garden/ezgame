@@ -3,17 +3,13 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { Chess, type Square } from "chess.js";
 import { sounds } from "@/shared/lib/sound-effects";
-import { GameWinner, PlayerRole, RealtimeEventType, type RealtimeEvent } from "@/shared/types/room";
+import { GameWinner, PlayerRole, RealtimeEventType } from "@/shared/types/room";
+import { type UseGameEngineParams } from "@/shared/types/engine";
 import { usePortal } from "@/shared/components/portal";
 import { ChessPieceColor, ChessPieceType, type ChessMovePayload } from "../types";
 import { PawnPromotionDialog, type PawnPromotionDialogData } from "../components/pawn-promotion-dialog";
 
-interface UseChessGameProps {
-  myRole: PlayerRole;
-  sendEvent: (event: RealtimeEvent) => Promise<void>;
-  onShowResultDialog: (winner: GameWinner) => void;
-  onDismissResultDialog?: () => void;
-}
+export type UseChessGameProps = UseGameEngineParams<GameWinner>;
 
 export function useChessGame({
   myRole,

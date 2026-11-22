@@ -31,14 +31,14 @@ export function GameCard({ game, onSelect }: GameCardProps) {
 
         {/* Artwork occupying upper portion */}
         {game.iconSrc ? (
-          <div className="pointer-events-none absolute inset-x-3.5 top-3.5 bottom-20 overflow-hidden rounded-xl bg-neutral-950 dark:bg-black">
+          <div className="pointer-events-none absolute inset-x-3.5 top-3.5 bottom-20 overflow-hidden rounded-xl bg-muted/40">
             <Image
               src={game.iconSrc}
               alt={game.title}
               fill
-              priority={game.id === "caro"}
+              priority={true}
               sizes="(max-width: 640px) 100vw, 400px"
-              className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              className="object-cover"
             />
 
             {/* Top Right Beta Badge */}
@@ -47,7 +47,7 @@ export function GameCard({ game, onSelect }: GameCardProps) {
                 <Badge
                   variant="warning"
                   size="sm"
-                  className="font-black text-[10px] tracking-wider uppercase px-2 py-0.5 shadow-md backdrop-blur-xs"
+                  className="text-[10px] py-0 px-1.5"
                 >
                   BETA
                 </Badge>
@@ -60,11 +60,14 @@ export function GameCard({ game, onSelect }: GameCardProps) {
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-card via-card/80 to-transparent pointer-events-none" />
 
         {/* Card Title (Bold Uppercase) & Subtitle */}
-        <div className="relative z-10 flex flex-col items-center text-center px-4 pointer-events-none">
-          <h3 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-foreground dark:text-white drop-shadow-sm transition-colors">
+        <div className="relative z-10 flex flex-col items-center text-center px-2 sm:px-4 w-full pointer-events-none">
+          <h3
+            title={game.title}
+            className="w-full text-base sm:text-2xl font-bold uppercase tracking-tight text-foreground dark:text-white drop-shadow-sm transition-colors truncate"
+          >
             {game.title}
           </h3>
-          <span className="mt-1 text-[11px] font-semibold tracking-wider text-text-secondary font-bold uppercase">
+          <span className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] font-semibold tracking-wider text-text-secondary font-bold uppercase truncate max-w-full">
             {game.badge}
           </span>
         </div>

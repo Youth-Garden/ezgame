@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, JetBrains_Mono } from "next/font/google";
+import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { getLocale, getMessages } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -8,10 +8,10 @@ import { type ThemeMode } from "@/shared/components/providers/updater/hooks/use-
 
 const THEME_COOKIE_NAME = "theme";
 
-const baloo2 = Baloo_2({
+const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-sans",
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["300", "400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -61,16 +61,9 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${baloo2.variable} ${jetbrainsMono.variable} h-full antialiased ${isDark ? "dark" : ""}`}
+      className={`${beVietnamPro.variable} ${jetbrainsMono.variable} h-full antialiased ${isDark ? "dark" : ""}`}
       suppressHydrationWarning
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var m=document.cookie.match(/(?:^|; )theme=([^;]*)/);var t=m?decodeURIComponent(m[1]):null;var d=document.documentElement;if(t==="dark"){d.classList.add("dark");}else if(t==="light"){d.classList.remove("dark");}}catch(e){}})();`,
-          }}
-        />
-      </head>
       <body
         className="min-h-full flex flex-col bg-background text-foreground font-sans antialiased selection:bg-primary/20"
         suppressHydrationWarning

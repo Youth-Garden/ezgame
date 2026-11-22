@@ -15,9 +15,12 @@ export const GAME_BOARD_MAX_WIDTH: Record<GameType, string> = {
   [GameType.CARO]: "max-w-[540px]",
   [GameType.XIANGQI]: "max-w-[540px]",
   [GameType.CHESS]: "max-w-[540px]",
-  [GameType.ANIMAL_CHESS]: "max-w-[540px]",
+  [GameType.ANIMAL_CHESS]: "max-w-[560px]",
   [GameType.BIDA]: "max-w-[720px]",
   [GameType.TICTACTOE]: "max-w-[420px]",
+  [GameType.WORD_DUEL]: "max-w-[540px]",
+  [GameType.WORD_GRID]: "max-w-[540px]",
+  [GameType.VOCAB_BLITZ]: "max-w-[540px]",
 };
 
 /**
@@ -30,7 +33,7 @@ export function GameBoard({ gameType, children, className = "" }: GameBoardAdapt
   return (
     <section
       data-game-type={gameType}
-      className={`w-full ${maxWidthClass} flex flex-col items-center justify-center relative select-none animate-in fade-in duration-200 ${className}`}
+      className={`w-full ${maxWidthClass} flex flex-col items-center justify-center relative select-none ${className}`}
     >
       {children}
     </section>

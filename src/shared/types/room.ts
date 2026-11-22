@@ -1,13 +1,19 @@
 export enum PlayerRole {
-  X = "X",
-  O = "O",
+  HOST = "HOST",
+  GUEST = "GUEST",
   SPECTATOR = "SPECTATOR",
+  // Backward compatibility aliases for Caro / legacy references
+  X = "HOST",
+  O = "GUEST",
 }
 
 export enum GameWinner {
-  X = "X",
-  O = "O",
+  HOST = "HOST",
+  GUEST = "GUEST",
   DRAW = "DRAW",
+  // Backward compatibility aliases
+  X = "HOST",
+  O = "GUEST",
 }
 
 export enum RoomStatus {
@@ -23,7 +29,22 @@ export enum GameType {
   XIANGQI = "xiangqi",
   CHESS = "chess",
   ANIMAL_CHESS = "animal-chess",
+  WORD_DUEL = "word-duel",
+  WORD_GRID = "word-grid",
+  VOCAB_BLITZ = "vocab-blitz",
 }
+
+export const GAME_BOARD_MAX_WIDTH: Record<GameType, string> = {
+  [GameType.CARO]: "max-w-[540px]",
+  [GameType.XIANGQI]: "max-w-[540px]",
+  [GameType.CHESS]: "max-w-[540px]",
+  [GameType.ANIMAL_CHESS]: "max-w-[560px]",
+  [GameType.BIDA]: "max-w-[720px]",
+  [GameType.TICTACTOE]: "max-w-[420px]",
+  [GameType.WORD_DUEL]: "max-w-[540px]",
+  [GameType.WORD_GRID]: "max-w-[540px]",
+  [GameType.VOCAB_BLITZ]: "max-w-[540px]",
+};
 
 export interface RoomData {
   id: string;
@@ -56,6 +77,8 @@ export enum RealtimeEventType {
   RESPONSE_BIDA_SYNC = "RESPONSE_BIDA_SYNC",
   RESPONSE_CHESS_SYNC = "RESPONSE_CHESS_SYNC",
   RESPONSE_ANIMAL_CHESS_SYNC = "RESPONSE_ANIMAL_CHESS_SYNC",
+  RESPONSE_WORD_DUEL_SYNC = "RESPONSE_WORD_DUEL_SYNC",
+  RESPONSE_WORD_GRID_SYNC = "RESPONSE_WORD_GRID_SYNC",
   GAME_TIMEOUT_PASS_TURN = "GAME_TIMEOUT_PASS_TURN",
   CHESS_MOVE = "CHESS_MOVE",
   ANIMAL_CHESS_MOVE = "ANIMAL_CHESS_MOVE",
@@ -67,6 +90,7 @@ export type RealtimeEvent =
       payload: {
         startedBy: PlayerRole;
         timestamp: number;
+        starterWord?: string;
       };
     }
   | {
@@ -112,6 +136,7 @@ export type RealtimeEvent =
         };
         winner?: PlayerRole | null;
         foulMessage?: string | null;
+        isBallInHand?: boolean;
         timestamp: number;
       };
     }
@@ -148,6 +173,35 @@ export type RealtimeEvent =
       };
     }
   | {
+      type: RealtimeEventType.RESPONSE_WORD_DUEL_SYNC;
+      payload: {
+        currentWord: string;
+        targetLetter: string;
+        chainHistory: Array<{
+          id: string;
+          word: string;
+          player: PlayerRole.X | PlayerRole.O;
+          timestamp: number;
+          scoreGained: number;
+        }>;
+        usedWords: string[];
+        currentTurn: PlayerRole.X | PlayerRole.O;
+        lives: Record<PlayerRole.X | PlayerRole.O, number>;
+        scores: Record<PlayerRole.X | PlayerRole.O, number>;
+        timestamp: number;
+      };
+    }
+  | {
+      type: RealtimeEventType.RESPONSE_WORD_GRID_SYNC;
+      payload: {
+        grid: Array<Array<{ row: number; col: number; letter: string; owner: PlayerRole.X | PlayerRole.O | null }>>;
+        currentTurn: PlayerRole.X | PlayerRole.O;
+        scores: Record<PlayerRole.X | PlayerRole.O, number>;
+        claimedWords: string[];
+        timestamp: number;
+      };
+    }
+  | {
       type: RealtimeEventType.RESPONSE_CHESS_SYNC;
       payload: {
         fen: string;
@@ -166,6 +220,13 @@ export type RealtimeEvent =
         timestamp: number;
         fromRow?: number;
         fromCol?: number;
+        word?: string;
+        nextTarget?: string;
+        score?: number;
+        points?: number;
+        round?: number;
+        path?: Array<{ row: number; col: number }>;
+        nextTurn?: PlayerRole;
       };
     }
   | {
@@ -221,6 +282,7 @@ export type RealtimeEvent =
         };
         winner?: PlayerRole | null;
         foulMessage?: string | null;
+        isBallInHand?: boolean;
         timestamp: number;
       };
     };

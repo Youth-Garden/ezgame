@@ -1,4 +1,5 @@
-import { CaroPlayer, GameWinner, type BoardState, type WinningLine } from "../types";
+import { CaroPlayer, type BoardState, type WinningLine } from "../types";
+import { GameWinner } from "@/shared/types";
 
 export const BOARD_SIZE = 15;
 

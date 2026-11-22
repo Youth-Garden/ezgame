@@ -9,6 +9,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Icons } from "@/shared/icons";
 import { Avatar } from "@/shared/components/ui/avatar";
 import { usePlayerProfile } from "@/shared/hooks/use-player-profile";
+import { useAutoFocus } from "@/shared/hooks/use-auto-focus";
 import {
   AvatarStyles,
   type AvatarStyle,
@@ -31,6 +32,7 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
   const [name, setDraftName] = useState(profile.name);
   const [style, setDraftStyle] = useState<AvatarStyle>(profile.avatarStyle);
   const [seed, setDraftSeed] = useState(profile.avatarSeed);
+  const nameInputRef = useAutoFocus<HTMLInputElement>(Boolean(isOpen), { delayMs: 50, selectText: true });
 
   if (!isOpen) return null;
 
@@ -91,12 +93,13 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
 
           {/* Nickname Input - Nền secondary, bo góc rounded-2xl đồng bộ Card */}
           <Input
+            ref={nameInputRef}
             label={t("nickname")}
             value={name}
             onChange={(event) => setDraftName(event.target.value)}
             placeholder={t("nicknamePlaceholder")}
             maxLength={24}
-            className="bg-secondary text-foreground placeholder:text-muted-foreground text-sm"
+            className="text-xs sm:text-sm"
             rightElement={
               <button
                 type="button"
@@ -147,7 +150,7 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
             value={seed}
             onChange={(event) => setDraftSeed(event.target.value)}
             placeholder={t("avatarSeedPlaceholder")}
-            className="font-mono bg-secondary text-foreground placeholder:text-muted-foreground text-sm"
+            className="font-mono text-xs sm:text-sm"
             rightElement={
               <button
                 type="button"

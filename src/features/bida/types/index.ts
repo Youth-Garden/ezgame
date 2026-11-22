@@ -9,6 +9,7 @@ export enum BidaBallType {
 
 export enum BidaTurnState {
   AIMING = "AIMING",
+  BALL_IN_HAND = "BALL_IN_HAND",
   ROLLING = "ROLLING",
   GAME_OVER = "GAME_OVER",
 }

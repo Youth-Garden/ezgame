@@ -1,3 +1,9 @@
+import {
+  type BoardPosition,
+  type BasePiece,
+  type BaseBoardMove,
+} from "@/shared/types/board";
+
 export enum XiangqiColor {
   RED = "RED",
   BLACK = "BLACK",
@@ -13,22 +19,12 @@ export enum XiangqiPieceType {
   SOLDIER = "SOLDIER",   // Tốt / Binh (兵 / 卒)
 }
 
-export interface XiangqiPiece {
+export interface XiangqiPiece extends BasePiece<XiangqiColor, XiangqiPieceType> {
   id: string;
-  type: XiangqiPieceType;
-  color: XiangqiColor;
 }
 
-export interface XiangqiPosition {
-  row: number; // 0 to 9 (0 is Black base, 9 is Red base)
-  col: number; // 0 to 8 (0 is Left, 8 is Right from Red's perspective)
-}
+export type XiangqiPosition = BoardPosition;
 
-export interface XiangqiMove {
-  from: XiangqiPosition;
-  to: XiangqiPosition;
-  piece: XiangqiPiece;
-  captured?: XiangqiPiece | null;
-}
+export type XiangqiMove = BaseBoardMove<XiangqiPosition, XiangqiPiece>;
 
 export type XiangqiBoardState = (XiangqiPiece | null)[][];

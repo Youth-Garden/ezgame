@@ -20,7 +20,7 @@ function ScoreboardRoot({ children, className }: ScoreboardRootProps) {
   return (
     <Card
       variant="solid"
-      className={`w-full flex items-center justify-between gap-1 sm:gap-4 px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl shadow-none border-none select-none overflow-hidden min-h-[58px] sm:min-h-[66px] ${
+      className={`w-full grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-3 px-2 sm:px-3 py-1.5 sm:py-2 rounded-2xl shadow-none border-none select-none overflow-hidden min-h-[50px] sm:min-h-[58px] ${
         className || ""
       }`}
     >
@@ -60,30 +60,32 @@ function ScoreboardLeft({
   activeColor = "amber",
   badge,
   timer,
-  size = "default",
+  size = "sm",
   children,
 }: ScoreboardPlayerProps) {
   const t = useTranslations("game");
   const displayName = name || t("you");
 
   return (
-    <PlayerAvatar
-      name={displayName}
-      avatarUrl={avatarUrl}
-      roleText={roleText}
-      fallbackText={fallbackText || displayName.slice(0, 1).toUpperCase()}
-      isActiveTurn={isActiveTurn}
-      activeColor={activeColor}
-      align="left"
-      badgePosition="below"
-      size={size}
-      subBadge={badge}
-      contentBelow={children}
-      timeLeft={isActiveTurn ? timer?.timeLeft : undefined}
-      timeFraction={isActiveTurn ? timer?.timeFraction : undefined}
-      totalTime={timer?.totalTime || 45}
-      isTimerWarning={isActiveTurn && timer?.isWarning}
-    />
+    <div className="flex items-center justify-start min-w-0 overflow-hidden">
+      <PlayerAvatar
+        name={displayName}
+        avatarUrl={avatarUrl}
+        roleText={roleText}
+        fallbackText={fallbackText || displayName.slice(0, 1).toUpperCase()}
+        isActiveTurn={isActiveTurn}
+        activeColor={activeColor}
+        align="left"
+        badgePosition="below"
+        size={size}
+        subBadge={badge}
+        contentBelow={children}
+        timeLeft={isActiveTurn ? timer?.timeLeft : undefined}
+        timeFraction={isActiveTurn ? timer?.timeFraction : undefined}
+        totalTime={timer?.totalTime || 45}
+        isTimerWarning={isActiveTurn && timer?.isWarning}
+      />
+    </div>
   );
 }
 
@@ -96,30 +98,32 @@ function ScoreboardRight({
   activeColor = "sky",
   badge,
   timer,
-  size = "default",
+  size = "sm",
   children,
 }: ScoreboardPlayerProps) {
   const t = useTranslations("game");
   const displayName = name || t("opponent");
 
   return (
-    <PlayerAvatar
-      name={displayName}
-      avatarUrl={avatarUrl}
-      roleText={roleText}
-      fallbackText={fallbackText || displayName.slice(0, 1).toUpperCase()}
-      isActiveTurn={isActiveTurn}
-      activeColor={activeColor}
-      align="right"
-      badgePosition="below"
-      size={size}
-      subBadge={badge}
-      contentBelow={children}
-      timeLeft={isActiveTurn ? timer?.timeLeft : undefined}
-      timeFraction={isActiveTurn ? timer?.timeFraction : undefined}
-      totalTime={timer?.totalTime || 45}
-      isTimerWarning={isActiveTurn && timer?.isWarning}
-    />
+    <div className="flex items-center justify-end min-w-0 overflow-hidden">
+      <PlayerAvatar
+        name={displayName}
+        avatarUrl={avatarUrl}
+        roleText={roleText}
+        fallbackText={fallbackText || displayName.slice(0, 1).toUpperCase()}
+        isActiveTurn={isActiveTurn}
+        activeColor={activeColor}
+        align="right"
+        badgePosition="below"
+        size={size}
+        subBadge={badge}
+        contentBelow={children}
+        timeLeft={isActiveTurn ? timer?.timeLeft : undefined}
+        timeFraction={isActiveTurn ? timer?.timeFraction : undefined}
+        totalTime={timer?.totalTime || 45}
+        isTimerWarning={isActiveTurn && timer?.isWarning}
+      />
+    </div>
   );
 }
 
@@ -145,11 +149,11 @@ function ScoreboardCenter({
   const t = useTranslations("game");
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center shrink min-w-0 px-1 sm:px-2 text-center h-[42px]">
+    <div className="flex flex-col items-center justify-center shrink-0 min-w-0 px-1 sm:px-2 text-center h-[42px]">
       {children ? (
         children
       ) : isWaiting ? (
-        <Badge variant="warning" className="truncate max-w-[130px] sm:max-w-none text-[10px] sm:text-xs inline-flex items-center gap-1.5">
+        <Badge variant="warning" size="sm" className="truncate max-w-[150px] sm:max-w-none text-xs font-normal normal-case inline-flex items-center gap-1.5 py-0.5 px-2.5">
           <SpreadPing variant="amber" size="xs" />
           <span>{waitingText || t("waitingForOpponent")}</span>
         </Badge>

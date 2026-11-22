@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { RoomHeader } from "@/shared/components/room-header";
+import { PageTransition } from "@/shared/components/page-transition";
 import { GameBoard } from "@/shared/components/game-board";
 import { GameActionBar } from "@/shared/components/game-action-bar";
 import { GameType, GameWinner, PlayerRole, RealtimeEventType, type RealtimeEvent } from "@/shared/types/room";
@@ -16,6 +17,7 @@ import { XiangqiColor, XiangqiMove } from "../types";
 
 export function XiangqiPlayPage() {
   const t = useTranslations("game");
+  const tGames = useTranslations("games");
 
   // Shared room realtime, presence, profiles, and portal dialogs
   const {
@@ -36,21 +38,16 @@ export function XiangqiPlayPage() {
     isHost,
     startGame,
   } = useGameRoom({
-    gameTitle: DEFAULT_XIANGQI_CONFIG.title,
-    gameType: "xiangqi",
+    gameTitle: tGames("xiangqi.title"),
+    gameType: GameType.XIANGQI,
     defaultRoomCode: DEFAULT_XIANGQI_CONFIG.defaultRoomCode,
+    onResetGame: () => resetGame(),
     onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
     onSurrenderConfirmed: async () => {
       const gameWinner: GameWinner =
         myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
       setGameWinner(gameWinner);
-      showResultDialog(
-        gameWinner,
-        false,
-        false,
-        () => handleRequestRematchRef.current(),
-        () => handleAcceptRematchRef.current()
-      );
+      showResultDialog(gameWinner);
       await sendEvent({
         type: RealtimeEventType.PLAYER_SURRENDER,
         payload: { player: myRole },
@@ -77,51 +74,9 @@ export function XiangqiPlayPage() {
   } = useXiangqiGame({
     myRole,
     sendEvent: async (e) => sendEventRef.current(e),
-    onShowResultDialog: (win) =>
-      showResultDialog(
-        win,
-        false,
-        false,
-        handleRequestRematch,
-        handleAcceptRematch
-      ),
+    onShowResultDialog: (win) => showResultDialog(win),
     onDismissResultDialog: dismissResultDialog,
   });
-
-  const latestStateRef = useRef({ board, currentTurn, winner });
-  latestStateRef.current = { board, currentTurn, winner };
-
-  const handleRequestRematchRef = useRef<() => void>(() => {});
-  const handleAcceptRematchRef = useRef<() => void>(() => {});
-
-  // Realtime rematch handlers
-  const handleRequestRematch = useCallback(async () => {
-    const currentWinner = latestStateRef.current.winner;
-    showResultDialog(
-      currentWinner,
-      true,
-      false,
-      () => handleRequestRematchRef.current(),
-      () => handleAcceptRematchRef.current()
-    );
-    await sendEventRef.current({
-      type: RealtimeEventType.REMATCH_REQUEST,
-      payload: { from: myRole },
-    });
-  }, [myRole, showResultDialog]);
-
-  const handleAcceptRematch = useCallback(async () => {
-    resetGame();
-    await sendEventRef.current({
-      type: RealtimeEventType.REMATCH_ACCEPT,
-      payload: { acceptedBy: myRole },
-    });
-  }, [resetGame, myRole]);
-
-  useEffect(() => {
-    handleRequestRematchRef.current = handleRequestRematch;
-    handleAcceptRematchRef.current = handleAcceptRematch;
-  }, [handleRequestRematch, handleAcceptRematch]);
 
   const handleRealtimeEvent = useCallback(
     (event: RealtimeEvent) => {
@@ -148,29 +103,12 @@ export function XiangqiPlayPage() {
         }
       } else if (event.type === RealtimeEventType.GAME_RESET) {
         resetGame();
-      } else if (event.type === RealtimeEventType.REMATCH_REQUEST) {
-        const currentWinner = latestStateRef.current.winner;
-        showResultDialog(
-          currentWinner,
-          false,
-          true,
-          () => handleRequestRematchRef.current(),
-          () => handleAcceptRematchRef.current()
-        );
-      } else if (event.type === RealtimeEventType.REMATCH_ACCEPT) {
-        resetGame();
       } else if (event.type === RealtimeEventType.PLAYER_SURRENDER) {
         const surrenderingPlayer = (event.payload as { player: PlayerRole })?.player;
         const gameWinner: GameWinner =
           surrenderingPlayer === PlayerRole.X ? GameWinner.O : GameWinner.X;
         setGameWinner(gameWinner);
-        showResultDialog(
-          gameWinner,
-          false,
-          false,
-          () => handleRequestRematchRef.current(),
-          () => handleAcceptRematchRef.current()
-        );
+        showResultDialog(gameWinner);
       } else if (event.type === RealtimeEventType.GAME_TIMEOUT_PASS_TURN) {
         passTurnTimeout();
       }
@@ -178,13 +116,10 @@ export function XiangqiPlayPage() {
     [
       board,
       executeMove,
-      handleAcceptRematch,
-      handleRequestRematch,
       passTurnTimeout,
       resetGame,
       setGameWinner,
       showResultDialog,
-      winner,
     ]
   );
 
@@ -195,7 +130,7 @@ export function XiangqiPlayPage() {
   const { timeLeft, timeFraction, isWarning } = useTurnTimer({
     currentTurn,
     isGameActive: isOpponentOnline && isGameStarted && !winner,
-    timeLimitSeconds: DEFAULT_XIANGQI_CONFIG.turnTimeoutSeconds,
+    timeLimitSeconds: DEFAULT_XIANGQI_CONFIG.turnTimeLimitSeconds,
     onTimeOut: async () => {
       if (isMyTurn) {
         passTurnTimeout();
@@ -213,19 +148,13 @@ export function XiangqiPlayPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-game">
+    <PageTransition variant="scale" className="min-h-screen bg-background text-foreground flex flex-col font-game">
       {/* Header with players and room code */}
       <RoomHeader
         roomCode={roomCode}
-        gameTitle="Xiangqi (Chinese Chess)"
-        gameType="xiangqi"
-        myRole={myRole}
-        myProfile={myProfile}
-        opponentProfile={opponentProfile}
-        onRandomizeAvatar={randomizeAvatar}
+        gameTitle={tGames("xiangqi.title")}
+        gameType={GameType.XIANGQI}
         isOpponentOnline={isOpponentOnline}
-        expectedOpponentRole={expectedOpponentRole}
-        isSupabaseConfigured={isSupabaseConfigured}
         isGameActive={isOpponentOnline && !winner}
         onSurrender={promptSurrender}
       />
@@ -278,6 +207,6 @@ export function XiangqiPlayPage() {
           </GameBoard>
         </div>
       </main>
-    </div>
+    </PageTransition>
   );
 }

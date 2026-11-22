@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { useClickAway } from "@uidotdev/usehooks";
 import { Icons } from "@/shared/icons";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -15,19 +16,14 @@ export function UserProfileMenu() {
   const { profile } = usePlayerProfile();
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const menuRef = useClickAway<HTMLDivElement>(() => {
+    setIsOpen(false);
+  });
 
   const [presentProfileModal] = usePortal<void>(ProfileDialog);
 
   useEffect(() => {
     setMounted(true);
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const handleOpenEdit = () => {

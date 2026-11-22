@@ -1,27 +1,37 @@
-"use client";
+'use client';
 
-import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
-import { cookieUtils } from "@/shared/utils/cookie";
+import { cookieUtils } from '@/shared/utils/cookie';
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 
-export type ThemeMode = "dark" | "light";
+export type ThemeMode = 'dark' | 'light';
 
-export const THEME_COOKIE_KEY = "theme";
+export const THEME_COOKIE_KEY = 'theme';
 
 interface ThemeContextValue {
   theme: ThemeMode;
-  setTheme: (theme: ThemeMode, clickCoordinates?: { clientX: number; clientY: number }) => void;
+  setTheme: (
+    theme: ThemeMode,
+    clickCoordinates?: { clientX: number; clientY: number },
+  ) => void;
   toggleTheme: (event?: React.MouseEvent) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "dark",
+  theme: 'dark',
   setTheme: () => {},
   toggleTheme: () => {},
 });
 
 export function ThemeProvider({
   children,
-  initialTheme = "dark",
+  initialTheme = 'dark',
 }: {
   children: ReactNode;
   initialTheme?: ThemeMode;
@@ -32,13 +42,13 @@ export function ThemeProvider({
   useEffect(() => {
     try {
       const stored = cookieUtils.get(THEME_COOKIE_KEY) as ThemeMode | null;
-      if (stored && (stored === "dark" || stored === "light")) {
+      if (stored && (stored === 'dark' || stored === 'light')) {
         setThemeState(stored);
         const root = document.documentElement;
-        if (stored === "dark") {
-          root.classList.add("dark");
+        if (stored === 'dark') {
+          root.classList.add('dark');
         } else {
-          root.classList.remove("dark");
+          root.classList.remove('dark');
         }
       }
     } catch {
@@ -47,15 +57,18 @@ export function ThemeProvider({
   }, []);
 
   const setTheme = useCallback(
-    (newTheme: ThemeMode, clickCoordinates?: { clientX: number; clientY: number }) => {
+    (
+      newTheme: ThemeMode,
+      clickCoordinates?: { clientX: number; clientY: number },
+    ) => {
       const applyTheme = () => {
         try {
           cookieUtils.set(THEME_COOKIE_KEY, newTheme);
           const root = document.documentElement;
-          if (newTheme === "dark") {
-            root.classList.add("dark");
+          if (newTheme === 'dark') {
+            root.classList.add('dark');
           } else {
-            root.classList.remove("dark");
+            root.classList.remove('dark');
           }
         } catch {
           // Ignore
@@ -65,11 +78,13 @@ export function ThemeProvider({
 
       // Native circular ripple reveal using View Transitions API if supported
       const doc = document as unknown as {
-        startViewTransition?: (callback: () => void) => { ready: Promise<void> };
+        startViewTransition?: (callback: () => void) => {
+          ready: Promise<void>;
+        };
       };
 
       if (
-        typeof document !== "undefined" &&
+        typeof document !== 'undefined' &&
         doc.startViewTransition &&
         clickCoordinates
       ) {
@@ -78,7 +93,7 @@ export function ThemeProvider({
         const bottom = window.innerHeight - clientY;
         const maxRadius = Math.hypot(
           Math.max(clientX, right),
-          Math.max(clientY, bottom)
+          Math.max(clientY, bottom),
         );
 
         const transition = doc.startViewTransition(() => {
@@ -95,9 +110,9 @@ export function ThemeProvider({
             },
             {
               duration: 500,
-              easing: "ease-in-out",
-              pseudoElement: "::view-transition-new(root)",
-            }
+              easing: 'ease-in-out',
+              pseudoElement: '::view-transition-new(root)',
+            },
           );
         });
         return;
@@ -105,18 +120,18 @@ export function ThemeProvider({
 
       applyTheme();
     },
-    []
+    [],
   );
 
   const toggleTheme = useCallback(
     (event?: React.MouseEvent) => {
-      const nextTheme = theme === "dark" ? "light" : "dark";
+      const nextTheme = theme === 'dark' ? 'light' : 'dark';
       const coords = event
         ? { clientX: event.clientX, clientY: event.clientY }
         : undefined;
       setTheme(nextTheme, coords);
     },
-    [theme, setTheme]
+    [theme, setTheme],
   );
 
   return (

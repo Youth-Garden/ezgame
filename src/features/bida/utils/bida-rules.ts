@@ -1,5 +1,4 @@
-import { PlayerRole } from "@/shared/types/room";
-import { GameWinner } from "@/features/caro/types";
+import { GameWinner, PlayerRole } from "@/shared/types";
 import { BidaBall, BidaBallType } from "../types";
 import { respotEightBall, respawnCueBall, type SimulationStepResult } from "./bida-simulation";
 
@@ -8,6 +7,7 @@ export interface ShotSettledResult {
   nextTurn: PlayerRole.X | PlayerRole.O;
   foulMessage: string | null;
   winner: GameWinner | null;
+  isBallInHand?: boolean;
   assignedGroups: {
     [PlayerRole.X]: BidaBallType | null;
     [PlayerRole.O]: BidaBallType | null;
@@ -74,6 +74,7 @@ export function evaluate8BallShot(params: {
         nextTurn: opponentRole,
         foulMessage,
         winner: null,
+        isBallInHand: Boolean(foulMessage || cueScratch),
         assignedGroups,
       };
     }
@@ -83,6 +84,7 @@ export function evaluate8BallShot(params: {
       nextTurn: shouldSwitchTurn ? opponentRole : activePlayer,
       foulMessage,
       winner,
+      isBallInHand: Boolean(foulMessage || cueScratch),
       assignedGroups,
     };
   }
@@ -176,6 +178,7 @@ export function evaluate8BallShot(params: {
     nextTurn: shouldSwitchTurn ? opponentRole : activePlayer,
     foulMessage,
     winner,
+    isBallInHand: Boolean(foulMessage || cueScratch),
     assignedGroups: updatedGroups,
   };
 }

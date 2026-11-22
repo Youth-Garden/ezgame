@@ -2,16 +2,12 @@
 
 import { useState, useCallback } from "react";
 import { sounds } from "@/shared/lib/sound-effects";
-import { GameWinner, PlayerRole, RealtimeEventType, type RealtimeEvent } from "@/shared/types/room";
+import { GameWinner, PlayerRole, RealtimeEventType } from "@/shared/types/room";
+import { type UseGameEngineParams } from "@/shared/types/engine";
 import { AnimalBoardState, AnimalColor, AnimalType, type Position } from "../types";
 import { createInitialAnimalBoard, getValidMoves, isDen } from "../utils/animal-chess-rules";
 
-interface UseAnimalChessGameProps {
-  myRole: PlayerRole;
-  sendEvent: (event: RealtimeEvent) => Promise<void>;
-  onShowResultDialog: (winner: GameWinner) => void;
-  onDismissResultDialog?: () => void;
-}
+export type UseAnimalChessGameProps = UseGameEngineParams<GameWinner>;
 
 export function useAnimalChessGame({
   myRole,

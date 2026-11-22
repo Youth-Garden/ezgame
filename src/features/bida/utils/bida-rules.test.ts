@@ -1,8 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { evaluate8BallShot } from "./bida-rules";
 import { BidaBall, BidaBallType } from "../types";
-import { PlayerRole } from "@/shared/types/room";
-import { GameWinner } from "@/features/caro/types";
+import { GameWinner, PlayerRole } from "@/shared/types";
 
 function createMockBalls(): BidaBall[] {
   const balls: BidaBall[] = [];

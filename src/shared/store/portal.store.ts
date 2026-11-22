@@ -27,13 +27,10 @@ export const usePortalStore = create<LayoutState>()((set, get) => ({
     );
 
     if (existingIndex > -1) {
-      // If already in stack (e.g. closing or updating), reopen and update data
+      // If already in stack, update data and move to the top of the stack so it renders on top
+      const filtered = portals.filter((_, index) => index !== existingIndex);
       set({
-        portals: portals.map((portal, index) =>
-          index === existingIndex
-            ? { ...portal, ...instance, isOpen: true }
-            : portal
-        ),
+        portals: [...filtered, { ...instance, isOpen: true }],
       });
       return;
     }

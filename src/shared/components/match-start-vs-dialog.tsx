@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { type PortalProps } from "@/shared/types/portal.types";
+import { usePortalStore } from "@/shared/store/portal.store";
 import { sounds } from "@/shared/lib/sound-effects";
 import {
   Dialog,
@@ -11,13 +12,15 @@ import {
 import { Avatar } from "@/shared/components/ui/avatar";
 import { SpreadPing } from "@/shared/components/spread-ping";
 
+import { GameType } from "@/shared/types/room";
+
 export interface MatchStartVsDialogData {
   playerXName: string;
   playerXAvatar: string;
   playerOName: string;
   playerOAvatar: string;
   gameTitle?: string;
-  gameType?: "caro" | "bida" | "tictactoe" | "xiangqi" | "chess" | "animal-chess";
+  gameType?: GameType | string;
   onFinish?: () => void;
 }
 
@@ -33,10 +36,11 @@ export function MatchStartVsDialog({
 
     sounds.playWinFanfare();
 
-    // Auto dismiss after 2.2 seconds
+    // Auto dismiss after 2.2 seconds and close any remaining modals (e.g. InviteShareDialog)
     const timer = setTimeout(() => {
       onDismiss?.();
       data?.onFinish?.();
+      usePortalStore.getState().closeAllPortals();
     }, 2200);
 
     return () => clearTimeout(timer);
@@ -44,29 +48,29 @@ export function MatchStartVsDialog({
 
   if (!isOpen || !data) return null;
 
-  const isXiangqi = data.gameType === "xiangqi";
-  const isBida = data.gameType === "bida";
-  const isChess = data.gameType === "chess";
-  const isAnimalChess = data.gameType === "animal-chess";
+  const isXiangqi = data.gameType === GameType.XIANGQI;
+  const isBida = data.gameType === GameType.BIDA;
+  const isChess = data.gameType === GameType.CHESS;
+  const isAnimalChess = data.gameType === GameType.ANIMAL_CHESS;
 
   const player1RoleLabel = isXiangqi
-    ? `${t("red")} (先)`
+    ? t("red")
     : isChess
-    ? `${t("white")} (♔)`
+    ? t("white")
     : isAnimalChess
-    ? `${t("blue")} (🦁)`
+    ? t("blue")
     : isBida
-    ? t("player") + " 1"
+    ? `${t("player")} 1`
     : `${t("player")} X`;
 
   const player2RoleLabel = isXiangqi
-    ? `${t("black")} (後)`
+    ? t("black")
     : isChess
-    ? `${t("black")} (♚)`
+    ? t("black")
     : isAnimalChess
-    ? `${t("red")} (🐯)`
+    ? t("red")
     : isBida
-    ? t("player") + " 2"
+    ? `${t("player")} 2`
     : `${t("player")} O`;
 
   const player1RingColor = isXiangqi

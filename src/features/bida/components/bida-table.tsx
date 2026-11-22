@@ -7,7 +7,7 @@ import { PlayerRole } from "@/shared/types/room";
 import { BidaBall, BidaBallType, BidaTurnState } from "../types";
 import { updateAimAndCue } from "../utils/bida-3d-aim";
 import { initThreeBidaScene, type ThreeBidaScene } from "../utils/bida-3d-scene";
-import { BALL_RADIUS, POCKETS, TABLE_HEIGHT, TABLE_WIDTH } from "../utils/bida-physics";
+import { BALL_RADIUS, CUSHION_HEIGHT, CUSHION_WIDTH, POCKETS, TABLE_HEIGHT, TABLE_WIDTH } from "../utils/bida-physics";
 import { BidaActionBar } from "./bida-action-bar";
 import { BidaSpinDialog, type BidaSpinDialogData } from "./bida-spin-dialog";
 
@@ -31,6 +31,7 @@ interface BidaTableProps {
   isVertical?: boolean;
   isOpponentOnline?: boolean;
   onFireShot: (angle: number, power: number, englishX?: number, englishY?: number) => void;
+  onPlaceCueBall?: (x: number, y: number) => void;
 }
 
 export function BidaTable({
@@ -41,6 +42,7 @@ export function BidaTable({
   isVertical = false,
   isOpponentOnline = false,
   onFireShot,
+  onPlaceCueBall,
 }: BidaTableProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -62,7 +64,10 @@ export function BidaTable({
   const prevPocketedRef = useRef<Map<number, boolean>>(new Map());
 
   const cueBall = balls.find((b) => b.type === BidaBallType.CUE && !b.isPocketed);
-  const canPlay = isMyTurn && isOpponentOnline && turnState === BidaTurnState.AIMING;
+  const canPlay =
+    isMyTurn &&
+    isOpponentOnline &&
+    (turnState === BidaTurnState.AIMING || turnState === BidaTurnState.BALL_IN_HAND);
 
   // Initialize Three.js WebGL scene with continuous requestAnimationFrame render loop
   useEffect(() => {
@@ -109,21 +114,21 @@ export function BidaTable({
           const elapsed = now - anim.startTime;
           const t = Math.min(1, Math.max(0, elapsed / anim.duration));
 
-          // Easing: accelerate downwards (gravity curve)
-          const easeIn = t * t;
+          // Easing: quadratic acceleration downwards (gravity curve)
+          const easeIn = t * t * t;
           const curX = anim.startX + (anim.pocketX - anim.startX) * t;
           const curY = anim.startY + (anim.pocketY - anim.startY) * t;
-          // Z sinks down into the pocket opening (-45px below surface)
-          const curZ = anim.startZ - 60 * easeIn;
-          // Scale smoothly shrinks slightly as it enters the drop pocket
-          const scale = Math.max(0.2, 1 - t * 0.45);
+          // Z sinks down into the pocket opening (-70px below surface)
+          const curZ = anim.startZ - 75 * easeIn;
+          // Scale smoothly shrinks into the pocket
+          const scale = Math.max(0.1, 1 - t * 0.65);
 
           mesh.position.set(curX, curY, curZ);
           mesh.scale.set(scale, scale, scale);
 
-          // Rotate tumbling into the pocket
-          mesh.rotation.x += 0.15;
-          mesh.rotation.y += 0.12;
+          // Rotate tumbling quickly into the pocket
+          mesh.rotation.x += 0.25;
+          mesh.rotation.y += 0.22;
 
           if (t >= 1) {
             mesh.visible = false;
@@ -217,6 +222,34 @@ export function BidaTable({
   // Pointer drag controls: aim angle & strike power with global window release
   const handlePointerDown = (clientX: number, clientY: number) => {
     if (!canPlay || !cueBall || isSpaceChargingRef.current) return;
+
+    const container = containerRef.current;
+    // Only allow free repositioning when in BALL_IN_HAND state (e.g. after opponent's foul / scratch)
+    if (turnState === BidaTurnState.BALL_IN_HAND && container && onPlaceCueBall) {
+      const rect = container.getBoundingClientRect();
+      const pointerX = (clientX - rect.left) * (TABLE_WIDTH / rect.width);
+      const pointerY = (clientY - rect.top) * (TABLE_HEIGHT / rect.height);
+      const distToCue = Math.hypot(pointerX - cueBall.x, pointerY - cueBall.y);
+
+      // If clicking far away from cue ball (e.g. > 45px), reposition cue ball
+      if (distToCue > 45) {
+        const minX = CUSHION_WIDTH + BALL_RADIUS * 1.5;
+        const maxX = TABLE_WIDTH - CUSHION_WIDTH - BALL_RADIUS * 1.5;
+        const minY = CUSHION_HEIGHT + BALL_RADIUS * 1.5;
+        const maxY = TABLE_HEIGHT - CUSHION_HEIGHT - BALL_RADIUS * 1.5;
+
+        if (pointerX >= minX && pointerX <= maxX && pointerY >= minY && pointerY <= maxY) {
+          // Check collision with other balls
+          const overlap = balls.some(
+            (b) => b.id !== 0 && !b.isPocketed && Math.hypot(pointerX - b.x, pointerY - b.y) < BALL_RADIUS * 2.2
+          );
+          if (!overlap) {
+            onPlaceCueBall(pointerX, pointerY);
+            return;
+          }
+        }
+      }
+    }
 
     isDraggingRef.current = true;
     dragStartPos.current = { x: clientX, y: clientY };
@@ -352,7 +385,7 @@ export function BidaTable({
             }
           });
 
-          // Register smooth 350ms 3D drop animation
+          // Register crisp, realistic 220ms 3D gravity drop animation
           fallingBallsRef.current.set(b.id, {
             ballId: b.id,
             startX: mesh.position.x,
@@ -361,7 +394,7 @@ export function BidaTable({
             pocketX: closestPocket.x - TABLE_WIDTH / 2,
             pocketY: -(closestPocket.y - TABLE_HEIGHT / 2),
             startTime: performance.now(),
-            duration: 380,
+            duration: 220,
           });
           prevPocketedRef.current.set(b.id, true);
         } else {

@@ -119,7 +119,28 @@ presentDialog({ ...data });
 
 ---
 
-## 5. Zero-Border UI Rules
+## 5. Zero-Border UI & Tactile 3D Gaming Pieces Standards
 
-- All Cards, Game Cards, Scoreboards, Dialogs, Action bars, and Buttons must not use visible border lines (`border-none`).
-- Depth is created by soft gradient lighting (soft vignette), blurred backgrounds `backdrop-blur`, and smooth drop shadows (`hover:shadow-2xl`).
+- **Zero-Border UI**: Cards, Dialogs, Action bars, and Buttons avoid harsh structural borders; depth is created by soft gradients, backdrop-blur, and drop shadows.
+- **Tactile 3D Gaming Pieces & Boards**:
+  - Turn-based board pieces (Xiangqi, Animal Chess tokens) feature physical depth: multi-layer vertical gradients, solid edge extrusion (`shadow-[0_4px_0_#...]`), circular inset grooves, and tactile drop-shadows.
+  - Gaming boards feature a hand-carved beveled wooden outer frame with recessed grid bevels (`shadow-[inset_0_3px_6px_...]`) to evoke physical presence.
+  - Interactive states include natural lift on hover (`-translate-y-1 hover:scale-105`) and tactile press-down on click (`active:translate-y-0.5 active:scale-95`).
+
+---
+
+## 6. Shared Board Textures & Thematic Material Standards
+
+All board games sharing organic or traditional materials must adhere to centralized assets and seamless projection rules:
+
+### A. Shared Wood Texture (`/textures/wood-birch.png`)
+- **Central Location**: `@/public/textures/wood-birch.png` (512x512 PNG, seamless wood grain).
+- **Games Utilizing**: Caro (`CaroBoard`), Xiangqi (`XiangqiBoard`), Animal Chess (`AnimalChessBoard`).
+- **Rendering Rules**:
+  - Board faces and recessed playing areas must strictly use `backgroundSize: "cover"` and `backgroundPosition: "center"` to prevent tiling seams, grid cuts, or visible joint artifacts.
+  - Outer raised frames apply a subtle 3D highlight (`inset_0_2px_4px_rgba(255,255,255,0.7)`) and bottom lip shadow (`inset_0_-2px_4px_rgba(150,90,40,0.2)`) to ensure the board feels physically carved and continuous from top to bottom.
+
+### B. Thematic Foliage & Terrain Accents (Animal Chess)
+- **Foliage Clusters**: Dispersed organic leaf clusters (`leaf-cluster-1.png`, `leaf-cluster-2.png`, `leaf-cluster-3.png`) placed strategically around corners, river crossings, and inner trims instead of rigid fence borders.
+- **Terrain Tiles**: Standard 512x512 transparent PNG assets (`terrain-grass.png`, `terrain-river.png`, `terrain-stone.png`, `terrain-den-blue.png`, `terrain-den-red.png`, `terrain-trap.png`).
+

@@ -69,9 +69,18 @@ export function XiangqiBoard({
   }, [isFlipped]);
 
   return (
-    <div className="relative p-2.5 sm:p-4 md:p-5 rounded-2xl bg-gradient-to-b from-[#ECD7B5] via-[#E2C99D] to-[#CFB280] dark:from-[#2A2016] dark:via-[#211810] dark:to-[#160F0A] shadow-[0_18px_40px_rgba(0,0,0,0.45),0_8px_0_#543013,inset_0_2px_4px_rgba(255,255,255,0.6),inset_0_-4px_6px_rgba(0,0,0,0.35)] border-4 border-[#8B5325] dark:border-[#523014] select-none max-w-full overflow-hidden">
+    <div
+      className="relative p-2.5 sm:p-4 md:p-5 rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.45),0_8px_0_#543013,inset_0_2px_4px_rgba(255,255,255,0.6),inset_0_-4px_6px_rgba(0,0,0,0.35)] border-4 border-[#8B5325] dark:border-[#523014] select-none max-w-full overflow-hidden"
+      style={{
+        backgroundImage: "url('/textures/wood-birch.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
       {/* Wooden Inner Trim with Recessed Carved Look (Hiệu ứng khoét rãnh 3D lòng bàn cờ) */}
-      <div className="relative p-1.5 sm:p-2 rounded-xl border border-[#7A451A]/60 dark:border-[#42240E]/80 bg-gradient-to-b from-[#E7D0A9] to-[#F1E0BE] dark:from-[#1D150E] dark:to-[#241B13] shadow-[inset_0_3px_6px_rgba(0,0,0,0.25),inset_0_-2px_4px_rgba(255,255,255,0.4)]">
+      <div
+        className="relative p-1.5 sm:p-2 rounded-xl border border-[#7A451A]/60 dark:border-[#42240E]/80 shadow-[inset_0_3px_6px_rgba(0,0,0,0.25),inset_0_-2px_4px_rgba(255,255,255,0.4)]"
+      >
         <div className="relative w-[340px] h-[380px] sm:w-[420px] sm:h-[470px] md:w-[470px] md:h-[530px] flex flex-col justify-between">
           
           {/* SVG Board Grid Lines (Standard 9 columns x 10 rows) */}

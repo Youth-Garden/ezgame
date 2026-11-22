@@ -1,5 +1,5 @@
 import Matter from "matter-js";
-import { CUSHION_WIDTH, TABLE_HEIGHT, TABLE_WIDTH } from "./bida-physics";
+import { CUSHION_WIDTH, CUSHION_HEIGHT, TABLE_HEIGHT, TABLE_WIDTH } from "./bida-physics";
 
 /**
  * Helper to build a chamfered polygon cushion body with Matter.js
@@ -46,54 +46,56 @@ function createChamferedCushion(
 }
 
 export function createTableCushions(): Matter.Body[] {
-  // Chamfered / trapezoidal tournament cushions matching the 3D model:
-  // Play felt inner edge is strictly at CUSHION_WIDTH (42px).
+  // Chamfered / trapezoidal tournament cushions matching the 3D GLB model coordinates:
+  // Left/Right inner cushion nose at X = 62.8 and X = 777.2
+  // Top/Bottom inner cushion nose at Y = 37.8 and Y = 402.2
+
   // 1. Top-Left Rail: from corner pocket TL to center pocket TC
   const topRailLeft = createChamferedCushion([
-    { x: 48, y: 0 },
-    { x: 408, y: 0 },
-    { x: 394, y: CUSHION_WIDTH },
-    { x: 74, y: CUSHION_WIDTH },
+    { x: 50, y: -25 },
+    { x: 400, y: -25 },
+    { x: 396.6, y: CUSHION_HEIGHT },
+    { x: 86.2, y: CUSHION_HEIGHT },
   ]);
 
   // 2. Top-Right Rail: from center pocket TC to corner pocket TR
   const topRailRight = createChamferedCushion([
-    { x: 432, y: 0 },
-    { x: 792, y: 0 },
-    { x: 766, y: CUSHION_WIDTH },
-    { x: 446, y: CUSHION_WIDTH },
+    { x: 440, y: -25 },
+    { x: 790, y: -25 },
+    { x: 753.8, y: CUSHION_HEIGHT },
+    { x: 443.4, y: CUSHION_HEIGHT },
   ]);
 
   // 3. Bottom-Left Rail: from corner pocket BL to center pocket BC
   const botRailLeft = createChamferedCushion([
-    { x: 74, y: TABLE_HEIGHT - CUSHION_WIDTH },
-    { x: 394, y: TABLE_HEIGHT - CUSHION_WIDTH },
-    { x: 408, y: TABLE_HEIGHT },
-    { x: 48, y: TABLE_HEIGHT },
+    { x: 86.2, y: TABLE_HEIGHT - CUSHION_HEIGHT },
+    { x: 396.6, y: TABLE_HEIGHT - CUSHION_HEIGHT },
+    { x: 400, y: TABLE_HEIGHT + 25 },
+    { x: 50, y: TABLE_HEIGHT + 25 },
   ]);
 
   // 4. Bottom-Right Rail: from center pocket BC to corner pocket BR
   const botRailRight = createChamferedCushion([
-    { x: 446, y: TABLE_HEIGHT - CUSHION_WIDTH },
-    { x: 766, y: TABLE_HEIGHT - CUSHION_WIDTH },
-    { x: 792, y: TABLE_HEIGHT },
-    { x: 432, y: TABLE_HEIGHT },
+    { x: 443.4, y: TABLE_HEIGHT - CUSHION_HEIGHT },
+    { x: 753.8, y: TABLE_HEIGHT - CUSHION_HEIGHT },
+    { x: 790, y: TABLE_HEIGHT + 25 },
+    { x: 440, y: TABLE_HEIGHT + 25 },
   ]);
 
-  // 5. Left Rail: from corner pocket TL to corner pocket BL
+  // 5. Left Rail: from corner pocket TL to corner pocket BL (Head Rail)
   const leftRail = createChamferedCushion([
-    { x: 0, y: 48 },
-    { x: CUSHION_WIDTH, y: 74 },
-    { x: CUSHION_WIDTH, y: TABLE_HEIGHT - 74 },
-    { x: 0, y: TABLE_HEIGHT - 48 },
+    { x: -25, y: 36 },
+    { x: CUSHION_WIDTH, y: 60.7 },
+    { x: CUSHION_WIDTH, y: TABLE_HEIGHT - 60.7 },
+    { x: -25, y: TABLE_HEIGHT - 36 },
   ]);
 
-  // 6. Right Rail: from corner pocket TR to corner pocket BR
+  // 6. Right Rail: from corner pocket TR to corner pocket BR (Foot Rail)
   const rightRail = createChamferedCushion([
-    { x: TABLE_WIDTH - CUSHION_WIDTH, y: 74 },
-    { x: TABLE_WIDTH, y: 48 },
-    { x: TABLE_WIDTH, y: TABLE_HEIGHT - 48 },
-    { x: TABLE_WIDTH - CUSHION_WIDTH, y: TABLE_HEIGHT - 74 },
+    { x: TABLE_WIDTH - CUSHION_WIDTH, y: 60.7 },
+    { x: TABLE_WIDTH + 25, y: 36 },
+    { x: TABLE_WIDTH + 25, y: TABLE_HEIGHT - 36 },
+    { x: TABLE_WIDTH - CUSHION_WIDTH, y: TABLE_HEIGHT - 60.7 },
   ]);
 
   return [topRailLeft, topRailRight, botRailLeft, botRailRight, leftRail, rightRail];

@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { XiangqiColor, XiangqiPiece } from "../types";
-import { PlayerRole, type GameWinner } from "@/shared/types/room";
-import { PlayerProfile } from "@/shared/hooks/use-player-profile";
+import { PlayerRole } from "@/shared/types/room";
+import { type BaseGameScoreboardProps } from "@/shared/types/scoreboard";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/icons";
@@ -9,27 +9,11 @@ import { GameScoreboard } from "@/shared/components/game-scoreboard";
 import { SpreadPing } from "@/shared/components/spread-ping";
 import { XiangqiPieceComponent } from "./xiangqi-piece";
 
-interface XiangqiScoreboardProps {
-  currentTurn: XiangqiColor;
-  myRole: PlayerRole;
+export interface XiangqiScoreboardProps extends BaseGameScoreboardProps<XiangqiColor> {
   myColor: XiangqiColor | null;
-  winner?: GameWinner | null;
-  myProfile?: PlayerProfile;
-  opponentProfile?: {
-    name: string;
-    avatarUrl: string;
-    role: PlayerRole;
-  } | null;
-  isOpponentOnline?: boolean;
-  timeLeft?: number;
-  timeFraction?: number;
-  isTimerWarning?: boolean;
   isInCheckColor?: XiangqiColor | null;
   capturedByRed: XiangqiPiece[];
   capturedByBlack: XiangqiPiece[];
-  isGameStarted?: boolean;
-  isHost?: boolean;
-  onStartGame?: () => void;
 }
 
 function CapturedPiecesList({ pieces }: { pieces: XiangqiPiece[] }) {
@@ -103,7 +87,7 @@ export function XiangqiScoreboard({
                 : "text-slate-800 dark:text-slate-200"
             }`}
           >
-            {isMeRed ? `${t("red")} (先)` : `${t("black")} (後)`}
+            {isMeRed ? t("red") : t("black")}
           </Badge>
         }
       >
@@ -154,7 +138,7 @@ export function XiangqiScoreboard({
         notice={
           !isGameFinished && isGameStarted && isInCheckColor ? (
             <span className="text-[10px] sm:text-[11px] text-rose-500 dark:text-rose-400 font-extrabold tracking-tight text-center animate-pulse whitespace-nowrap mt-0.5">
-              ⚡ CHIẾU TƯỚNG!
+              {t("checkAlert")}
             </span>
           ) : null
         }
@@ -178,7 +162,7 @@ export function XiangqiScoreboard({
                 : "text-red-600 dark:text-red-400"
             }`}
           >
-            {isMeRed ? `${t("black")} (後)` : `${t("red")} (先)`}
+            {isMeRed ? t("black") : t("red")}
           </Badge>
         }
       >

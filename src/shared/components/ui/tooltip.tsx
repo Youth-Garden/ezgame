@@ -179,45 +179,82 @@ export function TooltipContent({
 }: TooltipContentProps) {
   const { open } = React.useContext(TooltipContext);
   const contentRef = React.useRef<HTMLDivElement | null>(null);
-  const [adjustedOffset, setAdjustedOffset] = React.useState<number>(0);
+  const [adjustedOffset, setAdjustedOffset] = React.useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  // Auto collision boundary detection against window viewport edges
-  React.useEffect(() => {
+  // Comprehensive multi-edge collision boundary detection (Top, Bottom, Left, Right)
+  React.useLayoutEffect(() => {
     if (!open || !contentRef.current) return;
     const rect = contentRef.current.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
 
+    let shiftX = 0;
+    let shiftY = 0;
+
+    // Detect and prevent horizontal clipping (Left and Right edges)
     if (rect.left < collisionPadding) {
-      // Clamped to left window edge
-      setAdjustedOffset(collisionPadding - rect.left);
+      shiftX = collisionPadding - rect.left;
     } else if (rect.right > viewportWidth - collisionPadding) {
-      // Clamped to right window edge
-      setAdjustedOffset(viewportWidth - collisionPadding - rect.right);
-    } else {
-      setAdjustedOffset(0);
+      shiftX = viewportWidth - collisionPadding - rect.right;
     }
+
+    // Detect and prevent vertical clipping (Top and Bottom edges)
+    if (rect.top < collisionPadding) {
+      shiftY = collisionPadding - rect.top;
+    } else if (rect.bottom > viewportHeight - collisionPadding) {
+      shiftY = viewportHeight - collisionPadding - rect.bottom;
+    }
+
+    setAdjustedOffset({ x: shiftX, y: shiftY });
   }, [open, collisionPadding]);
 
   if (!open) return null;
 
   const alignStyles = {
     start: "left-0",
-    center: "left-1/2 -translate-x-1/2",
+    center: "left-1/2",
     end: "right-0",
   };
 
   const sideStyles = {
     top: `bottom-full ${alignStyles[align]}`,
     bottom: `top-full ${alignStyles[align]}`,
-    left: "right-full top-1/2 -translate-y-1/2",
-    right: "left-full top-1/2 -translate-y-1/2",
+    left: "right-full top-1/2",
+    right: "left-full top-1/2",
   };
 
+  // Base transform logic for natural centering:
+  // - Top / Bottom with center align: starts at translateX(-50%)
+  // - Left / Right: starts at translateY(-50%)
+  const basePercentX = (side === "top" || side === "bottom") && align === "center" ? -50 : 0;
+  const basePercentY = side === "left" || side === "right" ? -50 : 0;
+
+  const finalTransformX = adjustedOffset.x
+    ? basePercentX !== 0
+      ? `calc(${basePercentX}% + ${adjustedOffset.x}px)`
+      : `${adjustedOffset.x}px`
+    : basePercentX !== 0
+    ? `${basePercentX}%`
+    : "0px";
+
+  const finalTransformY = adjustedOffset.y
+    ? basePercentY !== 0
+      ? `calc(${basePercentY}% + ${adjustedOffset.y}px)`
+      : `${adjustedOffset.y}px`
+    : basePercentY !== 0
+    ? `${basePercentY}%`
+    : "0px";
+
+  const transformStyle =
+    finalTransformX !== "0px" || finalTransformY !== "0px"
+      ? `translate3d(${finalTransformX}, ${finalTransformY}, 0)`
+      : undefined;
+
   const offsetMargin = {
-    top: { marginBottom: `${sideOffset}px`, transform: adjustedOffset ? `translateX(${adjustedOffset}px)` : undefined },
-    bottom: { marginTop: `${sideOffset}px`, transform: adjustedOffset ? `translateX(${adjustedOffset}px)` : undefined },
-    left: { marginRight: `${sideOffset}px` },
-    right: { marginLeft: `${sideOffset}px` },
+    top: { marginBottom: `${sideOffset}px`, transform: transformStyle },
+    bottom: { marginTop: `${sideOffset}px`, transform: transformStyle },
+    left: { marginRight: `${sideOffset}px`, transform: transformStyle },
+    right: { marginLeft: `${sideOffset}px`, transform: transformStyle },
   };
 
   return (

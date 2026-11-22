@@ -1,39 +1,34 @@
-import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
 import {
   type AvatarStyle,
-  generateRandomName,
   generateRandomSeed,
   getAvatarUrl,
-} from "@/shared/lib/avatar";
-
-export interface PlayerProfile {
-  id: string;
-  name: string;
-  avatarSeed: string;
-  avatarStyle: AvatarStyle;
-  isGuest: boolean;
-  avatarUrl: string;
-}
+} from '@/shared/lib/avatar';
+import { type PlayerProfile } from '@/shared/types';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface PlayerStoreState {
   profile: PlayerProfile;
   randomizeAvatar: () => void;
   setName: (name: string) => void;
   setAvatarStyle: (style: AvatarStyle) => void;
-  updateProfile: (updates: { name?: string; avatarSeed?: string; avatarStyle?: AvatarStyle }) => void;
+  updateProfile: (updates: {
+    name?: string;
+    avatarSeed?: string;
+    avatarStyle?: AvatarStyle;
+  }) => void;
 }
 
-const STORAGE_KEY = "player_profile";
+const STORAGE_KEY = 'player_profile';
 
 // Stable initial fallback for SSR matching
 const DEFAULT_FALLBACK_PROFILE: PlayerProfile = {
-  id: "guest_player",
-  name: "Player",
-  avatarSeed: "default_seed",
-  avatarStyle: "bottts-neutral",
+  id: 'guest_player',
+  name: 'Player',
+  avatarSeed: 'default_seed',
+  avatarStyle: 'bottts-neutral',
   isGuest: true,
-  avatarUrl: getAvatarUrl("bottts-neutral", "default_seed"),
+  avatarUrl: getAvatarUrl('bottts-neutral', 'default_seed'),
 };
 
 export const usePlayerStore = create<PlayerStoreState>()(
@@ -44,7 +39,8 @@ export const usePlayerStore = create<PlayerStoreState>()(
       randomizeAvatar: () =>
         set((state) => {
           const newSeed = generateRandomSeed();
-          const currentStyle: AvatarStyle = state.profile.avatarStyle || "bottts-neutral";
+          const currentStyle: AvatarStyle =
+            state.profile.avatarStyle || 'bottts-neutral';
           return {
             profile: {
               ...state.profile,
@@ -73,9 +69,15 @@ export const usePlayerStore = create<PlayerStoreState>()(
 
       updateProfile: (updates) =>
         set((state) => {
-          const nextName = updates.name !== undefined ? updates.name.trim() || state.profile.name : state.profile.name;
+          const nextName =
+            updates.name !== undefined
+              ? updates.name.trim() || state.profile.name
+              : state.profile.name;
           const nextStyle = updates.avatarStyle || state.profile.avatarStyle;
-          const nextSeed = updates.avatarSeed !== undefined ? updates.avatarSeed.trim() || state.profile.avatarSeed : state.profile.avatarSeed;
+          const nextSeed =
+            updates.avatarSeed !== undefined
+              ? updates.avatarSeed.trim() || state.profile.avatarSeed
+              : state.profile.avatarSeed;
           return {
             profile: {
               ...state.profile,
@@ -90,8 +92,8 @@ export const usePlayerStore = create<PlayerStoreState>()(
     {
       name: STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
-    }
-  )
+    },
+  ),
 );
 
 function DEFAULT_FALLBACKProfileSafe(): PlayerProfile {
