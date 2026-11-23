@@ -99,11 +99,7 @@ export function RoomSelectionDialog({
         const routeTarget = getGamePlayRoute(gameType);
         const playUrl = formatUrl(
           routeTarget,
-          { code: result.room.code },
-          {
-            time: String(turnTimeLimit),
-            ...(isCaro ? { size: String(caroBoardSize) } : {}),
-          }
+          { code: result.room.code }
         );
         router.push(playUrl);
       } else {
@@ -248,18 +244,15 @@ export function RoomSelectionDialog({
                         ? ANIMAL_CHESS_TIME_OPTIONS
                         : BIDA_TIME_OPTIONS
                       ).map((sec) => (
-                        <button
+                        <Button
                           key={sec}
-                          type="button"
+                          variant={turnTimeLimit === sec ? "default" : "subtle"}
+                          size="sm"
                           onClick={() => setTurnTimeLimit(sec)}
-                          className={`py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none text-center ${
-                            turnTimeLimit === sec
-                              ? "bg-primary text-primary-foreground font-bold shadow-xs"
-                              : "bg-secondary text-foreground hover:opacity-90"
-                          }`}
+                          className="w-full font-mono font-semibold"
                         >
                           {sec}s
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -278,18 +271,15 @@ export function RoomSelectionDialog({
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         {CARO_BOARD_OPTIONS.map((size) => (
-                          <button
+                          <Button
                             key={size}
-                            type="button"
+                            variant={caroBoardSize === size ? "default" : "subtle"}
+                            size="sm"
                             onClick={() => setCaroBoardSize(size)}
-                            className={`py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none text-center ${
-                              caroBoardSize === size
-                                ? "bg-primary text-primary-foreground font-bold shadow-xs"
-                                : "bg-secondary text-foreground hover:opacity-90"
-                            }`}
+                            className="w-full font-mono font-semibold"
                           >
                             {size} × {size} Grid
-                          </button>
+                          </Button>
                         ))}
                       </div>
                     </div>

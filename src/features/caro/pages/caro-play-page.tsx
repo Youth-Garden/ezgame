@@ -17,6 +17,7 @@ import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
 
 export function CaroPlayPage() {
   const t = useTranslations("game");
+  const tGames = useTranslations("games");
 
   // Encapsulated shared room realtime, presence, profiles, and portal dialogs
   const {
@@ -34,7 +35,7 @@ export function CaroPlayPage() {
     dismissResultDialog,
     promptSurrender,
   } = useGameRoom({
-    gameTitle: DEFAULT_CARO_CONFIG.title,
+    gameTitle: tGames("caro.title"),
     gameType: GameType.CARO,
     defaultRoomCode: DEFAULT_CARO_CONFIG.defaultRoomCode,
     onResetGame: () => resetGame(CaroPlayer.X),
@@ -138,9 +139,9 @@ export function CaroPlayPage() {
   );
 
   // Turn permission calculation
-  const isMyTurn =
-    (gameState.currentTurn === CaroPlayer.X && myRole === PlayerRole.X) ||
-    (gameState.currentTurn === CaroPlayer.O && myRole === PlayerRole.O);
+  const isMeX = myRole !== PlayerRole.O;
+  const myTurnRole = isMeX ? CaroPlayer.X : CaroPlayer.O;
+  const isMyTurn = gameState.currentTurn === myTurnRole;
 
   const canClick =
     isMyTurn && isOpponentOnline && !gameState.winner && (myRole as PlayerRole) !== PlayerRole.SPECTATOR;
@@ -177,7 +178,7 @@ export function CaroPlayPage() {
       {/* Room Header */}
       <RoomHeader
         roomCode={roomCode}
-        gameTitle="Caro 15x15"
+        gameTitle={tGames("caro.title")}
         gameType={GameType.CARO}
         isOpponentOnline={isOpponentOnline}
         isGameActive={!gameState.winner && isOpponentOnline}

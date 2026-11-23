@@ -12,6 +12,10 @@ export const DEFAULT_XIANGQI_CONFIG: XiangqiGameConfig = {
   defaultRoomCode: "XQ8888",
   turnTimeLimitSeconds: 45,
   warningThresholdSeconds: 15,
+  minPlayers: 2,
+  maxPlayers: 2,
+  timeOptions: [30, 45, 60, 90] as const,
+  timeoutDefeat: true,
   boardRows: 10,
   boardCols: 9,
 };

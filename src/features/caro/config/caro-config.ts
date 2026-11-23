@@ -15,6 +15,10 @@ export const DEFAULT_CARO_CONFIG: CaroGameConfig = {
   defaultRoomCode: "CR-DEMO",
   turnTimeLimitSeconds: 30, // 30s per move
   warningThresholdSeconds: 10,
+  minPlayers: 2,
+  maxPlayers: 2,
+  timeOptions: [15, 30, 45, 60] as const,
+  timeoutDefeat: false, // Default casual pass turn, can be toggled by Host
   boardSize: 15,
   winConsecutiveCount: 5,
 };

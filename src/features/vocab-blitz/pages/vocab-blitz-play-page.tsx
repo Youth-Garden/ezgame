@@ -8,11 +8,13 @@ import { GameType, PlayerRole, RealtimeEventType, GameWinner, type RealtimeEvent
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
 import { PageTransition } from "@/shared/components/page-transition";
+import { DEFAULT_VOCAB_BLITZ_CONFIG } from "../config/vocab-blitz-config";
 import { useVocabBlitzGame } from "../hooks/use-vocab-blitz-game";
 import { VocabBlitzScoreboard } from "../components/vocab-blitz-scoreboard";
 
 export function VocabBlitzPlayPage() {
   const t = useTranslations("game");
+  const tGames = useTranslations("games");
 
   const {
     roomCode,
@@ -27,9 +29,9 @@ export function VocabBlitzPlayPage() {
     isHost,
     startGame,
   } = useGameRoom({
-    gameTitle: "Vocab Blitz",
+    gameTitle: tGames("vocabBlitz.title"),
     gameType: GameType.VOCAB_BLITZ,
-    defaultRoomCode: "BLITZ1",
+    defaultRoomCode: DEFAULT_VOCAB_BLITZ_CONFIG.defaultRoomCode,
     onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
     onSurrenderConfirmed: async () => {
       const winner: GameWinner =
@@ -50,6 +52,7 @@ export function VocabBlitzPlayPage() {
     isAnswerRevealed,
     scores,
     winner,
+    initNewQuestions,
     handleSelectOption,
     handleRealtimeEvent,
   } = useVocabBlitzGame({
@@ -57,6 +60,19 @@ export function VocabBlitzPlayPage() {
     sendEvent,
     onShowResultDialog: showResultDialog,
   });
+
+  const handleStartGame = async () => {
+    const newQuestions = initNewQuestions();
+    await startGame();
+    await sendEvent({
+      type: RealtimeEventType.GAME_START,
+      payload: {
+        startedBy: myRole,
+        timestamp: Date.now(),
+        questions: newQuestions,
+      },
+    });
+  };
 
   const { timeLeft, timeFraction, isWarning } = useTurnTimer({
     currentTurn: "X",
@@ -69,7 +85,7 @@ export function VocabBlitzPlayPage() {
     <PageTransition variant="scale" className="min-h-screen bg-background text-foreground flex flex-col font-game select-none">
       <RoomHeader
         roomCode={roomCode}
-        gameTitle="Vocab Blitz"
+        gameTitle={tGames("vocabBlitz.title")}
         gameType={GameType.VOCAB_BLITZ}
         isOpponentOnline={isOpponentOnline}
         isGameActive={!winner && isOpponentOnline}
@@ -78,6 +94,14 @@ export function VocabBlitzPlayPage() {
 
       <main className="flex-1 flex flex-col items-center justify-start p-2 sm:p-6 w-full">
           <div className="w-full max-w-[540px] flex flex-col items-center">
+            {/* Action Bar matching Caro & Xiangqi */}
+            <GameActionBar
+              canSurrender={Boolean(isOpponentOnline && !winner)}
+              onSurrender={promptSurrender}
+              maxWidthClass="w-full"
+              className="hidden sm:flex mb-3"
+            />
+
             <div className="mb-4 w-full">
               <VocabBlitzScoreboard
                 currentTurn={PlayerRole.X}
@@ -94,7 +118,7 @@ export function VocabBlitzPlayPage() {
                 isTimerWarning={isWarning}
                 isGameStarted={isGameStarted}
                 isHost={isHost}
-                onStartGame={startGame}
+                onStartGame={handleStartGame}
               />
             </div>
 
@@ -152,13 +176,6 @@ export function VocabBlitzPlayPage() {
             </GameBoard>
           </div>
         </main>
-
-        <GameActionBar
-          canSurrender={Boolean(isOpponentOnline && !winner)}
-          onSurrender={promptSurrender}
-          maxWidthClass="max-w-[540px]"
-          className="w-full mx-auto"
-        />
       </PageTransition>
     );
   }

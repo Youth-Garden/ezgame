@@ -10,6 +10,8 @@ import { Avatar } from "@/shared/components/ui/avatar";
 import { usePlayerProfile } from "@/shared/hooks/use-player-profile";
 import { usePortal } from "@/shared/components/portal";
 import { ProfileDialog } from "./profile-dialog";
+import { dialogRouteDispatcher } from "@/shared/lib/dialog-route-dispatcher";
+import { DialogRouteType } from "@/shared/types/dialog-route.types";
 
 export function UserProfileMenu() {
   const t = useTranslations("profile");
@@ -20,7 +22,9 @@ export function UserProfileMenu() {
     setIsOpen(false);
   });
 
-  const [presentProfileModal] = usePortal<void>(ProfileDialog);
+  const [presentProfileModal] = usePortal<void>(ProfileDialog, {
+    onDismiss: () => dialogRouteDispatcher.clearUrl(),
+  });
 
   useEffect(() => {
     setMounted(true);
@@ -28,6 +32,9 @@ export function UserProfileMenu() {
 
   const handleOpenEdit = () => {
     setIsOpen(false);
+    dialogRouteDispatcher.pushUrl({
+      dialogType: DialogRouteType.PROFILE,
+    });
     presentProfileModal();
   };
 

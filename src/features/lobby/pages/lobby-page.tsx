@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslations } from "next-intl";
+import { useClickAway } from "@uidotdev/usehooks";
 import { usePortal } from "@/shared/components/portal";
 import { GameType } from "@/shared/types/room";
 import { GameCard } from "../components/game-card";
@@ -26,10 +27,16 @@ export function LobbyPage() {
   const { theme, toggleTheme } = useSyncTheme();
 
   const [isLangOpen, setIsLangOpen] = useState(false);
-  const langDropdownRef = useRef<HTMLDivElement>(null);
+  const langDropdownRef = useClickAway<HTMLDivElement>(() => {
+    setIsLangOpen(false);
+  });
 
-  const [presentRoomModal] = usePortal<GameRoomModalData>(RoomSelectionDialog);
-  const [presentSearchModal] = usePortal<SearchDialogData>(SearchDialog);
+  const [presentRoomModal] = usePortal<GameRoomModalData>(RoomSelectionDialog, {
+    onDismiss: () => dialogRouteDispatcher.clearUrl(),
+  });
+  const [presentSearchModal] = usePortal<SearchDialogData>(SearchDialog, {
+    onDismiss: () => dialogRouteDispatcher.clearUrl(),
+  });
 
   // Dynamic games catalog derived from centralized constants & i18n
   const games: GameMetadata[] = useMemo(
@@ -49,19 +56,6 @@ export function LobbyPage() {
       })),
     [tGames]
   );
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        langDropdownRef.current &&
-        !langDropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsLangOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   const handleGameSelect = useCallback((game: GameMetadata) => {
     if (!game.isAvailable) return;
@@ -86,7 +80,7 @@ export function LobbyPage() {
         handleGameSelect(selected);
       },
     });
-  }, [dialogRouteDispatcher, games, handleGameSelect, presentSearchModal]);
+  }, [games, handleGameSelect, presentSearchModal]);
 
   // Global Ctrl+K / Cmd+K shortcut for search
   useEffect(() => {

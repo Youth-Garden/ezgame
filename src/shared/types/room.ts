@@ -3,7 +3,9 @@ export enum PlayerRole {
   GUEST = "GUEST",
   SPECTATOR = "SPECTATOR",
   // Backward compatibility aliases for Caro / legacy references
+  // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
   X = "HOST",
+  // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
   O = "GUEST",
 }
 
@@ -12,7 +14,9 @@ export enum GameWinner {
   GUEST = "GUEST",
   DRAW = "DRAW",
   // Backward compatibility aliases
+  // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
   X = "HOST",
+  // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
   O = "GUEST",
 }
 
@@ -80,6 +84,7 @@ export enum RealtimeEventType {
   RESPONSE_WORD_DUEL_SYNC = "RESPONSE_WORD_DUEL_SYNC",
   RESPONSE_WORD_GRID_SYNC = "RESPONSE_WORD_GRID_SYNC",
   GAME_TIMEOUT_PASS_TURN = "GAME_TIMEOUT_PASS_TURN",
+  GAME_TIMEOUT_DEFEAT = "GAME_TIMEOUT_DEFEAT",
   CHESS_MOVE = "CHESS_MOVE",
   ANIMAL_CHESS_MOVE = "ANIMAL_CHESS_MOVE",
 }
@@ -91,6 +96,7 @@ export type RealtimeEvent =
         startedBy: PlayerRole;
         timestamp: number;
         starterWord?: string;
+        questions?: unknown[];
       };
     }
   | {
@@ -98,6 +104,14 @@ export type RealtimeEvent =
       payload: {
         player: PlayerRole;
         nextTurn: PlayerRole.X | PlayerRole.O;
+        timestamp: number;
+      };
+    }
+  | {
+      type: RealtimeEventType.GAME_TIMEOUT_DEFEAT;
+      payload: {
+        loser: PlayerRole;
+        winner: GameWinner;
         timestamp: number;
       };
     }

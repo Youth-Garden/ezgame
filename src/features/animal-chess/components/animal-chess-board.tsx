@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
+import { Icons } from "@/shared/icons";
 import { AnimalBoardState, AnimalColor, TerrainType, type Position } from "../types";
-import { BOARD_COLS, BOARD_ROWS, getTerrainType, isTrap, isDen } from "../utils/animal-chess-rules";
+import { BOARD_COLS, BOARD_ROWS, getTerrainType, isDen } from "../utils/animal-chess-rules";
 import { AnimalPieceView } from "./animal-piece";
 
 interface AnimalChessBoardProps {
@@ -24,17 +25,20 @@ export function AnimalChessBoard({
   onCellClick,
   disabled = false,
 }: AnimalChessBoardProps) {
-  // Flip board for Red so own pieces are at the bottom
-  const isFlipped = myColor === AnimalColor.RED;
+  // In initial board: Blue pieces are placed at rows 0-2 (top), Red at rows 6-8 (bottom).
+  // To ensure each player ALWAYS sees their own pieces at the bottom:
+  // - Blue player needs board flipped (row 0 at bottom, row 8 at top)
+  // - Red player keeps normal orientation (row 8 at bottom, row 0 at top)
+  const isFlipped = myColor === AnimalColor.BLUE;
 
   const rowIndices = useMemo(() => {
     const list = Array.from({ length: BOARD_ROWS }, (_, i) => i);
-    return isFlipped ? list.reverse() : list;
+    return isFlipped ? list.slice().reverse() : list;
   }, [isFlipped]);
 
   const colIndices = useMemo(() => {
     const list = Array.from({ length: BOARD_COLS }, (_, i) => i);
-    return isFlipped ? list.reverse() : list;
+    return isFlipped ? list.slice().reverse() : list;
   }, [isFlipped]);
 
   const validTargetsSet = useMemo(() => {
@@ -45,87 +49,144 @@ export function AnimalChessBoard({
 
   return (
     <div className="w-full flex flex-col items-center select-none relative">
-      {/* 1. Lớp Đế Gỗ Tự Nhiên Ngoài Cùng (Real Birch Wood Texture Frame) */}
+      {/* Khung Viền Lá Rừng Dày Dặn Tự Nhiên (Rich Foliage Frame) */}
       <div
-        className="w-full p-2.5 sm:p-3.5 rounded-3xl border-4 border-[#C89B6D] shadow-[0_20px_40px_rgba(0,0,0,0.22),0_4px_10px_rgba(0,0,0,0.1),inset_0_2px_4px_rgba(255,255,255,0.7),inset_0_-4px_6px_rgba(150,90,40,0.3)] flex flex-col items-center relative z-10 overflow-hidden"
-        style={{
-          backgroundImage: "url('/textures/wood-birch.png')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
+        className="w-full p-3 sm:p-4 rounded-3xl border-2 border-[#5B8532] shadow-[0_12px_32px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.08),inset_0_2px_6px_rgba(0,0,0,0.25)] flex flex-col items-center relative overflow-hidden bg-[#2D4A1D]"
       >
-        {/* 2. Lớp Nẹp Viền Gỗ Lòng Bàn Cờ Kết Hợp Cụm Lá Cây Tự Nhiên (Wooden Inner Rim with Organic Leaf Accents) */}
+        {/* Lớp nền lá rừng rậm rạp làm viền hoa cỏ bao quanh */}
         <div
-          className="w-full p-2.5 sm:p-3 rounded-2xl border-2 border-[#A67848] shadow-[inset_0_3px_8px_rgba(0,0,0,0.3),0_2px_4px_rgba(0,0,0,0.15)] flex flex-col items-center relative overflow-hidden"
-        >
-          {/* Cụm lá cây rừng nhiệt đới phong phú dày dặn quanh 4 cạnh & góc */}
-          {/* Cụm lá Góc Trên - Trái */}
-          <img
-            src="/games/animal-chess/leaf-cluster-1.png"
-            alt=""
-            className="absolute -top-1 -left-1 w-28 sm:w-36 h-auto object-contain pointer-events-none z-0 opacity-95 drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)]"
-          />
-          {/* Cụm lá Cạnh Trên - Giữa */}
-          <img
-            src="/games/animal-chess/leaf-cluster-3.png"
-            alt=""
-            className="absolute -top-2 left-1/2 -translate-x-1/2 w-28 sm:w-40 h-auto object-contain pointer-events-none z-0 opacity-90 drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)]"
-          />
-          {/* Cụm lá Góc Trên - Phải */}
-          <img
-            src="/games/animal-chess/leaf-cluster-2.png"
-            alt=""
-            className="absolute -top-1 -right-1 w-28 sm:w-36 h-auto object-contain pointer-events-none z-0 opacity-95 scale-x-[-1] drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)]"
-          />
+          className="absolute inset-0 pointer-events-none z-0 opacity-40"
+          style={{
+            backgroundImage: "url('/games/animal-chess/terrain-grass.png')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        />
 
-          {/* Cụm lá Cạnh Trái - Bờ Sông Trên */}
-          <img
-            src="/games/animal-chess/leaf-cluster-2.png"
-            alt=""
-            className="absolute top-1/3 -left-3 -translate-y-1/2 w-20 sm:w-28 h-auto object-contain pointer-events-none z-0 opacity-90 -rotate-90 drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)]"
-          />
-          {/* Cụm lá Cạnh Trái - Bờ Sông Dưới */}
-          <img
-            src="/games/animal-chess/leaf-cluster-1.png"
-            alt=""
-            className="absolute top-2/3 -left-3 -translate-y-1/2 w-20 sm:w-28 h-auto object-contain pointer-events-none z-0 opacity-90 -rotate-90 scale-y-[-1] drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)]"
-          />
+        {/* Viền Dải Cây Rừng Liền Mạch (Continuous Lush Foliage Borders 4 cạnh) */}
+        {/* Dải Lá Dọc Cạnh Trái */}
+        <div
+          className="absolute -top-2 -bottom-2 -left-1 w-6 sm:w-8 pointer-events-none z-10 opacity-95 drop-shadow-[2px_0_4px_rgba(0,0,0,0.35)]"
+          style={{
+            backgroundImage: "url('/games/animal-chess/board-foliage-left.png')",
+            backgroundSize: "contain",
+            backgroundRepeat: "repeat-y",
+          }}
+        />
+        {/* Dải Lá Dọc Cạnh Phải */}
+        <div
+          className="absolute -top-2 -bottom-2 -right-1 w-6 sm:w-8 pointer-events-none z-10 opacity-95 drop-shadow-[-2px_0_4px_rgba(0,0,0,0.35)]"
+          style={{
+            backgroundImage: "url('/games/animal-chess/board-foliage-right.png')",
+            backgroundSize: "contain",
+            backgroundRepeat: "repeat-y",
+          }}
+        />
+        {/* Dải Lá Ngang Cạnh Trên */}
+        <div
+          className="absolute -top-1 -left-2 -right-2 h-6 sm:h-8 pointer-events-none z-10 opacity-95 drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]"
+          style={{
+            backgroundImage: "url('/games/animal-chess/board-foliage-top.png')",
+            backgroundSize: "contain",
+            backgroundRepeat: "repeat-x",
+          }}
+        />
+        {/* Dải Lá Ngang Cạnh Dưới */}
+        <div
+          className="absolute -bottom-1 -left-2 -right-2 h-6 sm:h-8 pointer-events-none z-10 opacity-95 drop-shadow-[0_-2px_4px_rgba(0,0,0,0.35)]"
+          style={{
+            backgroundImage: "url('/games/animal-chess/board-foliage-bottom.png')",
+            backgroundSize: "contain",
+            backgroundRepeat: "repeat-x",
+          }}
+        />
 
-          {/* Cụm lá Cạnh Phải - Bờ Sông Trên */}
-          <img
-            src="/games/animal-chess/leaf-cluster-1.png"
-            alt=""
-            className="absolute top-1/3 -right-3 -translate-y-1/2 w-20 sm:w-28 h-auto object-contain pointer-events-none z-0 opacity-90 rotate-90 drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)]"
-          />
-          {/* Cụm lá Cạnh Phải - Bờ Sông Dưới */}
-          <img
-            src="/games/animal-chess/leaf-cluster-2.png"
-            alt=""
-            className="absolute top-2/3 -right-3 -translate-y-1/2 w-20 sm:w-28 h-auto object-contain pointer-events-none z-0 opacity-90 rotate-90 scale-y-[-1] drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)]"
-          />
+        {/* Cụm lá cây rừng nhiệt đới phong phú, dày đặc quanh cả 4 góc & các điểm nhấn */}
+        {/* Cụm lá Góc Trên - Trái */}
+        <img
+          src="/games/animal-chess/leaf-cluster-1.png"
+          alt=""
+          className="absolute -top-2.5 -left-2.5 w-32 sm:w-40 h-auto object-contain pointer-events-none z-20 opacity-95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+        />
+        {/* Cụm lá Cạnh Trên - Giữa */}
+        <img
+          src="/games/animal-chess/leaf-cluster-3.png"
+          alt=""
+          className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-32 sm:w-44 h-auto object-contain pointer-events-none z-20 opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]"
+        />
+        {/* Cụm lá Góc Trên - Phải */}
+        <img
+          src="/games/animal-chess/leaf-cluster-2.png"
+          alt=""
+          className="absolute -top-2.5 -right-2.5 w-32 sm:w-40 h-auto object-contain pointer-events-none z-20 opacity-95 scale-x-[-1] drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+        />
 
-          {/* Cụm lá Góc Dưới - Trái */}
-          <img
-            src="/games/animal-chess/leaf-cluster-2.png"
-            alt=""
-            className="absolute -bottom-1 -left-1 w-28 sm:w-36 h-auto object-contain pointer-events-none z-0 opacity-95 rotate-180 drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)]"
-          />
-          {/* Cụm lá Cạnh Dưới - Giữa */}
-          <img
-            src="/games/animal-chess/leaf-cluster-3.png"
-            alt=""
-            className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-28 sm:w-40 h-auto object-contain pointer-events-none z-0 opacity-90 rotate-180 drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)]"
-          />
-          {/* Cụm lá Góc Dưới - Phải */}
-          <img
-            src="/games/animal-chess/leaf-cluster-1.png"
-            alt=""
-            className="absolute -bottom-1 -right-1 w-28 sm:w-36 h-auto object-contain pointer-events-none z-0 opacity-95 scale-x-[-1] rotate-180 drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)]"
-          />
+        {/* Cụm lá Dọc Cạnh Trái (Dày dặn 4 tầng từ trên xuống dưới, nổi trên viền lá) */}
+        <img
+          src="/games/animal-chess/leaf-cluster-2.png"
+          alt=""
+          className="absolute top-[20%] -left-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 -rotate-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
+        />
+        <img
+          src="/games/animal-chess/leaf-cluster-3.png"
+          alt=""
+          className="absolute top-[40%] -left-2 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 -rotate-90 scale-x-[-1] drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
+        />
+        <img
+          src="/games/animal-chess/leaf-cluster-1.png"
+          alt=""
+          className="absolute top-[60%] -left-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 -rotate-90 scale-y-[-1] drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
+        />
+        <img
+          src="/games/animal-chess/leaf-cluster-2.png"
+          alt=""
+          className="absolute top-[80%] -left-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 -rotate-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
+        />
 
-          {/* 3. Lưới Chơi 7x9 Bãi Cỏ (Inner Playing Field) */}
-          <div
-            className="w-full aspect-[7/9] grid grid-cols-7 grid-rows-9 rounded-xl overflow-hidden border-2 border-[#5B8532] shadow-[inset_0_3px_8px_rgba(0,0,0,0.3)] relative z-10"
+        {/* Cụm lá Dọc Cạnh Phải (Dày dặn 4 tầng từ trên xuống dưới, nổi trên viền lá) */}
+        <img
+          src="/games/animal-chess/leaf-cluster-1.png"
+          alt=""
+          className="absolute top-[20%] -right-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 rotate-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
+        />
+        <img
+          src="/games/animal-chess/leaf-cluster-3.png"
+          alt=""
+          className="absolute top-[40%] -right-2 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 rotate-90 scale-x-[-1] drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
+        />
+        <img
+          src="/games/animal-chess/leaf-cluster-2.png"
+          alt=""
+          className="absolute top-[60%] -right-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 rotate-90 scale-y-[-1] drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
+        />
+        <img
+          src="/games/animal-chess/leaf-cluster-1.png"
+          alt=""
+          className="absolute top-[80%] -right-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 rotate-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
+        />
+
+        {/* Cụm lá Góc Dưới - Trái */}
+        <img
+          src="/games/animal-chess/leaf-cluster-2.png"
+          alt=""
+          className="absolute -bottom-2.5 -left-2.5 w-32 sm:w-40 h-auto object-contain pointer-events-none z-20 opacity-95 rotate-180 drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+        />
+        {/* Cụm lá Cạnh Dưới - Giữa */}
+        <img
+          src="/games/animal-chess/leaf-cluster-3.png"
+          alt=""
+          className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-32 sm:w-44 h-auto object-contain pointer-events-none z-20 opacity-90 rotate-180 drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]"
+        />
+        {/* Cụm lá Góc Dưới - Phải */}
+        <img
+          src="/games/animal-chess/leaf-cluster-1.png"
+          alt=""
+          className="absolute -bottom-2.5 -right-2.5 w-32 sm:w-40 h-auto object-contain pointer-events-none z-20 opacity-95 scale-x-[-1] rotate-180 drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+        />
+
+        {/* Lưới Chơi 7x9 Bãi Cỏ (Inner Playing Field) */}
+        <div
+          className="w-full aspect-[7/9] grid grid-cols-7 grid-rows-9 rounded-2xl overflow-hidden border-2 border-[#5B8532] shadow-[inset_0_3px_8px_rgba(0,0,0,0.3)] relative z-10"
             style={{
               backgroundImage: "url('/games/animal-chess/terrain-grass.png')",
               backgroundSize: "cover",
@@ -136,7 +197,6 @@ export function AnimalChessBoard({
             colIndices.map((actualCol) => {
               const piece = board[actualRow][actualCol];
               const terrain = getTerrainType(actualRow, actualCol);
-              const trapInfo = isTrap(actualRow, actualCol);
               const denInfo = isDen(actualRow, actualCol);
 
               const isSelected =
@@ -205,6 +265,34 @@ export function AnimalChessBoard({
                   {/* Terrain visual overlay */}
                   {terrainOverlay}
 
+                  {/* Organic Grass Tufts & Stepping Pebbles for playable land & trap/den cells */}
+                  {terrain !== TerrainType.RIVER && (
+                    <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+                      {/* Sỏi nhẹ tự nhiên (Stepping Pebbles) rải nhẹ ở các góc ô xen kẽ */}
+                      {(actualRow + actualCol * 2) % 2 === 0 && (
+                        <Icons
+                          name={`animal-pebbles-${(actualRow * 2 + actualCol * 3) % 3}`}
+                          size={13}
+                          className={`absolute ${(actualRow + actualCol) % 4 < 2 ? "bottom-1.5 right-1.5" : "top-1.5 left-1.5"} opacity-85`}
+                        />
+                      )}
+
+                      {/* Khóm cỏ vi mô tự nhiên */}
+                      <Icons
+                        name={`animal-grass-${(actualRow * 3 + actualCol * 5) % 3}`}
+                        size={12}
+                        className={`absolute ${(actualRow + actualCol) % 2 === 0 ? "bottom-1 left-1.5" : "bottom-1 right-2"} opacity-70`}
+                      />
+                      {(actualRow * 3 + actualCol) % 5 === 0 && (
+                        <Icons
+                          name={`animal-grass-${(actualRow * 2 + actualCol) % 3}`}
+                          size={10}
+                          className="absolute top-1 right-1.5 opacity-45"
+                        />
+                      )}
+                    </div>
+                  )}
+
                   {/* Animal Piece Component: Scaled nicely to fill cell */}
                   {piece && (
                     <div className="w-[96%] h-[96%] relative z-10 flex items-center justify-center">
@@ -229,6 +317,5 @@ export function AnimalChessBoard({
         </div>
       </div>
     </div>
-  </div>
-);
+  );
 }

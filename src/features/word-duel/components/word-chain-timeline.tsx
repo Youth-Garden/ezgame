@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { WordChainEntry } from "../types";
 import { PlayerRole } from "@/shared/types/room";
 
@@ -17,6 +18,7 @@ export function WordChainTimeline({
   targetLetter,
   myRole,
 }: WordChainTimelineProps) {
+  const t = useTranslations("game");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function WordChainTimeline({
       {/* Current Target Focus Showcase */}
       <div className="w-full flex flex-col items-center justify-center py-3 border-b border-border/40">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Next Word Must Start With
+          {t("nextWordMustStartWith")}
         </span>
         <div className="flex items-center gap-2 mt-2">
           <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center text-2xl font-bold uppercase">

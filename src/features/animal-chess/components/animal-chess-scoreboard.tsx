@@ -114,7 +114,7 @@ export function AnimalChessScoreboard({
       {/* Center: Turn Info */}
       <GameScoreboard.Center
         isWaiting={!isOpponentOnline && !isGameFinished}
-        waitingText={t("waiting")}
+        waitingText={t("waitingForOpponent")}
         turnText={
           isGameFinished ? (
             <span className="text-xs font-bold text-muted-foreground">

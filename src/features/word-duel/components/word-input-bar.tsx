@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/icons";
@@ -28,6 +29,7 @@ export function WordInputBar({
   onSubmitWord,
   errorMessage,
 }: WordInputBarProps) {
+  const t = useTranslations("game");
   const [inputVal, setInputVal] = useState("");
   const [showVirtualKeyboard, setShowVirtualKeyboard] = useState(false);
 
@@ -52,10 +54,10 @@ export function WordInputBar({
   };
 
   const placeholderText = !isOpponentOnline
-    ? "Đang đợi người chơi khác vào phòng..."
+    ? t("waitingForOpponentToJoin")
     : isMyTurn
-    ? `Enter a word starting with "${expectedLetter.toUpperCase()}"...`
-    : "Opponent is typing...";
+    ? t("enterWordStartingWith", { letter: expectedLetter ? expectedLetter.toUpperCase() : "" })
+    : t("opponentTyping");
 
   return (
     <form onSubmit={handleSubmit} className="w-full flex flex-col gap-2 select-none pt-2">
@@ -76,8 +78,8 @@ export function WordInputBar({
                 variant={showVirtualKeyboard ? "default" : "secondary"}
                 size="icon-sm"
                 onClick={() => setShowVirtualKeyboard((prev) => !prev)}
-                title="Bật/tắt bàn phím ảo"
-                aria-label="Toggle virtual keyboard"
+                title={t("toggleVirtualKeyboard")}
+                aria-label={t("toggleVirtualKeyboard")}
               >
                 <Icons name="keyboard" size={16} />
               </Button>
@@ -88,7 +90,7 @@ export function WordInputBar({
                 disabled={disabled || !isMyTurn || !inputVal.trim()}
                 className="gap-1.5 font-bold h-8 px-3"
               >
-                <span>Send</span>
+                <span>{t("send")}</span>
                 <Icons name="arrow-right" size={14} />
               </Button>
             </div>
@@ -118,7 +120,7 @@ export function WordInputBar({
                   disabled={disabled || !isMyTurn || inputVal.length === 0}
                   onClick={handleVirtualBackspace}
                   className="flex-1 max-w-[54px] h-9 sm:h-10 rounded-lg bg-secondary hover:bg-secondary/80 active:scale-95 text-foreground text-xs font-semibold flex items-center justify-center transition-all disabled:opacity-40 cursor-pointer border-none shadow-none"
-                  title="Xóa ký tự"
+                  title={t("deleteChar")}
                 >
                   <Icons name="delete" size={16} />
                 </button>

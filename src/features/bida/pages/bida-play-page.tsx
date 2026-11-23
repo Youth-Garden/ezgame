@@ -19,6 +19,7 @@ import { BidaTurnState, type BidaBall } from "../types";
 
 export function BidaPlayPage() {
   const t = useTranslations("game");
+  const tGames = useTranslations("games");
   const [isVertical, setIsVertical] = useState(false);
 
   // Encapsulated shared room realtime, presence, profiles, and portal dialogs
@@ -40,7 +41,7 @@ export function BidaPlayPage() {
     isHost,
     startGame,
   } = useGameRoom({
-    gameTitle: DEFAULT_BIDA_CONFIG.title,
+    gameTitle: tGames("bida.title"),
     gameType: GameType.BIDA,
     defaultRoomCode: DEFAULT_BIDA_CONFIG.defaultRoomCode,
     onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
@@ -262,7 +263,7 @@ export function BidaPlayPage() {
       {/* Header with players and room code */}
       <RoomHeader
         roomCode={roomCode}
-        gameTitle="Pocket Billiards (8-Ball)"
+        gameTitle={tGames("bida.title")}
         gameType={GameType.BIDA}
         isOpponentOnline={isOpponentOnline}
         isGameActive={isOpponentOnline}

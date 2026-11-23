@@ -23,12 +23,12 @@ export function CaroScoreboard({
 }: CaroScoreboardProps) {
   const t = useTranslations("game");
   const isGameFinished = Boolean(winner);
-  const isMyTurn = !isGameFinished && (currentTurn as unknown as PlayerRole) === myRole;
 
   const isMeX = myRole !== PlayerRole.O;
   const myTurnRole = isMeX ? CaroPlayer.X : CaroPlayer.O;
   const opponentTurnRole = isMeX ? CaroPlayer.O : CaroPlayer.X;
 
+  const isMyTurn = !isGameFinished && currentTurn === myTurnRole;
   const isMeActiveTurn = !isGameFinished && currentTurn === myTurnRole;
   const isOpponentActiveTurn = !isGameFinished && currentTurn === opponentTurnRole;
 
@@ -56,7 +56,7 @@ export function CaroScoreboard({
       {/* Turn indicator in the middle */}
       <GameScoreboard.Center
         isWaiting={!isOpponentOnline && !isGameFinished}
-        waitingText={t("waiting")}
+        waitingText={t("waitingForOpponent")}
         turnText={
           isGameFinished ? (
             <span className="text-xs font-bold text-muted-foreground">{t("matchOver", { defaultMessage: "Kết thúc" })}</span>

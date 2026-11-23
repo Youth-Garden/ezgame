@@ -25,7 +25,7 @@ export function PageTransition({
     // Mark initial entry animation as complete
     const timer = setTimeout(() => {
       setHasEntered(true);
-    }, 300);
+    }, 240);
     return () => clearTimeout(timer);
   }, [setIsPageExiting]);
 

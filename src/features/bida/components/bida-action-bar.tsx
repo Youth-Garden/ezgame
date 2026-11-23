@@ -1,6 +1,9 @@
 import { useTranslations } from "next-intl";
-import { BidaTurnState } from "../types";
+import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
+import { Icons } from "@/shared/icons";
+import { BidaTurnState } from "../types";
 
 interface BidaActionBarProps {
   isOpponentOnline: boolean;
@@ -37,20 +40,28 @@ export function BidaActionBar({
           : "opacity-0 pointer-events-none invisible"
       }`}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
         {isDragging ? (
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold tracking-wide text-[11px]">
-              {t("releaseToShoot")}
-            </span>
-            <button
-              type="button"
-              onClick={onCancelShot}
-              className="ml-2 px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 font-bold text-[10px] tracking-wide cursor-pointer transition-colors"
-              title="Click or press Esc / Right-click to cancel"
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <Badge
+              variant="success"
+              className="hidden sm:inline-flex font-bold tracking-wide"
             >
-              [ESC / Right Click] CANCEL
-            </button>
+              {t("releaseToShoot")}
+            </Badge>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={onCancelShot}
+              className="text-xs gap-1.5 shrink-0"
+              title={t("cancelShotHint")}
+            >
+              <Icons name="close" size={14} />
+              <span>{t("cancelShot")}</span>
+              <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-destructive-foreground/20 font-mono text-[10px] leading-none">
+                ESC
+              </kbd>
+            </Button>
           </div>
         ) : (
           <div className="flex items-center gap-2 text-muted-foreground font-medium">
@@ -81,24 +92,25 @@ export function BidaActionBar({
         </div>
 
         {/* Seamless Spin Capsule Button */}
-        <button
-          type="button"
+        <Button
+          variant="subtle"
+          size="sm"
           onClick={onOpenSpinModal}
-          className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-muted hover:bg-muted/80 text-foreground transition-all cursor-pointer hover:scale-105 active:scale-95"
+          className="gap-2"
           title={t("cueBallSpin")}
         >
-          <div className="relative w-6 h-6 rounded-full bg-white dark:bg-card border border-border shadow-sm flex items-center justify-center overflow-hidden">
+          <div className="relative w-5 h-5 rounded-full bg-background shadow-xs flex items-center justify-center overflow-hidden shrink-0">
             <div
-              className="absolute w-2 h-2 rounded-full bg-rose-600 transition-transform duration-75"
+              className="absolute w-1.5 h-1.5 rounded-full bg-destructive transition-transform duration-75"
               style={{
-                transform: `translate(${english.x * 7}px, ${-english.y * 7}px)`,
+                transform: `translate(${english.x * 6}px, ${-english.y * 6}px)`,
               }}
             />
           </div>
-          <span className="text-[11px] font-bold tracking-wide uppercase text-amber-600 dark:text-amber-400">
-            {english.y > 0.25 ? t("follow") : english.y < -0.25 ? t("draw") : english.x !== 0 ? t("spin") : t("spin")}
+          <span className="font-semibold text-foreground">
+            {english.y > 0.25 ? t("follow") : english.y < -0.25 ? t("draw") : t("spin")}
           </span>
-        </button>
+        </Button>
       </div>
     </Card>
   );

@@ -1,4 +1,5 @@
 import { PlayerRole, GameWinner } from "@/shared/types/room";
+import { type BaseGameConfig } from "@/shared/constants/game-config";
 
 export enum WordValidationStatus {
   VALID = "VALID",
@@ -26,10 +27,7 @@ export interface WordDuelGameState {
   winner: GameWinner | null;
 }
 
-export interface WordDuelConfig {
-  title: string;
-  defaultRoomCode: string;
-  turnDuration: number;
+export interface WordDuelConfig extends BaseGameConfig {
   minWordLength: number;
   startingLives: number;
 }

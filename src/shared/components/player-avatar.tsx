@@ -82,8 +82,7 @@ export function PlayerAvatar({
     <div
       className={cn(
         "flex items-center gap-1.5 sm:gap-2.5 transition-all duration-300 select-none",
-        isRight && "flex-row-reverse",
-        isActiveTurn ? "scale-102 opacity-100" : "opacity-60"
+        isRight && "flex-row-reverse"
       )}
     >
       {/* Avatar Container with Animated Circular Countdown Ring around Avatar */}

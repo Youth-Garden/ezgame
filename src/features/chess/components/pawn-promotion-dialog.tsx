@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Button } from "@/shared/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 import { type PortalProps } from "@/shared/types/portal.types";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/shared/components/ui/dialog";
 import { ChessPieceColor, ChessPieceType } from "../types";
 import { ChessPieceView } from "./chess-piece";
 
@@ -46,19 +47,19 @@ export function PawnPromotionDialog({
 
         <div className="grid grid-cols-4 gap-3 py-4">
           {choices.map((choice) => (
-            <button
+            <Button
               key={choice.type}
-              type="button"
+              variant="subtle"
               onClick={() => handleSelect(choice.type)}
-              className="flex flex-col items-center justify-center p-3 rounded-2xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-all transform hover:scale-105 active:scale-95 border border-border/50 shadow-sm group"
+              className="h-24 flex-col gap-1.5 group"
             >
-              <div className="w-12 h-12 flex items-center justify-center mb-1.5 transition-transform group-hover:scale-110">
+              <div className="w-11 h-11 flex items-center justify-center transition-transform group-hover:scale-110">
                 <ChessPieceView type={choice.type} color={data.color} />
               </div>
-              <span className="text-xs font-bold text-foreground">
+              <span className="text-xs font-semibold text-foreground">
                 {choice.label}
               </span>
-            </button>
+            </Button>
           ))}
         </div>
       </DialogContent>

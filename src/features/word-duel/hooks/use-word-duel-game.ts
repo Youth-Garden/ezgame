@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { PlayerRole, GameWinner, RealtimeEventType, type RealtimeEvent } from "@/shared/types/room";
 import { WordChainEntry, WordValidationStatus } from "../types";
 import {
@@ -21,6 +22,7 @@ export function useWordDuelGame({
   sendEvent,
   onShowResultDialog,
 }: UseWordDuelGameProps) {
+  const t = useTranslations("game");
   const isHost = (myRole as PlayerRole) === PlayerRole.HOST || (myRole as PlayerRole) === PlayerRole.X;
   const [currentWord, setCurrentWord] = useState<string>("");
   const [targetLetter, setTargetLetter] = useState<string>("");
@@ -56,6 +58,33 @@ export function useWordDuelGame({
   const scoresRef = useRef(scores);
   scoresRef.current = scores;
 
+  // Initialize or reset game state with a starter word
+  const initGameWithStarterWord = useCallback(
+    (customStarter?: string) => {
+      const initialWord = (customStarter || getRandomStarterWord()).toLowerCase();
+      const initialTarget = initialWord[initialWord.length - 1];
+      setCurrentWord(initialWord);
+      setTargetLetter(initialTarget);
+      setChainHistory([
+        {
+          id: `starter-${Date.now()}`,
+          word: initialWord,
+          player: PlayerRole.X,
+          timestamp: Date.now(),
+          scoreGained: 0,
+        },
+      ]);
+      setUsedWords(new Set([initialWord]));
+      setCurrentTurn(PlayerRole.X);
+      setLives({ [PlayerRole.X]: 3, [PlayerRole.O]: 3 });
+      setScores({ [PlayerRole.X]: 0, [PlayerRole.O]: 0 });
+      setWinner(null);
+      setErrorMessage(null);
+      return initialWord;
+    },
+    []
+  );
+
   // Handle local player submitting a word
   const submitWord = useCallback(
     async (candidate: string, remainingSeconds: number = 10) => {
@@ -71,16 +100,16 @@ export function useWordDuelGame({
         sounds.play("forbidden");
         switch (validation.status) {
           case WordValidationStatus.TOO_SHORT:
-            setErrorMessage("Word must be at least 4 letters long!");
+            setErrorMessage(t("wordTooShort"));
             break;
           case WordValidationStatus.INVALID_START_LETTER:
-            setErrorMessage(`Word must start with letter "${targetLetter.toUpperCase()}"!`);
+            setErrorMessage(t("wordInvalidStart", { letter: targetLetter.toUpperCase() }));
             break;
           case WordValidationStatus.ALREADY_USED:
-            setErrorMessage("This word was already played in this match!");
+            setErrorMessage(t("wordAlreadyUsed"));
             break;
           case WordValidationStatus.NOT_IN_DICTIONARY:
-            setErrorMessage("Word not found in English dictionary!");
+            setErrorMessage(t("wordNotInDictionary"));
             break;
         }
         return;
@@ -155,9 +184,16 @@ export function useWordDuelGame({
   // Handle incoming remote events
   const handleRealtimeEvent = useCallback(
     (event: RealtimeEvent) => {
+      // Game start event broadcasted by Host
+      if (event.type === RealtimeEventType.GAME_START) {
+        const payloadStarter = (event.payload as { starterWord?: string })?.starterWord;
+        initGameWithStarterWord(payloadStarter);
+        return;
+      }
+
       // Room sync request from Guest when joining or reconnecting
       if (event.type === RealtimeEventType.REQUEST_ROOM_SYNC) {
-        if (isHost && chainHistoryRef.current.length > 0) {
+        if (isHost && (chainHistoryRef.current.length > 0 || currentWordRef.current)) {
           sendEvent({
             type: RealtimeEventType.RESPONSE_WORD_DUEL_SYNC,
             payload: {
@@ -241,5 +277,6 @@ export function useWordDuelGame({
     submitWord,
     handleTurnTimeout,
     handleRealtimeEvent,
+    initGameWithStarterWord,
   };
 }

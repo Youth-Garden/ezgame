@@ -70,13 +70,57 @@ export function SheetContent({
   side = "bottom",
   showCloseButton = true,
   onClick,
+  style,
   ...props
 }: SheetContentProps) {
   const { open, onOpenChange } = useSheet();
+  const [dragOffset, setDragOffset] = React.useState(0);
+  const [isDragging, setIsDragging] = React.useState(false);
+  const touchStartY = React.useRef<number | null>(null);
+  const touchCurrentY = React.useRef<number | null>(null);
 
   const handleStopPropagation = (event: React.MouseEvent<HTMLDivElement>) => {
     event.stopPropagation();
     onClick?.(event);
+  };
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (side !== "bottom") return;
+    touchStartY.current = event.touches[0].clientY;
+    touchCurrentY.current = event.touches[0].clientY;
+    setIsDragging(true);
+  };
+
+  const handleTouchMove = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (side !== "bottom" || touchStartY.current === null) return;
+    const currentY = event.touches[0].clientY;
+    touchCurrentY.current = currentY;
+    const deltaY = currentY - touchStartY.current;
+
+    if (deltaY > 0) {
+      // Dragging down: follow finger directly
+      setDragOffset(deltaY);
+    } else {
+      // Dragging up: elastic rubber-band resistance (snap feel)
+      // Allow slight upward nudge up to ~24px with high resistance
+      const resistance = -Math.pow(Math.abs(deltaY), 0.6);
+      setDragOffset(Math.max(-24, resistance));
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (side !== "bottom" || touchStartY.current === null) return;
+    const finalOffset = dragOffset;
+    setIsDragging(false);
+    touchStartY.current = null;
+    touchCurrentY.current = null;
+
+    // Threshold to dismiss on downward swipe
+    if (finalOffset > 90) {
+      onOpenChange?.(false);
+    }
+    // Spring back to 0
+    setDragOffset(0);
   };
 
   const sideClasses = {
@@ -86,11 +130,22 @@ export function SheetContent({
     right: "inset-y-0 right-0 h-full w-3/4 max-w-sm rounded-l-3xl",
   };
 
+  const dynamicStyle = side === "bottom" ? {
+    transform: dragOffset !== 0 ? `translate3d(0, ${dragOffset}px, 0)` : undefined,
+    transition: isDragging ? "none" : undefined,
+    ...style,
+  } : style;
+
   return (
     <div
       data-slot="sheet-content"
       data-side={side}
       onClick={handleStopPropagation}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+      style={dynamicStyle}
       className={cn(
         "relative z-50 w-full bg-popover p-6 text-popover-foreground shadow-2xl border-none transition-all duration-200 ease-out select-none",
         sideClasses[side],
@@ -101,7 +156,7 @@ export function SheetContent({
     >
       {/* Pull Indicator Pill for bottom sheet */}
       {side === "bottom" && (
-        <div className="w-10 h-1.5 rounded-full bg-muted mx-auto -mt-2 mb-4 shrink-0" />
+        <div className="w-12 h-1.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/50 transition-colors mx-auto -mt-2 mb-4 shrink-0 cursor-grab active:cursor-grabbing" />
       )}
 
       {children}

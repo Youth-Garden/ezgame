@@ -21,6 +21,12 @@ import {
   ChessRookIcon,
   ChessQueenIcon,
   ChessKingIcon,
+  AnimalChessGrassTuft0,
+  AnimalChessGrassTuft1,
+  AnimalChessGrassTuft2,
+  AnimalChessPebbles0,
+  AnimalChessPebbles1,
+  AnimalChessPebbles2,
 } from "./svgs";
 
 export type IconComponent = ComponentType<SVGProps<SVGSVGElement> & { size?: number | string }>;
@@ -61,6 +67,14 @@ export const iconRegistry: Record<string, IconComponent> = {
   "chess-rook": ChessRookIcon as unknown as IconComponent,
   "chess-queen": ChessQueenIcon as unknown as IconComponent,
   "chess-king": ChessKingIcon as unknown as IconComponent,
+
+  // Animal Chess Board Terrain Vectors
+  "animal-grass-0": AnimalChessGrassTuft0 as unknown as IconComponent,
+  "animal-grass-1": AnimalChessGrassTuft1 as unknown as IconComponent,
+  "animal-grass-2": AnimalChessGrassTuft2 as unknown as IconComponent,
+  "animal-pebbles-0": AnimalChessPebbles0 as unknown as IconComponent,
+  "animal-pebbles-1": AnimalChessPebbles1 as unknown as IconComponent,
+  "animal-pebbles-2": AnimalChessPebbles2 as unknown as IconComponent,
 
   // Common semantic aliases
   search: LucideIcons.Search,

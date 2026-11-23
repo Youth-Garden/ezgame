@@ -30,7 +30,11 @@ export const PortalRenderer = () => {
       if (event.key === "Escape") {
         const topOpenPortal = [...portals].reverse().find((p) => p.isOpen);
         if (topOpenPortal && !topOpenPortal.disableCloseByBackdrop) {
-          onDismiss(topOpenPortal.id);
+          if (topOpenPortal.onDismiss) {
+            topOpenPortal.onDismiss();
+          } else {
+            onDismiss(topOpenPortal.id);
+          }
         }
       }
     };
@@ -53,7 +57,11 @@ export const PortalRenderer = () => {
   const handleBackdropPress = () => {
     const topPortal = [...portals].reverse().find((p) => !p.disableBackdrop && p.isOpen);
     if (topPortal && !topPortal.disableCloseByBackdrop) {
-      onDismiss(topPortal.id);
+      if (topPortal.onDismiss) {
+        topPortal.onDismiss();
+      } else {
+        onDismiss(topPortal.id);
+      }
     }
   };
 
@@ -85,7 +93,7 @@ export const PortalRenderer = () => {
                 id={instance.id}
                 data={instance.data}
                 isOpen={instance.isOpen}
-                onDismiss={() => onDismiss(instance.id)}
+                onDismiss={instance.onDismiss ? instance.onDismiss : () => onDismiss(instance.id)}
               />
             </div>
           </div>

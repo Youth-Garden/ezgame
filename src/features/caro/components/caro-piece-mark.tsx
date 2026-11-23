@@ -1,6 +1,6 @@
 import { memo } from "react";
+import Image from "next/image";
 import { CaroPlayer } from "../types";
-import { Icons } from "@/shared/icons";
 
 export type CaroPieceSize = "xs" | "sm" | "md" | "lg";
 
@@ -10,22 +10,22 @@ interface CaroPieceMarkProps {
   className?: string;
 }
 
-const SIZE_MAP: Record<CaroPieceSize, { container: string; iconSize: number }> = {
+const SIZE_MAP: Record<CaroPieceSize, { container: string; pixelSize: number }> = {
   xs: {
     container: "w-4 h-4",
-    iconSize: 12,
+    pixelSize: 16,
   },
   sm: {
     container: "w-5 h-5",
-    iconSize: 16,
+    pixelSize: 20,
   },
   md: {
-    container: "w-7 h-7 sm:w-8 sm:h-8",
-    iconSize: 22,
+    container: "w-full h-full p-0.5",
+    pixelSize: 32,
   },
   lg: {
     container: "w-full h-full",
-    iconSize: 24,
+    pixelSize: 36,
   },
 };
 
@@ -41,10 +41,13 @@ export const CaroPieceMark = memo(function CaroPieceMark({
       <div
         className={`relative flex items-center justify-center shrink-0 select-none ${sizeConfig.container} ${className}`}
       >
-        <Icons
-          name="caro-x"
-          size={sizeConfig.iconSize}
-          className="text-indigo-600 dark:text-indigo-400 drop-shadow-xs"
+        <Image
+          src="/games/caro/piece-x-2.5d.png"
+          alt="X"
+          width={sizeConfig.pixelSize}
+          height={sizeConfig.pixelSize}
+          className="object-contain drop-shadow-sm select-none pointer-events-none transition-transform duration-150 animate-in zoom-in-75"
+          priority={size === "lg"}
         />
       </div>
     );
@@ -54,10 +57,13 @@ export const CaroPieceMark = memo(function CaroPieceMark({
     <div
       className={`relative flex items-center justify-center shrink-0 select-none ${sizeConfig.container} ${className}`}
     >
-      <Icons
-        name="caro-o"
-        size={sizeConfig.iconSize}
-        className="text-rose-600 dark:text-rose-400 drop-shadow-xs"
+      <Image
+        src="/games/caro/piece-o-2.5d.png"
+        alt="O"
+        width={sizeConfig.pixelSize}
+        height={sizeConfig.pixelSize}
+        className="object-contain drop-shadow-sm select-none pointer-events-none transition-transform duration-150 animate-in zoom-in-75"
+        priority={size === "lg"}
       />
     </div>
   );

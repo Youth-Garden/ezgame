@@ -41,11 +41,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const baseStyles =
-      "relative overflow-hidden inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 select-none active:scale-[0.98] cursor-pointer";
+      "relative overflow-hidden inline-flex items-center justify-center font-normal tracking-normal transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 select-none active:scale-[0.98] cursor-pointer";
 
     const variantStyles = {
       default:
-        "bg-primary text-primary-foreground font-semibold hover:opacity-90 shadow-none border-none rounded-full active:scale-[0.99]",
+        "bg-primary text-primary-foreground font-medium hover:opacity-90 shadow-none border-none rounded-full active:scale-[0.99]",
       secondary:
         "bg-control-bg text-foreground hover:bg-control-bg-hover shadow-none border-none rounded-full",
       subtle:
@@ -55,7 +55,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ghost:
         "text-muted-foreground hover:text-foreground hover:bg-control-bg-hover shadow-none border-none rounded-full",
       destructive:
-        "bg-destructive text-destructive-foreground font-semibold hover:bg-destructive/90 shadow-none border-none rounded-full active:scale-[0.99]",
+        "bg-destructive text-destructive-foreground font-medium hover:bg-destructive/90 shadow-none border-none rounded-full active:scale-[0.99]",
     };
 
     const sizeStyles = {

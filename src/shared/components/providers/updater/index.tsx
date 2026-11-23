@@ -7,6 +7,7 @@ import {
   useSyncPlayerProfile,
   useSyncAudioGesture,
   useSyncDialogRoute,
+  useSyncPlayRouteCleanup,
 } from "./hooks";
 
 /**
@@ -23,6 +24,7 @@ export function Updater() {
   useSyncPlayerProfile();
   useSyncAudioGesture();
   useSyncDialogRoute();
+  useSyncPlayRouteCleanup();
 
   return null;
 }

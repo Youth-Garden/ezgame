@@ -1,0 +1,20 @@
+import { type BaseGameConfig } from "@/shared/constants/game-config";
+import { GameType } from "@/shared/types/room";
+
+export interface WordGridGameConfig extends BaseGameConfig {
+  gridSize: number;
+  minWordLength: number;
+}
+
+export const DEFAULT_WORD_GRID_CONFIG: WordGridGameConfig = {
+  gameType: GameType.WORD_GRID,
+  title: "Word Grid",
+  defaultRoomCode: "GRID1",
+  turnTimeLimitSeconds: 20,
+  warningThresholdSeconds: 5,
+  minPlayers: 2,
+  maxPlayers: 2,
+  timeOptions: [15, 20, 30, 45] as const,
+  gridSize: 5,
+  minWordLength: 3,
+};

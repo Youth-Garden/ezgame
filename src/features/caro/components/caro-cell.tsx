@@ -4,6 +4,7 @@ import { memo } from "react";
 import { cn } from "@/shared/lib/utils";
 import { CaroPlayer, type CellValue } from "../types";
 import { PlayerRole } from "@/shared/types/room";
+import { CaroPieceMark } from "./caro-piece-mark";
 
 interface CaroCellProps {
   row: number;
@@ -32,9 +33,10 @@ export const CaroCell = memo(function CaroCell({
     }
   };
 
+  const isMeX = myRole !== PlayerRole.O;
   const previewRole: CaroPlayer | null =
-    canClick && !value && (myRole === PlayerRole.X || myRole === PlayerRole.O)
-      ? (myRole as unknown as CaroPlayer)
+    canClick && !value && (myRole !== PlayerRole.SPECTATOR)
+      ? (isMeX ? CaroPlayer.X : CaroPlayer.O)
       : null;
 
   return (
@@ -53,71 +55,20 @@ export const CaroCell = memo(function CaroCell({
           "bg-amber-400/40 z-10 animate-pulse",
         isLastMove && !isWinningCell && (
           value === CaroPlayer.O
-            ? "bg-rose-400/25"
-            : "bg-sky-400/25"
+            ? "bg-[#8B4513]/25 shadow-[inset_0_0_8px_rgba(139,69,19,0.35)]"
+            : "bg-[#5C3A21]/30 shadow-[inset_0_0_8px_rgba(92,58,33,0.4)]"
         )
       )}
     >
-      {/* Render Value: X */}
-      {value === CaroPlayer.X && (
-        <div className="relative flex items-center justify-center animate-in zoom-in-90 duration-100">
-          <svg
-            className="w-4 h-4 sm:w-5 sm:h-5 text-sky-500"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-          >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </div>
-      )}
-
-      {/* Render Value: O */}
-      {value === CaroPlayer.O && (
-        <div className="relative flex items-center justify-center animate-in zoom-in-90 duration-100">
-          <svg
-            className="w-4 h-4 sm:w-5 sm:h-5 text-rose-500"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-          >
-            <circle cx="12" cy="12" r="8" />
-          </svg>
-        </div>
+      {/* Render Value: X / O */}
+      {value && (
+        <CaroPieceMark value={value} size="md" />
       )}
 
       {/* Hover preview ghost piece for active player */}
       {!value && canClick && previewRole && (
-        <div className="opacity-0 group-hover:opacity-40 transition-opacity flex items-center justify-center pointer-events-none">
-          {previewRole === CaroPlayer.X ? (
-            <svg
-              className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-500"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          ) : (
-            <svg
-              className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            >
-              <circle cx="12" cy="12" r="8" />
-            </svg>
-          )}
+        <div className="opacity-0 group-hover:opacity-40 transition-opacity flex items-center justify-center pointer-events-none scale-90">
+          <CaroPieceMark value={previewRole} size="md" />
         </div>
       )}
 

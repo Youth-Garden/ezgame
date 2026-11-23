@@ -129,7 +129,7 @@ export async function GET(req: Request) {
       );
     }
 
-    // 1. First check if room was created in activeRooms registry
+    // 1. Check if room exists in activeRooms registry
     const existing = activeRooms.get(code);
     if (existing) {
       existing.updatedAt = Date.now();
@@ -138,34 +138,6 @@ export async function GET(req: Request) {
         room: {
           id: `room_${code}`,
           ...existing,
-        },
-      });
-    }
-
-    // 2. Fallback for valid code formats: check query param gameType hint or prefix
-    if (/^[A-Z0-9]{6}$/i.test(code) || /^[A-Z]{2}-[A-Z0-9]{4}$/i.test(code)) {
-      const gameTypeParam = searchParams.get("gameType");
-      const fallbackGameType = gameTypeParam
-        ? parseGameType(gameTypeParam)
-        : code.startsWith("BD")
-        ? GameType.BIDA
-        : GameType.CARO;
-
-      const fallbackRoom = {
-        code,
-        gameType: fallbackGameType,
-        status: RoomStatus.WAITING,
-        playerCount: 1,
-        createdAt: new Date().toISOString(),
-        updatedAt: Date.now(),
-      };
-      activeRooms.set(code, fallbackRoom);
-
-      return NextResponse.json({
-        success: true,
-        room: {
-          id: `room_${code}`,
-          ...fallbackRoom,
         },
       });
     }

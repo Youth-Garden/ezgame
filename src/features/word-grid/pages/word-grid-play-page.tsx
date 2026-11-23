@@ -10,12 +10,14 @@ import { GameType, PlayerRole, RealtimeEventType, GameWinner, type RealtimeEvent
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
 import { useWordGridGame } from "../hooks/use-word-grid-game";
+import { DEFAULT_WORD_GRID_CONFIG } from "../config/word-grid-config";
 import { PageTransition } from "@/shared/components/page-transition";
 import { WordGridScoreboard } from "../components/word-grid-scoreboard";
 import { WordGridBoard } from "../components/word-grid-board";
 
 export function WordGridPlayPage() {
   const t = useTranslations("game");
+  const tGames = useTranslations("games");
 
   const {
     roomCode,
@@ -30,9 +32,9 @@ export function WordGridPlayPage() {
     isHost,
     startGame,
   } = useGameRoom({
-    gameTitle: "Word Grid",
+    gameTitle: tGames("wordGrid.title"),
     gameType: GameType.WORD_GRID,
-    defaultRoomCode: "GRID1",
+    defaultRoomCode: DEFAULT_WORD_GRID_CONFIG.defaultRoomCode,
     onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
     onSurrenderConfirmed: async () => {
       const winner: GameWinner =
@@ -85,7 +87,7 @@ export function WordGridPlayPage() {
     <PageTransition variant="scale" className="min-h-screen bg-background text-foreground flex flex-col font-game select-none">
       <RoomHeader
         roomCode={roomCode}
-        gameTitle="Word Grid"
+        gameTitle={tGames("wordGrid.title")}
         gameType={GameType.WORD_GRID}
         isOpponentOnline={isOpponentOnline}
         isGameActive={!winner && isOpponentOnline}
@@ -94,6 +96,14 @@ export function WordGridPlayPage() {
 
       <main className="flex-1 flex flex-col items-center justify-start p-2 sm:p-6 w-full">
         <div className="w-full max-w-[540px] flex flex-col items-center">
+          {/* Action Bar matching Caro & Xiangqi */}
+          <GameActionBar
+            canSurrender={Boolean(isOpponentOnline && !winner)}
+            onSurrender={promptSurrender}
+            maxWidthClass="w-full"
+            className="hidden sm:flex mb-3"
+          />
+
           <div className="mb-4 w-full">
             <WordGridScoreboard
               currentTurn={currentTurn}
@@ -163,13 +173,6 @@ export function WordGridPlayPage() {
           </GameBoard>
         </div>
       </main>
-
-      <GameActionBar
-        canSurrender={Boolean(isOpponentOnline && !winner)}
-        onSurrender={promptSurrender}
-        maxWidthClass="max-w-[540px]"
-        className="w-full mx-auto"
-      />
     </PageTransition>
   );
 }

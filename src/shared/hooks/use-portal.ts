@@ -10,18 +10,25 @@ export function usePortal<T = unknown>(
     key?: string;
     disableCloseByBackdrop?: boolean;
     disableBackdrop?: boolean;
+    onDismiss?: () => void;
   } = {}
 ): [(data?: T) => void, () => void, boolean] {
-  const { onPresent, onDismiss, portals } = usePortalStore();
+  const { onPresent, onDismiss: storeDismiss, portals } = usePortalStore();
   const {
     key,
     disableCloseByBackdrop = false,
     disableBackdrop = false,
+    onDismiss: customOnDismiss,
   } = options;
 
   const [generatedId] = useState(
     () => key || `portal_${Math.random().toString(36).substring(7)}`
   );
+
+  const handleDismiss = useCallback(() => {
+    customOnDismiss?.();
+    storeDismiss(generatedId);
+  }, [customOnDismiss, storeDismiss, generatedId]);
 
   const handlePresent = useCallback(
     (data?: T) => {
@@ -31,6 +38,7 @@ export function usePortal<T = unknown>(
         data,
         disableCloseByBackdrop,
         disableBackdrop,
+        onDismiss: handleDismiss,
       });
     },
     [
@@ -39,12 +47,9 @@ export function usePortal<T = unknown>(
       generatedId,
       disableCloseByBackdrop,
       disableBackdrop,
+      handleDismiss,
     ]
   );
-
-  const handleDismiss = useCallback(() => {
-    onDismiss(generatedId);
-  }, [onDismiss, generatedId]);
 
   const isOpen = useMemo(() => {
     return portals.some((portal) => portal.id === generatedId && portal.isOpen);

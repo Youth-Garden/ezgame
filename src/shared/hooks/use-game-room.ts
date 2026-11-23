@@ -9,6 +9,7 @@ import { usePlayerProfile } from "@/shared/hooks/use-player-profile";
 import { useRoomRealtime } from "@/shared/hooks/use-room-realtime";
 import { resolveInitialRoomRole, persistRoomRole } from "@/shared/utils/room-role";
 import { generateRoomCode } from "@/shared/lib/utils";
+import { usePortalStore } from "@/shared/store/portal.store";
 import { useMatchVsTrigger, useOpponentDisconnect } from "./game-room";
 import {
   GameType,
@@ -223,6 +224,13 @@ export function useGameRoom({
       },
     });
   }, [myRole, presentConfirmDialog, onSurrenderConfirmed]);
+
+  // Clean up all active modal portals when unmounting game room page
+  useEffect(() => {
+    return () => {
+      usePortalStore.getState().closeAllPortals();
+    };
+  }, []);
 
   return {
     roomCode,

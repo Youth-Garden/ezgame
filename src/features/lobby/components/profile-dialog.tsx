@@ -101,24 +101,24 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
             maxLength={24}
             className="text-xs sm:text-sm"
             rightElement={
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={handleRandomizeName}
                 title={t("randomName")}
                 aria-label={t("randomName")}
-                className="p-1.5 rounded-md text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
                 <Icons name="dices" size={16} />
-              </button>
+              </Button>
             }
           />
 
-          {/* Avatar Style Grid: Lưới 4 cột rộng rãi, item to rõ và không bị cắt chữ */}
+          {/* Avatar Style Grid: Lưới 3 hoặc 4 cột tỉ lệ hình vuông aspect-square hoàn hảo */}
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-foreground tracking-tight select-none">
               {t("avatarStyle")}
             </span>
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3">
               {AvatarStyles.map((itemStyle) => {
                 const isSelected = style === itemStyle;
                 const sampleUrl = getAvatarUrl(itemStyle, seed);
@@ -127,15 +127,15 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
                     key={itemStyle}
                     variant={isSelected ? "primary" : "subtle"}
                     onClick={() => setDraftStyle(itemStyle)}
-                    className="relative flex flex-col items-center p-2.5 rounded-2xl transition-all cursor-pointer select-none"
+                    className="relative flex flex-col items-center justify-center p-2 sm:p-2.5 aspect-square rounded-2xl transition-all cursor-pointer select-none"
                   >
                     <Avatar
-                      size="sm"
+                      size="lg"
                       src={sampleUrl}
                       fallback={itemStyle[0]}
-                      className="w-12 h-12 rounded-xl bg-background mb-1.5 pointer-events-none"
+                      className="w-11 h-11 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-background/80 shadow-xs mb-1.5 sm:mb-2 pointer-events-none shrink-0"
                     />
-                    <span className="text-xs font-medium truncate w-full text-center capitalize pointer-events-none">
+                    <span className="text-[10px] sm:text-[11px] font-medium leading-tight truncate w-full text-center capitalize pointer-events-none px-1">
                       {itemStyle.replace("-", " ")}
                     </span>
                   </Card>
@@ -152,15 +152,15 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
             placeholder={t("avatarSeedPlaceholder")}
             className="font-mono text-xs sm:text-sm"
             rightElement={
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={handleRandomizeSeed}
                 title={t("randomSeed")}
                 aria-label={t("randomSeed")}
-                className="p-1.5 rounded-md text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
                 <Icons name="refresh" size={15} />
-              </button>
+              </Button>
             }
           />
         </div>
@@ -171,7 +171,7 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
             variant="default"
             size="default"
             onClick={handleSave}
-            className="px-6 font-semibold"
+            className="px-6 font-medium"
           >
             {t("save")}
           </Button>

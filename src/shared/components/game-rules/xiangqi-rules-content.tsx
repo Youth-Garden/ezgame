@@ -111,7 +111,7 @@ export function XiangqiRulesContent() {
       {/* Special Rules Card */}
       <div className="p-4 rounded-2xl bg-muted/50 space-y-2.5">
         <div className="font-black text-xs sm:text-sm text-foreground">
-          {tRules("xiangqiSpecialRules")}
+          {tRules("xiangqiWinLoss")}
         </div>
         <ul className="space-y-1.5 pl-4 list-disc text-xs text-muted-foreground leading-relaxed">
           <li>

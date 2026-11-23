@@ -21,7 +21,9 @@ export function useTurnTimer({
   const [timeLeft, setTimeLeft] = useState(timeLimitSeconds);
   const [timeFraction, setTimeFraction] = useState(1);
   const onTimeOutRef = useRef(onTimeOut);
-  onTimeOutRef.current = onTimeOut;
+  useEffect(() => {
+    onTimeOutRef.current = onTimeOut;
+  }, [onTimeOut]);
   const lastTickSoundSecRef = useRef<number>(-1);
 
   // Reset timer whenever the turn changes or game pauses/starts

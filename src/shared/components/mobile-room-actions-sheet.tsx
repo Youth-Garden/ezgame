@@ -68,10 +68,7 @@ export function MobileRoomActionsSheet({
               variant="secondary"
               size="default"
               className="w-full justify-between h-11 px-4 text-xs font-semibold"
-              onClick={() => {
-                onDismiss?.();
-                onOpenRules();
-              }}
+              onClick={onOpenRules}
             >
               <span className="flex items-center gap-2.5">
                 <Icons name="book" size={16} />
@@ -102,10 +99,7 @@ export function MobileRoomActionsSheet({
             variant="secondary"
             size="default"
             className="w-full justify-between h-11 px-4 text-xs font-semibold"
-            onClick={() => {
-              onDismiss?.();
-              onToggleFullscreen();
-            }}
+            onClick={onToggleFullscreen}
           >
             <span className="flex items-center gap-2.5">
               <Icons name={isFullscreen ? "minimize" : "maximize"} size={16} />
@@ -122,10 +116,7 @@ export function MobileRoomActionsSheet({
               variant="default"
               size="default"
               className="w-full justify-center h-11 px-4 text-xs font-semibold gap-2"
-              onClick={() => {
-                onDismiss?.();
-                onOpenShare();
-              }}
+              onClick={onOpenShare}
             >
               <Icons name="share" size={16} />
               <span>{tNav("inviteFriends", { defaultMessage: "Mời bạn bè vào phòng" })}</span>

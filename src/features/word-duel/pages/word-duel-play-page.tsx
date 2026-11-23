@@ -40,7 +40,7 @@ export function WordDuelPlayPage() {
     isHost,
     startGame,
   } = useGameRoom({
-    gameTitle: DEFAULT_WORD_DUEL_CONFIG.title,
+    gameTitle: tGames("wordDuel.title"),
     gameType: GameType.WORD_DUEL,
     defaultRoomCode: DEFAULT_WORD_DUEL_CONFIG.defaultRoomCode,
     onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
@@ -67,19 +67,33 @@ export function WordDuelPlayPage() {
     submitWord,
     handleTurnTimeout,
     handleRealtimeEvent,
+    initGameWithStarterWord,
   } = useWordDuelGame({
     myRole,
     sendEvent,
     onShowResultDialog: showResultDialog,
   });
 
+  const handleStartGame = async () => {
+    const starter = initGameWithStarterWord();
+    await startGame();
+    await sendEvent({
+      type: RealtimeEventType.GAME_START,
+      payload: {
+        startedBy: myRole,
+        timestamp: Date.now(),
+        starterWord: starter,
+      },
+    });
+  };
+
   const isMyTurn = currentTurn === myRole && !winner && isGameStarted;
 
-  // 15 seconds turn timer
+  // Turn timer
   const { timeLeft, timeFraction, isWarning } = useTurnTimer({
     currentTurn,
     isGameActive: isGameStarted && !winner,
-    timeLimitSeconds: DEFAULT_WORD_DUEL_CONFIG.turnDuration,
+    timeLimitSeconds: DEFAULT_WORD_DUEL_CONFIG.turnTimeLimitSeconds,
     onTimeOut: handleTurnTimeout,
   });
 
@@ -88,7 +102,7 @@ export function WordDuelPlayPage() {
       {/* Room Header */}
       <RoomHeader
         roomCode={roomCode}
-        gameTitle="Word Duel"
+        gameTitle={tGames("wordDuel.title")}
         gameType={GameType.WORD_DUEL}
         isOpponentOnline={isOpponentOnline}
         isGameActive={!winner && isOpponentOnline}
@@ -97,55 +111,55 @@ export function WordDuelPlayPage() {
 
       {/* Main Game Stage */}
       <main className="flex-1 flex flex-col items-center justify-start p-2 sm:p-6 w-full">
-          <div className="w-full max-w-[540px] flex flex-col items-center">
-            {/* Live Word Duel Scoreboard directly on stage */}
-            <div className="mb-4 w-full">
-              <WordDuelScoreboard
-                currentTurn={currentTurn}
-                myRole={myRole}
-                winner={winner}
-                lives={lives}
-                scores={scores}
-                myProfile={myProfile}
-                opponentProfile={opponentProfile}
-                isOpponentOnline={isOpponentOnline}
-                timeLeft={timeLeft}
-                timeFraction={timeFraction}
-                isTimerWarning={isWarning}
-                isGameStarted={isGameStarted}
-                isHost={isHost}
-                onStartGame={startGame}
-              />
-            </div>
+        <div className="w-full max-w-[540px] flex flex-col items-center">
+          {/* Action Bar inside max-w container matching Caro & Xiangqi */}
+          <GameActionBar
+            canSurrender={Boolean(isOpponentOnline && !winner)}
+            onSurrender={promptSurrender}
+            maxWidthClass="w-full"
+            className="hidden sm:flex mb-3"
+          />
 
-            {/* Word Arena Box */}
-            <GameBoard gameType={GameType.WORD_DUEL} className="gap-3">
-              <WordChainTimeline
-                chainHistory={chainHistory}
-                currentWord={currentWord}
-                targetLetter={targetLetter}
-                myRole={myRole}
-              />
-
-              <WordInputBar
-                expectedLetter={targetLetter}
-                isMyTurn={isMyTurn}
-                disabled={!isGameStarted || !isOpponentOnline || Boolean(winner)}
-                isOpponentOnline={isOpponentOnline}
-                onSubmitWord={(word) => submitWord(word, timeLeft)}
-                errorMessage={errorMessage}
-              />
-            </GameBoard>
+          {/* Live Word Duel Scoreboard directly on stage */}
+          <div className="mb-4 w-full">
+            <WordDuelScoreboard
+              currentTurn={currentTurn}
+              myRole={myRole}
+              winner={winner}
+              lives={lives}
+              scores={scores}
+              myProfile={myProfile}
+              opponentProfile={opponentProfile}
+              isOpponentOnline={isOpponentOnline}
+              timeLeft={timeLeft}
+              timeFraction={timeFraction}
+              isTimerWarning={isWarning}
+              isGameStarted={isGameStarted}
+              isHost={isHost}
+              onStartGame={handleStartGame}
+            />
           </div>
-        </main>
 
-        {/* Action Bar */}
-        <GameActionBar
-          canSurrender={Boolean(isOpponentOnline && !winner)}
-          onSurrender={promptSurrender}
-          maxWidthClass="max-w-[540px]"
-          className="w-full mx-auto"
-        />
-      </PageTransition>
-    );
-  }
+          {/* Word Arena Box */}
+          <GameBoard gameType={GameType.WORD_DUEL} className="gap-3">
+            <WordChainTimeline
+              chainHistory={chainHistory}
+              currentWord={currentWord}
+              targetLetter={targetLetter}
+              myRole={myRole}
+            />
+
+            <WordInputBar
+              expectedLetter={targetLetter}
+              isMyTurn={isMyTurn}
+              disabled={!isGameStarted || !isOpponentOnline || Boolean(winner)}
+              isOpponentOnline={isOpponentOnline}
+              onSubmitWord={(word) => submitWord(word, timeLeft)}
+              errorMessage={errorMessage}
+            />
+          </GameBoard>
+        </div>
+      </main>
+    </PageTransition>
+  );
+}
