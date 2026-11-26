@@ -27,7 +27,8 @@ export function useMatchVsTrigger({
   gameType,
   onFinishFanfare,
 }: UseMatchVsTriggerParams) {
-  const [presentVsDialog] = usePortal<MatchStartVsDialogData>(MatchStartVsDialog);
+  const [presentVsDialog] =
+    usePortal<MatchStartVsDialogData>(MatchStartVsDialog);
   const hasShownVsModalRef = useRef(false);
 
   useEffect(() => {

@@ -2,12 +2,21 @@
 
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ConfirmDialog, type ConfirmDialogData } from "@/shared/components/confirm-dialog";
+import {
+  ConfirmDialog,
+  type ConfirmDialogData,
+} from "@/shared/components/confirm-dialog";
 import { usePortal } from "@/shared/components/portal";
-import { ResultDialog, type ResultDialogData } from "@/shared/components/result-dialog";
+import {
+  ResultDialog,
+  type ResultDialogData,
+} from "@/shared/components/result-dialog";
 import { usePlayerProfile } from "@/shared/hooks/use-player-profile";
 import { useRoomRealtime } from "@/shared/hooks/use-room-realtime";
-import { resolveInitialRoomRole, persistRoomRole } from "@/shared/utils/room-role";
+import {
+  resolveInitialRoomRole,
+  persistRoomRole,
+} from "@/shared/utils/room-role";
 import { generateRoomCode } from "@/shared/lib/utils";
 import { usePortalStore } from "@/shared/store/portal.store";
 import { useMatchVsTrigger, useOpponentDisconnect } from "./game-room";
@@ -42,12 +51,14 @@ export function useGameRoom({
   const { profile: myProfile, randomizeAvatar } = usePlayerProfile();
 
   // If no room code in URL, generate a fresh unique code (no static hardcoded demo fallback)
-  const [generatedFallbackCode] = useState(() => defaultRoomCode || generateRoomCode());
+  const [generatedFallbackCode] = useState(
+    () => defaultRoomCode || generateRoomCode(),
+  );
   const rawCode = (routeParams?.code as string) || generatedFallbackCode;
   const roomCode = rawCode.toUpperCase();
 
   const [myRole, setMyRoleState] = useState<PlayerRole>(() =>
-    resolveInitialRoomRole(searchParams?.get("role"), roomCode)
+    resolveInitialRoomRole(searchParams?.get("role"), roomCode),
   );
 
   const setMyRole = useCallback(
@@ -55,7 +66,7 @@ export function useGameRoom({
       setMyRoleState(newRole);
       persistRoomRole(roomCode, newRole);
     },
-    [roomCode]
+    [roomCode],
   );
 
   useEffect(() => {
@@ -71,12 +82,20 @@ export function useGameRoom({
   const isGameOverRef = useRef(false);
   const [isGameStarted, setIsGameStarted] = useState(false);
   const isHost = myRole === PlayerRole.HOST;
-  const sendEventRef = useRef<(event: RealtimeEvent) => Promise<void>>(async () => {});
+  const sendEventRef = useRef<(event: RealtimeEvent) => Promise<void>>(
+    async () => {},
+  );
   const latestWinnerRef = useRef<GameWinner | null>(null);
 
   // Rematch actions
   const requestRematch = useCallback(async () => {
-    showResultDialog(latestWinnerRef.current, true, false, () => requestRematch(), () => acceptRematch());
+    showResultDialog(
+      latestWinnerRef.current,
+      true,
+      false,
+      () => requestRematch(),
+      () => acceptRematch(),
+    );
     await sendEventRef.current({
       type: RealtimeEventType.REMATCH_REQUEST,
       payload: { from: myRole },
@@ -101,7 +120,7 @@ export function useGameRoom({
       isRequestedByOpponent: boolean = false,
       onRequestRematch?: () => void,
       onAcceptRematch?: () => void,
-      reason?: "normal" | "opponent_left"
+      reason?: "normal" | "opponent_left",
     ) => {
       latestWinnerRef.current = currentWinner;
       if (currentWinner) {
@@ -117,7 +136,7 @@ export function useGameRoom({
         onAcceptRematch: onAcceptRematch || (() => acceptRematch()),
       });
     },
-    [presentResultDialog, myRole, requestRematch, acceptRematch]
+    [presentResultDialog, myRole, requestRematch, acceptRematch],
   );
 
   // Realtime Events
@@ -135,11 +154,24 @@ export function useGameRoom({
           dismissResultDialog();
         }
       } else if (event.type === RealtimeEventType.REMATCH_REQUEST) {
-        showResultDialog(latestWinnerRef.current, false, true, () => requestRematch(), () => acceptRematch());
+        showResultDialog(
+          latestWinnerRef.current,
+          false,
+          true,
+          () => requestRematch(),
+          () => acceptRematch(),
+        );
       }
       onEventReceived?.(event);
     },
-    [onEventReceived, onResetGame, dismissResultDialog, showResultDialog, requestRematch, acceptRematch]
+    [
+      onEventReceived,
+      onResetGame,
+      dismissResultDialog,
+      showResultDialog,
+      requestRematch,
+      acceptRematch,
+    ],
   );
 
   const {
@@ -175,9 +207,14 @@ export function useGameRoom({
         type: RealtimeEventType.REQUEST_ROOM_SYNC,
         payload: {
           from: myRole,
-          clientId: typeof window !== "undefined" ? window.sessionStorage.getItem("client_id") || "" : "",
+          clientId:
+            typeof window !== "undefined"
+              ? window.sessionStorage.getItem("client_id") || ""
+              : "",
         },
-      }).catch((err) => console.error("[GameRoom] Failed to request room sync:", err));
+      }).catch((err) =>
+        console.error("[GameRoom] Failed to request room sync:", err),
+      );
     }
   }, [isOpponentOnline, opponentProfile, myRole, sendEvent]);
 
@@ -206,7 +243,14 @@ export function useGameRoom({
     isGameOverRef,
     myRole,
     onOpponentDisconnected: (winRole) => {
-      showResultDialog(winRole, false, false, undefined, undefined, "opponent_left");
+      showResultDialog(
+        winRole,
+        false,
+        false,
+        undefined,
+        undefined,
+        "opponent_left",
+      );
     },
   });
 
@@ -215,7 +259,8 @@ export function useGameRoom({
     if (myRole === PlayerRole.SPECTATOR) return;
     presentConfirmDialog({
       title: "Surrender Match?",
-      description: "Are you sure you want to surrender this match? Your opponent will be awarded the win.",
+      description:
+        "Are you sure you want to surrender this match? Your opponent will be awarded the win.",
       confirmText: "Surrender",
       variant: "destructive",
       icon3D: "defeat-3d",

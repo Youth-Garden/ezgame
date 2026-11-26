@@ -11,6 +11,7 @@ Base URL: `/api`
 ## 2. Endpoints
 
 ### 2.1 Create Room
+
 Generates a new match room and returns an assigned 6-character room code.
 
 - Path: `/api/rooms`
@@ -18,6 +19,7 @@ Generates a new match room and returns an assigned 6-character room code.
 - Content-Type: `application/json`
 
 #### Request Payload
+
 ```json
 {
   "gameType": "caro | bida | xiangqi | chess | animal-chess",
@@ -29,6 +31,7 @@ Generates a new match room and returns an assigned 6-character room code.
 ```
 
 #### Success Response (`200 OK`)
+
 ```json
 {
   "success": true,
@@ -41,6 +44,7 @@ Generates a new match room and returns an assigned 6-character room code.
 ```
 
 #### Error Response (`400 Bad Request` / `500 Internal Server Error`)
+
 ```json
 {
   "success": false,
@@ -51,12 +55,14 @@ Generates a new match room and returns an assigned 6-character room code.
 ---
 
 ### 2.2 Verify Room
+
 Verifies the existence and status of a room before client initialization.
 
 - Path: `/api/rooms/[code]`
 - Method: `GET`
 
 #### Success Response (`200 OK`)
+
 ```json
 {
   "success": true,
@@ -70,6 +76,7 @@ Verifies the existence and status of a room before client initialization.
 ```
 
 #### Error Response (`404 Not Found`)
+
 ```json
 {
   "success": false,

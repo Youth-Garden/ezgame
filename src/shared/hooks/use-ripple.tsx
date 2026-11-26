@@ -63,7 +63,7 @@ export function useRipple<T extends HTMLElement = HTMLElement>() {
         </span>
       );
     },
-    [ripples]
+    [ripples],
   );
 
   return {

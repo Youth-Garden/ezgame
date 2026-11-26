@@ -33,7 +33,15 @@ export const metadata: Metadata = {
   title: "EzGame - Casual Game Realtime Platform (No-Auth)",
   description:
     "Join and play instantly, no login required. Play Caro 15x15 realtime P2P smoothly with friends via one invite link!",
-  keywords: ["caro", "gomoku", "casual game", "realtime", "nextjs", "supabase", "pwa"],
+  keywords: [
+    "caro",
+    "gomoku",
+    "casual game",
+    "realtime",
+    "nextjs",
+    "supabase",
+    "pwa",
+  ],
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -55,7 +63,7 @@ export default async function RootLayout({
   const messages = await getMessages();
   const cookieStore = await cookies();
   const themeCookie = cookieStore.get(THEME_COOKIE_NAME)?.value;
-  const initialTheme: ThemeMode = themeCookie === "light" ? "light" : "dark";
+  const initialTheme: ThemeMode = themeCookie === "dark" ? "dark" : "light";
   const isDark = initialTheme === "dark";
 
   return (
@@ -68,7 +76,11 @@ export default async function RootLayout({
         className="min-h-full flex flex-col bg-background text-foreground font-sans antialiased selection:bg-primary/20"
         suppressHydrationWarning
       >
-        <Providers messages={messages} locale={locale} initialTheme={initialTheme}>
+        <Providers
+          messages={messages}
+          locale={locale}
+          initialTheme={initialTheme}
+        >
           {children}
         </Providers>
       </body>

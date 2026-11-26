@@ -1,23 +1,23 @@
-'use client';
+"use client";
 
-import { Button } from '@/shared/components/ui/button';
+import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/shared/components/ui/dialog';
-import { Icons } from '@/shared/icons';
-import { type PortalProps } from '@/shared/types/portal.types';
+} from "@/shared/components/ui/dialog";
+import { Icons } from "@/shared/icons";
+import { type PortalProps } from "@/shared/types/portal.types";
 
 export interface ConfirmDialogData {
   title: string;
   description: string;
   confirmText?: string;
   cancelText?: string;
-  variant?: 'destructive' | 'default';
-  icon3D?: 'leave-match-3d' | 'victory-3d' | 'defeat-3d' | 'draw-3d';
+  variant?: "destructive" | "default";
+  icon3D?: "leave-match-3d" | "victory-3d" | "defeat-3d" | "draw-3d";
   showCloseButton?: boolean;
   onConfirm?: () => void;
   onCancel?: () => void;
@@ -28,15 +28,15 @@ export function ConfirmDialog({
   onDismiss,
   data,
 }: PortalProps<ConfirmDialogData>) {
-  if (!isOpen || !data) return null;
+  if (!data) return null;
 
   const {
     title,
     description,
-    confirmText = 'Confirm',
+    confirmText = "Confirm",
     cancelText,
-    variant = 'destructive',
-    icon3D = 'leave-match-3d',
+    variant = "destructive",
+    icon3D = "leave-match-3d",
     showCloseButton = true,
     onConfirm,
     onCancel,
@@ -86,7 +86,7 @@ export function ConfirmDialog({
           )}
 
           <Button
-            variant={variant === 'destructive' ? 'destructive' : 'default'}
+            variant={variant === "destructive" ? "destructive" : "default"}
             size="default"
             onClick={handleConfirm}
             className="w-full text-xs font-bold"

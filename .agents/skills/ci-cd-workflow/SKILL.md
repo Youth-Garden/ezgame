@@ -42,6 +42,7 @@ flowchart LR
 ## Pipeline Failure Criteria
 
 Any commit or pull request will be immediately blocked if:
+
 - TypeScript compilation fails with any error.
 - ESLint reports unused imports or syntax violations.
 - Any unit test file (`*.test.ts`) fails assertion.

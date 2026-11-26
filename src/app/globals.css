@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @variant dark (&:where(.dark, .dark *));
 
@@ -49,39 +49,43 @@
   --shadow-color: oklch(0 0 0);
   --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
-  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
-  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
+  --shadow-sm:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow-md:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
+  --shadow-lg:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
+  --shadow-xl:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
   --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
 
 .dark {
-  --background: #09090b;
+  --background: #13151a;
   --foreground: #ffffff;
   --text-secondary: #cbd5e1;
-  --card: #121216;
+  --card: #1d2027;
   --card-foreground: #ffffff;
-  --popover: #121216;
+  --popover: #1d2027;
   --popover-foreground: #ffffff;
   --primary: #3b82f6;
   --primary-foreground: #ffffff;
   --secondary: color-mix(in srgb, var(--muted) 80%, transparent);
   --secondary-foreground: #f8fafc;
-  --control-bg: #1c1c22;
-  --control-bg-hover: #27272f;
-  --muted: #1c1c22;
+  --control-bg: #23272f;
+  --control-bg-hover: #2e333e;
+  --muted: #262b34;
   --muted-foreground: #94a3b8;
-  --accent: #27272a;
+  --accent: #31363f;
   --accent-foreground: #fafafa;
   --destructive: #ff3434;
   --destructive-foreground: #ffffff;
-  --border: #27272a;
+  --border: #31363f;
   --card-border: rgba(255, 255, 255, 0.07);
-  --input: #27272a;
+  --input: #31363f;
   --ring: #3280ff;
   --chart-1: #5ba4ff;
   --chart-2: #3280ff;
@@ -106,11 +110,15 @@
   --shadow-color: oklch(0 0 0);
   --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
-  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
-  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
+  --shadow-sm:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow-md:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
+  --shadow-lg:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
+  --shadow-xl:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
   --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
 }
 
@@ -152,8 +160,12 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: var(--font-sans), "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-game: var(--font-sans), "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans:
+    var(--font-sans), 'Be Vietnam Pro', system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-game:
+    var(--font-sans), 'Be Vietnam Pro', system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: var(--font-mono), monospace;
   --font-serif: var(--font-serif);
 
@@ -184,7 +196,7 @@
     overflow-x: hidden;
   }
   button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]) {
+  [role='button']:not([aria-disabled='true']) {
     cursor: pointer;
   }
 }
@@ -210,7 +222,7 @@
 @keyframes modal-scale-in {
   0% {
     opacity: 0;
-    transform: scale(0.92) translateY(8px);
+    transform: scale(1.03) translateY(-3px);
   }
   100% {
     opacity: 1;
@@ -225,26 +237,53 @@
   }
   100% {
     opacity: 0;
-    transform: scale(0.92) translateY(8px);
+    transform: scale(1.03) translateY(-3px);
   }
 }
 
 /* Mobile Bottom Sheet Slide Animations */
 @keyframes sheet-slide-in {
   0% {
+    opacity: 0;
     transform: translateY(100%);
   }
   100% {
+    opacity: 1;
     transform: translateY(0);
   }
 }
 
 @keyframes sheet-slide-out {
   0% {
+    opacity: 1;
     transform: translateY(0);
   }
   100% {
+    opacity: 0;
     transform: translateY(100%);
+  }
+}
+
+/* Mobile FullScreen Sheet Slide Animations (Right to Left & Left to Right) */
+@keyframes sheet-fullscreen-in {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheet-fullscreen-out {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
   }
 }
 
@@ -264,7 +303,7 @@ html {
 /* Full HD & 2K Displays (≥ 1536px / 1920px) */
 @media (min-width: 1536px) {
   html {
-    font-size: 18px;
+    /* font-size: 17.5px; */
   }
 }
 
@@ -317,20 +356,35 @@ html {
 
 /* Default Mobile: Bottom sheet slide from bottom screen edge */
 .animate-modal-in {
-  animation: sheet-slide-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: sheet-slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-modal-out {
-  animation: sheet-slide-out 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: sheet-slide-out 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Mobile FullScreen Sheet: Slide in from right (100% -> 0), Slide out to right (0 -> 100%) */
+.animate-sheet-fullscreen-in {
+  animation: sheet-fullscreen-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sheet-fullscreen-out {
+  animation: sheet-fullscreen-out 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Desktop (sm+): Dialog centered with crisp scale & spring */
 @media (min-width: 640px) {
   .animate-modal-in {
-    animation: modal-scale-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: modal-scale-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   .animate-modal-out {
-    animation: modal-scale-out 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: modal-scale-out 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .animate-sheet-fullscreen-in {
+    animation: modal-scale-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .animate-sheet-fullscreen-out {
+    animation: modal-scale-out 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 }
 ::-webkit-scrollbar {
@@ -354,7 +408,7 @@ html {
 /* Subtle glowing grid background pattern */
 .bg-grid-pattern {
   background-size: 32px 32px;
-  background-image: 
+  background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }

@@ -22,12 +22,19 @@ export interface MatterPoolSimulation {
   engine: Matter.Engine;
   ballsMap: Map<number, Matter.Body>;
   step: () => SimulationStepResult;
-  applyShot: (cueAngle: number, power: number, englishX?: number, englishY?: number) => void;
+  applyShot: (
+    cueAngle: number,
+    power: number,
+    englishX?: number,
+    englishY?: number,
+  ) => void;
   syncBallPositions: (balls: BidaBall[]) => void;
   destroy: () => void;
 }
 
-export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPoolSimulation {
+export function createMatterPoolSimulation(
+  initialBalls: BidaBall[],
+): MatterPoolSimulation {
   const { Engine, Bodies, Composite, Body, Events } = Matter;
 
   // 1. Create Matter Engine with high iteration accuracy for pool rails & pockets
@@ -48,7 +55,7 @@ export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPool
 
   // Active spin state on cue ball (decayed over time)
   let spinAngular = 0; // Side spin (englishX)
-  let spinLinear = 0;  // Draw / Follow spin (englishY)
+  let spinLinear = 0; // Draw / Follow spin (englishY)
 
   // 2. Build Cushions / Rails with Chamfers & Pocket Cutouts
   const cushions = createTableCushions();
@@ -77,7 +84,8 @@ export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPool
       event.pairs.forEach((pair) => {
         const bodyA = pair.bodyA;
         const bodyB = pair.bodyB;
-        const isCueInvolved = bodyA.label === "ball_0" || bodyB.label === "ball_0";
+        const isCueInvolved =
+          bodyA.label === "ball_0" || bodyB.label === "ball_0";
 
         // Track first contact ball by cue ball
         if (isCueInvolved && firstContactBallId === null) {
@@ -98,7 +106,10 @@ export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPool
         }
 
         // Apply english spin deflection upon cue ball first impact
-        if (isCueInvolved && (Math.abs(spinAngular) > 0.01 || Math.abs(spinLinear) > 0.01)) {
+        if (
+          isCueInvolved &&
+          (Math.abs(spinAngular) > 0.01 || Math.abs(spinLinear) > 0.01)
+        ) {
           const cueBody = bodyA.label === "ball_0" ? bodyA : bodyB;
           const otherBody = bodyA.label === "ball_0" ? bodyB : bodyA;
 
@@ -147,13 +158,18 @@ export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPool
       let fellInPocket = false;
       for (let i = 0; i < POCKETS.length; i++) {
         const pocket = POCKETS[i];
-        const dist = Math.hypot(body.position.x - pocket.x, body.position.y - pocket.y);
+        const dist = Math.hypot(
+          body.position.x - pocket.x,
+          body.position.y - pocket.y,
+        );
 
         // Funnel pull when entering pocket throat (within 1.7x radius)
         if (dist < pocket.radius * 1.7) {
           const pullFactor = 0.0035 * (1 - dist / (pocket.radius * 2.0));
-          const pullX = (pocket.x - body.position.x) * Math.max(0.0008, pullFactor);
-          const pullY = (pocket.y - body.position.y) * Math.max(0.0008, pullFactor);
+          const pullX =
+            (pocket.x - body.position.x) * Math.max(0.0008, pullFactor);
+          const pullY =
+            (pocket.y - body.position.y) * Math.max(0.0008, pullFactor);
           Body.applyForce(body, body.position, { x: pullX, y: pullY });
         }
 
@@ -180,7 +196,10 @@ export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPool
         } else {
           // Linear deceleration across felt cloth
           const decel = 0.988;
-          Body.setVelocity(body, { x: body.velocity.x * decel, y: body.velocity.y * decel });
+          Body.setVelocity(body, {
+            x: body.velocity.x * decel,
+            y: body.velocity.y * decel,
+          });
         }
       }
 
@@ -191,24 +210,43 @@ export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPool
       const outerMaxY = TABLE_HEIGHT - 15;
 
       const isNearAnyPocket = POCKETS.some((p) => {
-        return Math.hypot(body.position.x - p.x, body.position.y - p.y) < p.radius * 2.2;
+        return (
+          Math.hypot(body.position.x - p.x, body.position.y - p.y) <
+          p.radius * 2.2
+        );
       });
 
       if (!isNearAnyPocket) {
         if (body.position.x < outerMinX) {
           Body.setPosition(body, { x: outerMinX, y: body.position.y });
-          if (body.velocity.x < 0) Body.setVelocity(body, { x: -body.velocity.x * 0.85, y: body.velocity.y });
+          if (body.velocity.x < 0)
+            Body.setVelocity(body, {
+              x: -body.velocity.x * 0.85,
+              y: body.velocity.y,
+            });
         } else if (body.position.x > outerMaxX) {
           Body.setPosition(body, { x: outerMaxX, y: body.position.y });
-          if (body.velocity.x > 0) Body.setVelocity(body, { x: -body.velocity.x * 0.85, y: body.velocity.y });
+          if (body.velocity.x > 0)
+            Body.setVelocity(body, {
+              x: -body.velocity.x * 0.85,
+              y: body.velocity.y,
+            });
         }
 
         if (body.position.y < outerMinY) {
           Body.setPosition(body, { x: body.position.x, y: outerMinY });
-          if (body.velocity.y < 0) Body.setVelocity(body, { x: body.velocity.x, y: -body.velocity.y * 0.85 });
+          if (body.velocity.y < 0)
+            Body.setVelocity(body, {
+              x: body.velocity.x,
+              y: -body.velocity.y * 0.85,
+            });
         } else if (body.position.y > outerMaxY) {
           Body.setPosition(body, { x: body.position.x, y: outerMaxY });
-          if (body.velocity.y > 0) Body.setVelocity(body, { x: body.velocity.x, y: -body.velocity.y * 0.85 });
+          if (body.velocity.y > 0)
+            Body.setVelocity(body, {
+              x: body.velocity.x,
+              y: -body.velocity.y * 0.85,
+            });
         }
       }
     });
@@ -245,7 +283,7 @@ export function createMatterPoolSimulation(initialBalls: BidaBall[]): MatterPool
     cueAngle: number,
     power: number,
     englishX: number = 0,
-    englishY: number = 0
+    englishY: number = 0,
   ) => {
     firstContactBallId = null;
     cushionHitAfterContact = false;

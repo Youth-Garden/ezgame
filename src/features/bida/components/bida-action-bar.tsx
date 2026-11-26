@@ -28,7 +28,8 @@ export function BidaActionBar({
 }: BidaActionBarProps) {
   const t = useTranslations("game");
 
-  const isVisible = isOpponentOnline && isMyTurn && turnState === BidaTurnState.AIMING;
+  const isVisible =
+    isOpponentOnline && isMyTurn && turnState === BidaTurnState.AIMING;
 
   // Reserved fixed space (h-14 mt-3.5) with opacity transition prevents layout height jumping
   return (
@@ -81,14 +82,18 @@ export function BidaActionBar({
       <div className="flex items-center gap-5 sm:gap-6">
         {/* 8-Ball Pool Style Power Meter */}
         <div className="flex items-center gap-2.5">
-          <span className="font-black text-[10px] uppercase tracking-wider text-muted-foreground">{t("power")}</span>
+          <span className="font-black text-[10px] uppercase tracking-wider text-muted-foreground">
+            {t("power")}
+          </span>
           <div className="w-28 sm:w-36 h-3 bg-muted rounded-full overflow-hidden p-0.5 shadow-inner">
             <div
               className="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 rounded-full transition-all duration-75 shadow-sm"
               style={{ width: `${power}%` }}
             />
           </div>
-          <span className="font-black text-xs text-foreground w-8 text-right font-mono">{Math.round(power)}%</span>
+          <span className="font-black text-xs text-foreground w-8 text-right font-mono">
+            {Math.round(power)}%
+          </span>
         </div>
 
         {/* Seamless Spin Capsule Button */}
@@ -108,7 +113,11 @@ export function BidaActionBar({
             />
           </div>
           <span className="font-semibold text-foreground">
-            {english.y > 0.25 ? t("follow") : english.y < -0.25 ? t("draw") : t("spin")}
+            {english.y > 0.25
+              ? t("follow")
+              : english.y < -0.25
+                ? t("draw")
+                : t("spin")}
           </span>
         </Button>
       </div>

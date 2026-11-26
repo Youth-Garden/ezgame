@@ -1,6 +1,10 @@
 import { GameWinner, PlayerRole } from "@/shared/types";
 import { BidaBall, BidaBallType } from "../types";
-import { respotEightBall, respawnCueBall, type SimulationStepResult } from "./bida-simulation";
+import {
+  respotEightBall,
+  respawnCueBall,
+  type SimulationStepResult,
+} from "./bida-simulation";
 
 export interface ShotSettledResult {
   settledBalls: BidaBall[];
@@ -24,7 +28,13 @@ export function evaluate8BallShot(params: {
   stepResult: SimulationStepResult;
   currentBalls: BidaBall[];
 }): ShotSettledResult {
-  const { isBreakShot, activePlayer, assignedGroups, stepResult, currentBalls } = params;
+  const {
+    isBreakShot,
+    activePlayer,
+    assignedGroups,
+    stepResult,
+    currentBalls,
+  } = params;
   const pocketedIds = stepResult.pocketedIds;
   const firstContact = stepResult.firstContactBallId;
 
@@ -33,7 +43,8 @@ export function evaluate8BallShot(params: {
   let shouldSwitchTurn = true;
   let winner: GameWinner | null = null;
 
-  const opponentRole = activePlayer === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+  const opponentRole =
+    activePlayer === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
   const cueScratch = pocketedIds.includes(0);
   const eightBallPocketed = pocketedIds.includes(8);
 
@@ -62,7 +73,9 @@ export function evaluate8BallShot(params: {
         }
       }
     } else if (!cueScratch) {
-      const targetBallsPocketed = pocketedIds.filter((id) => id >= 1 && id <= 15 && id !== 8);
+      const targetBallsPocketed = pocketedIds.filter(
+        (id) => id >= 1 && id <= 15 && id !== 8,
+      );
       if (targetBallsPocketed.length > 0) {
         shouldSwitchTurn = false;
       }
@@ -95,7 +108,12 @@ export function evaluate8BallShot(params: {
       ? 7
       : settledBalls.filter((b) => b.type === myGroup && !b.isPocketed).length;
 
-    if (!isTableOpen && remainingMyTargets === 0 && !cueScratch && firstContact === 8) {
+    if (
+      !isTableOpen &&
+      remainingMyTargets === 0 &&
+      !cueScratch &&
+      firstContact === 8
+    ) {
       // Clean legitimate win!
       winner = activePlayer === PlayerRole.X ? GameWinner.X : GameWinner.O;
     } else {
@@ -104,8 +122,8 @@ export function evaluate8BallShot(params: {
       foulMessage = cueScratch
         ? "Foul: 8-ball pocketed with cue ball scratch! Opponent wins."
         : remainingMyTargets > 0
-        ? "Foul: 8-ball pocketed before clearing all object balls! Opponent wins."
-        : "Foul: Illegal contact on 8-ball! Opponent wins.";
+          ? "Foul: 8-ball pocketed before clearing all object balls! Opponent wins."
+          : "Foul: Illegal contact on 8-ball! Opponent wins.";
     }
 
     return {
@@ -125,8 +143,11 @@ export function evaluate8BallShot(params: {
     } else if (!isTableOpen) {
       const firstBall = settledBalls.find((b) => b.id === firstContact);
       if (firstBall) {
-        const remainingMine = settledBalls.filter((b) => b.type === myGroup && !b.isPocketed).length;
-        const legalType = remainingMine === 0 ? BidaBallType.EIGHT_BALL : myGroup;
+        const remainingMine = settledBalls.filter(
+          (b) => b.type === myGroup && !b.isPocketed,
+        ).length;
+        const legalType =
+          remainingMine === 0 ? BidaBallType.EIGHT_BALL : myGroup;
         if (firstBall.type !== legalType) {
           foulMessage = `Foul: Hit opponent's ball (#${firstContact}) first!`;
           shouldSwitchTurn = true;
@@ -139,7 +160,11 @@ export function evaluate8BallShot(params: {
     }
 
     // Cushion after contact rule (if no ball pocketed and no rail reached)
-    if (!foulMessage && pocketedIds.length === 0 && !stepResult.cushionHitAfterContact) {
+    if (
+      !foulMessage &&
+      pocketedIds.length === 0 &&
+      !stepResult.cushionHitAfterContact
+    ) {
       foulMessage = "Foul: No ball reached a cushion after contact!";
       shouldSwitchTurn = true;
     }
@@ -147,18 +172,26 @@ export function evaluate8BallShot(params: {
 
   // 5. Open Table Assignment & Turn Continuity
   let updatedGroups = { ...assignedGroups };
-  const validTargetPockets = pocketedIds.filter((id) => id >= 1 && id <= 15 && id !== 8);
+  const validTargetPockets = pocketedIds.filter(
+    (id) => id >= 1 && id <= 15 && id !== 8,
+  );
 
   if (!foulMessage && validTargetPockets.length > 0) {
     if (isTableOpen) {
       // Assign group based on first ball potted
       const firstPottedId = validTargetPockets[0];
-      const assignedType = firstPottedId <= 7 ? BidaBallType.SOLIDS : BidaBallType.STRIPES;
-      const oppositeType = assignedType === BidaBallType.SOLIDS ? BidaBallType.STRIPES : BidaBallType.SOLIDS;
+      const assignedType =
+        firstPottedId <= 7 ? BidaBallType.SOLIDS : BidaBallType.STRIPES;
+      const oppositeType =
+        assignedType === BidaBallType.SOLIDS
+          ? BidaBallType.STRIPES
+          : BidaBallType.SOLIDS;
 
       updatedGroups = {
-        [PlayerRole.X]: activePlayer === PlayerRole.X ? assignedType : oppositeType,
-        [PlayerRole.O]: activePlayer === PlayerRole.O ? assignedType : oppositeType,
+        [PlayerRole.X]:
+          activePlayer === PlayerRole.X ? assignedType : oppositeType,
+        [PlayerRole.O]:
+          activePlayer === PlayerRole.O ? assignedType : oppositeType,
       };
       shouldSwitchTurn = false;
     } else {

@@ -1,94 +1,67 @@
-import { GameType } from "@/shared/types/room";
-
-/**
- * Centralized Route Enumeration for all frontend pages in EzGame
- */
 export enum RouteEnum {
-  LOBBY = "/",
-  GAME_PLAY = "/play/:game/:code",
-  CARO_PLAY = "/play/caro/:code",
-  BIDA_PLAY = "/play/bida/:code",
-  XIANGQI_PLAY = "/play/xiangqi/:code",
-  CHESS_PLAY = "/play/chess/:code",
-  ANIMAL_CHESS_PLAY = "/play/animal-chess/:code",
-  WORD_DUEL_PLAY = "/play/word-duel/:code",
-  WORD_GRID_PLAY = "/play/word-grid/:code",
-  VOCAB_BLITZ_PLAY = "/play/vocab-blitz/:code",
+  HOME = "/",
+  CARO_PLAY = "/play/caro/[code]",
+  WEREWOLF_PLAY = "/play/werewolf/[code]",
+  CHESS_PLAY = "/play/chess/[code]",
+  XIANGQI_PLAY = "/play/xiangqi/[code]",
+  ANIMAL_CHESS_PLAY = "/play/animal-chess/[code]",
+  BIDA_PLAY = "/play/bida/[code]",
+  WORD_DUEL_PLAY = "/play/word-duel/[code]",
+  WORD_GRID_PLAY = "/play/word-grid/[code]",
+  VOCAB_BLITZ_PLAY = "/play/vocab-blitz/[code]",
 }
 
-/**
- * Centralized API Route Enumeration for backend endpoints
- */
 export enum ApiRouteEnum {
   ROOMS = "/api/rooms",
 }
 
-/**
- * Dynamic helper to generate the specific Game Play route by GameType
- */
-export function getGamePlayRoute(gameType: GameType | string): RouteEnum {
-  switch (gameType) {
-    case GameType.BIDA:
-      return RouteEnum.BIDA_PLAY;
-    case GameType.XIANGQI:
-      return RouteEnum.XIANGQI_PLAY;
-    case GameType.CHESS:
-      return RouteEnum.CHESS_PLAY;
-    case GameType.ANIMAL_CHESS:
-      return RouteEnum.ANIMAL_CHESS_PLAY;
-    case GameType.WORD_DUEL:
-      return RouteEnum.WORD_DUEL_PLAY;
-    case GameType.WORD_GRID:
-      return RouteEnum.WORD_GRID_PLAY;
-    case GameType.VOCAB_BLITZ:
-      return RouteEnum.VOCAB_BLITZ_PLAY;
-    case GameType.CARO:
-    default:
-      return RouteEnum.CARO_PLAY;
-  }
-}
+export type PlayableGameSlug =
+  | "caro"
+  | "werewolf"
+  | "chess"
+  | "xiangqi"
+  | "animal-chess"
+  | "bida"
+  | "word-duel"
+  | "word-grid"
+  | "vocab-blitz";
 
-/**
- * Formats a route template by replacing path parameters and appending query strings.
- *
- * @param route The base route pattern from RouteEnum (e.g. RouteEnum.CARO_PLAY)
- * @param params Dynamic path variables to replace (e.g. { code: "6JUZ4J" })
- * @param queryParams Optional query string params (e.g. { lang: "ja" })
- */
+const GAME_ROUTE_MAP: Record<string, RouteEnum> = {
+  caro: RouteEnum.CARO_PLAY,
+  werewolf: RouteEnum.WEREWOLF_PLAY,
+  chess: RouteEnum.CHESS_PLAY,
+  xiangqi: RouteEnum.XIANGQI_PLAY,
+  "animal-chess": RouteEnum.ANIMAL_CHESS_PLAY,
+  bida: RouteEnum.BIDA_PLAY,
+  "word-duel": RouteEnum.WORD_DUEL_PLAY,
+  "word-grid": RouteEnum.WORD_GRID_PLAY,
+  "vocab-blitz": RouteEnum.VOCAB_BLITZ_PLAY,
+};
+
 export function formatUrl(
-  route: RouteEnum | ApiRouteEnum | string,
-  params: Record<string, string | number> = {},
-  queryParams: Record<string, string | number | undefined> = {}
+  route: RouteEnum | string,
+  params?: Record<string, string | number>,
 ): string {
-  let url: string = route;
-
-  // Replace route params :key
-  Object.entries(params).forEach(([key, value]) => {
-    url = url.replace(`:${key}`, encodeURIComponent(String(value)));
-  });
-
-  // Append query params ?key=value
-  const queryEntries = Object.entries(queryParams).filter(
-    ([, value]) => value !== undefined
-  );
-
-  if (queryEntries.length > 0) {
-    const searchParams = new URLSearchParams();
-    queryEntries.forEach(([key, value]) => {
-      searchParams.set(key, String(value));
-    });
-    url += `?${searchParams.toString()}`;
+  if (!params) {
+    return route;
   }
 
-  return url;
+  return Object.entries(params).reduce<string>((result, [key, value]) => {
+    return result.replace(`[${key}]`, String(value));
+  }, route);
 }
 
-/**
- * Generates an absolute URL for sharing or invites (e.g. https://domain.com/play/caro/XYZ123)
- */
+export function getGamePlayRoute(gameType: string, roomCode: string): string {
+  const normalized = gameType.toLowerCase();
+  const route = GAME_ROUTE_MAP[normalized] ?? RouteEnum.CARO_PLAY;
+  return formatUrl(route, { code: roomCode });
+}
+
 export function getAbsoluteUrl(path: string): string {
-  if (typeof window !== "undefined") {
-    return `${window.location.origin}${path}`;
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  if (typeof window !== "undefined" && window.location?.origin) {
+    return `${window.location.origin}${normalizedPath}`;
   }
-  return path;
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  return `${baseUrl.replace(/\/$/, "")}${normalizedPath}`;
 }

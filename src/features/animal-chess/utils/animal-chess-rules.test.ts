@@ -39,25 +39,49 @@ describe("Animal Chess Pure Engine Tests", () => {
 
   test("Combat rule: Rat captures Elephant on land", () => {
     const rat = { id: "b_rat", type: AnimalType.RAT, color: AnimalColor.BLUE };
-    const elephant = { id: "r_elephant", type: AnimalType.ELEPHANT, color: AnimalColor.RED };
+    const elephant = {
+      id: "r_elephant",
+      type: AnimalType.ELEPHANT,
+      color: AnimalColor.RED,
+    };
     expect(canCapture(rat, 2, 0, elephant, 6, 0)).toBe(true);
   });
 
   test("Combat rule: Elephant cannot capture Rat", () => {
-    const elephant = { id: "b_elephant", type: AnimalType.ELEPHANT, color: AnimalColor.BLUE };
+    const elephant = {
+      id: "b_elephant",
+      type: AnimalType.ELEPHANT,
+      color: AnimalColor.BLUE,
+    };
     const rat = { id: "r_rat", type: AnimalType.RAT, color: AnimalColor.RED };
     expect(canCapture(elephant, 2, 6, rat, 6, 6)).toBe(false);
   });
 
   test("Combat rule: Rat in river cannot capture Elephant on land", () => {
-    const ratInRiver = { id: "b_rat", type: AnimalType.RAT, color: AnimalColor.BLUE };
-    const elephantOnLand = { id: "r_elephant", type: AnimalType.ELEPHANT, color: AnimalColor.RED };
+    const ratInRiver = {
+      id: "b_rat",
+      type: AnimalType.RAT,
+      color: AnimalColor.BLUE,
+    };
+    const elephantOnLand = {
+      id: "r_elephant",
+      type: AnimalType.ELEPHANT,
+      color: AnimalColor.RED,
+    };
     expect(canCapture(ratInRiver, 3, 1, elephantOnLand, 3, 0)).toBe(false);
   });
 
   test("Combat rule: Animals trapped in enemy trap can be captured by any enemy piece", () => {
-    const enemyRat = { id: "b_rat", type: AnimalType.RAT, color: AnimalColor.BLUE };
-    const trappedElephant = { id: "r_elephant", type: AnimalType.ELEPHANT, color: AnimalColor.RED };
+    const enemyRat = {
+      id: "b_rat",
+      type: AnimalType.RAT,
+      color: AnimalColor.BLUE,
+    };
+    const trappedElephant = {
+      id: "r_elephant",
+      type: AnimalType.ELEPHANT,
+      color: AnimalColor.RED,
+    };
     // Defender standing in Blue trap at (0, 2)
     expect(canCapture(enemyRat, 0, 1, trappedElephant, 0, 2)).toBe(true);
   });

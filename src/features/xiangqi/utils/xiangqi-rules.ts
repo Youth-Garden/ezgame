@@ -17,53 +17,185 @@ export const BOARD_COLS = 9;
  */
 export function createInitialXiangqiBoard(): XiangqiBoardState {
   const board: XiangqiBoardState = Array.from({ length: BOARD_ROWS }, () =>
-    Array.from({ length: BOARD_COLS }, () => null)
+    Array.from({ length: BOARD_COLS }, () => null),
   );
 
   // Black pieces (Row 0 to 3)
-  board[0][0] = { id: "b_r1", type: XiangqiPieceType.CHARIOT, color: XiangqiColor.BLACK };
-  board[0][1] = { id: "b_h1", type: XiangqiPieceType.HORSE, color: XiangqiColor.BLACK };
-  board[0][2] = { id: "b_e1", type: XiangqiPieceType.ELEPHANT, color: XiangqiColor.BLACK };
-  board[0][3] = { id: "b_a1", type: XiangqiPieceType.ADVISOR, color: XiangqiColor.BLACK };
-  board[0][4] = { id: "b_g", type: XiangqiPieceType.GENERAL, color: XiangqiColor.BLACK };
-  board[0][5] = { id: "b_a2", type: XiangqiPieceType.ADVISOR, color: XiangqiColor.BLACK };
-  board[0][6] = { id: "b_e2", type: XiangqiPieceType.ELEPHANT, color: XiangqiColor.BLACK };
-  board[0][7] = { id: "b_h2", type: XiangqiPieceType.HORSE, color: XiangqiColor.BLACK };
-  board[0][8] = { id: "b_r2", type: XiangqiPieceType.CHARIOT, color: XiangqiColor.BLACK };
+  board[0][0] = {
+    id: "b_r1",
+    type: XiangqiPieceType.CHARIOT,
+    color: XiangqiColor.BLACK,
+  };
+  board[0][1] = {
+    id: "b_h1",
+    type: XiangqiPieceType.HORSE,
+    color: XiangqiColor.BLACK,
+  };
+  board[0][2] = {
+    id: "b_e1",
+    type: XiangqiPieceType.ELEPHANT,
+    color: XiangqiColor.BLACK,
+  };
+  board[0][3] = {
+    id: "b_a1",
+    type: XiangqiPieceType.ADVISOR,
+    color: XiangqiColor.BLACK,
+  };
+  board[0][4] = {
+    id: "b_g",
+    type: XiangqiPieceType.GENERAL,
+    color: XiangqiColor.BLACK,
+  };
+  board[0][5] = {
+    id: "b_a2",
+    type: XiangqiPieceType.ADVISOR,
+    color: XiangqiColor.BLACK,
+  };
+  board[0][6] = {
+    id: "b_e2",
+    type: XiangqiPieceType.ELEPHANT,
+    color: XiangqiColor.BLACK,
+  };
+  board[0][7] = {
+    id: "b_h2",
+    type: XiangqiPieceType.HORSE,
+    color: XiangqiColor.BLACK,
+  };
+  board[0][8] = {
+    id: "b_r2",
+    type: XiangqiPieceType.CHARIOT,
+    color: XiangqiColor.BLACK,
+  };
 
-  board[2][1] = { id: "b_c1", type: XiangqiPieceType.CANNON, color: XiangqiColor.BLACK };
-  board[2][7] = { id: "b_c2", type: XiangqiPieceType.CANNON, color: XiangqiColor.BLACK };
+  board[2][1] = {
+    id: "b_c1",
+    type: XiangqiPieceType.CANNON,
+    color: XiangqiColor.BLACK,
+  };
+  board[2][7] = {
+    id: "b_c2",
+    type: XiangqiPieceType.CANNON,
+    color: XiangqiColor.BLACK,
+  };
 
-  board[3][0] = { id: "b_s1", type: XiangqiPieceType.SOLDIER, color: XiangqiColor.BLACK };
-  board[3][2] = { id: "b_s2", type: XiangqiPieceType.SOLDIER, color: XiangqiColor.BLACK };
-  board[3][4] = { id: "b_s3", type: XiangqiPieceType.SOLDIER, color: XiangqiColor.BLACK };
-  board[3][6] = { id: "b_s4", type: XiangqiPieceType.SOLDIER, color: XiangqiColor.BLACK };
-  board[3][8] = { id: "b_s5", type: XiangqiPieceType.SOLDIER, color: XiangqiColor.BLACK };
+  board[3][0] = {
+    id: "b_s1",
+    type: XiangqiPieceType.SOLDIER,
+    color: XiangqiColor.BLACK,
+  };
+  board[3][2] = {
+    id: "b_s2",
+    type: XiangqiPieceType.SOLDIER,
+    color: XiangqiColor.BLACK,
+  };
+  board[3][4] = {
+    id: "b_s3",
+    type: XiangqiPieceType.SOLDIER,
+    color: XiangqiColor.BLACK,
+  };
+  board[3][6] = {
+    id: "b_s4",
+    type: XiangqiPieceType.SOLDIER,
+    color: XiangqiColor.BLACK,
+  };
+  board[3][8] = {
+    id: "b_s5",
+    type: XiangqiPieceType.SOLDIER,
+    color: XiangqiColor.BLACK,
+  };
 
   // Red pieces (Row 6 to 9)
-  board[6][0] = { id: "r_s1", type: XiangqiPieceType.SOLDIER, color: XiangqiColor.RED };
-  board[6][2] = { id: "r_s2", type: XiangqiPieceType.SOLDIER, color: XiangqiColor.RED };
-  board[6][4] = { id: "r_s3", type: XiangqiPieceType.SOLDIER, color: XiangqiColor.RED };
-  board[6][6] = { id: "r_s4", type: XiangqiPieceType.SOLDIER, color: XiangqiColor.RED };
-  board[6][8] = { id: "r_s5", type: XiangqiPieceType.SOLDIER, color: XiangqiColor.RED };
+  board[6][0] = {
+    id: "r_s1",
+    type: XiangqiPieceType.SOLDIER,
+    color: XiangqiColor.RED,
+  };
+  board[6][2] = {
+    id: "r_s2",
+    type: XiangqiPieceType.SOLDIER,
+    color: XiangqiColor.RED,
+  };
+  board[6][4] = {
+    id: "r_s3",
+    type: XiangqiPieceType.SOLDIER,
+    color: XiangqiColor.RED,
+  };
+  board[6][6] = {
+    id: "r_s4",
+    type: XiangqiPieceType.SOLDIER,
+    color: XiangqiColor.RED,
+  };
+  board[6][8] = {
+    id: "r_s5",
+    type: XiangqiPieceType.SOLDIER,
+    color: XiangqiColor.RED,
+  };
 
-  board[7][1] = { id: "r_c1", type: XiangqiPieceType.CANNON, color: XiangqiColor.RED };
-  board[7][7] = { id: "r_c2", type: XiangqiPieceType.CANNON, color: XiangqiColor.RED };
+  board[7][1] = {
+    id: "r_c1",
+    type: XiangqiPieceType.CANNON,
+    color: XiangqiColor.RED,
+  };
+  board[7][7] = {
+    id: "r_c2",
+    type: XiangqiPieceType.CANNON,
+    color: XiangqiColor.RED,
+  };
 
-  board[9][0] = { id: "r_r1", type: XiangqiPieceType.CHARIOT, color: XiangqiColor.RED };
-  board[9][1] = { id: "r_h1", type: XiangqiPieceType.HORSE, color: XiangqiColor.RED };
-  board[9][2] = { id: "r_e1", type: XiangqiPieceType.ELEPHANT, color: XiangqiColor.RED };
-  board[9][3] = { id: "r_a1", type: XiangqiPieceType.ADVISOR, color: XiangqiColor.RED };
-  board[9][4] = { id: "r_g", type: XiangqiPieceType.GENERAL, color: XiangqiColor.RED };
-  board[9][5] = { id: "r_a2", type: XiangqiPieceType.ADVISOR, color: XiangqiColor.RED };
-  board[9][6] = { id: "r_e2", type: XiangqiPieceType.ELEPHANT, color: XiangqiColor.RED };
-  board[9][7] = { id: "r_h2", type: XiangqiPieceType.HORSE, color: XiangqiColor.RED };
-  board[9][8] = { id: "r_r2", type: XiangqiPieceType.CHARIOT, color: XiangqiColor.RED };
+  board[9][0] = {
+    id: "r_r1",
+    type: XiangqiPieceType.CHARIOT,
+    color: XiangqiColor.RED,
+  };
+  board[9][1] = {
+    id: "r_h1",
+    type: XiangqiPieceType.HORSE,
+    color: XiangqiColor.RED,
+  };
+  board[9][2] = {
+    id: "r_e1",
+    type: XiangqiPieceType.ELEPHANT,
+    color: XiangqiColor.RED,
+  };
+  board[9][3] = {
+    id: "r_a1",
+    type: XiangqiPieceType.ADVISOR,
+    color: XiangqiColor.RED,
+  };
+  board[9][4] = {
+    id: "r_g",
+    type: XiangqiPieceType.GENERAL,
+    color: XiangqiColor.RED,
+  };
+  board[9][5] = {
+    id: "r_a2",
+    type: XiangqiPieceType.ADVISOR,
+    color: XiangqiColor.RED,
+  };
+  board[9][6] = {
+    id: "r_e2",
+    type: XiangqiPieceType.ELEPHANT,
+    color: XiangqiColor.RED,
+  };
+  board[9][7] = {
+    id: "r_h2",
+    type: XiangqiPieceType.HORSE,
+    color: XiangqiColor.RED,
+  };
+  board[9][8] = {
+    id: "r_r2",
+    type: XiangqiPieceType.CHARIOT,
+    color: XiangqiColor.RED,
+  };
 
   return board;
 }
 
-export function isInsidePalace(row: number, col: number, color: XiangqiColor): boolean {
+export function isInsidePalace(
+  row: number,
+  col: number,
+  color: XiangqiColor,
+): boolean {
   if (col < 3 || col > 5) return false;
   if (color === XiangqiColor.BLACK) {
     return row >= 0 && row <= 2;
@@ -116,7 +248,7 @@ export function areGeneralsFacing(board: XiangqiBoardState): boolean {
  */
 export function getPseudoLegalMoves(
   board: XiangqiBoardState,
-  from: XiangqiPosition
+  from: XiangqiPosition,
 ): XiangqiPosition[] {
   const piece = board[from.row][from.col];
   if (!piece) return [];
@@ -308,7 +440,10 @@ export function getPseudoLegalMoves(
 /**
  * Checks if the king/general of `color` is under attack (in check)
  */
-export function isGeneralInCheck(board: XiangqiBoardState, color: XiangqiColor): boolean {
+export function isGeneralInCheck(
+  board: XiangqiBoardState,
+  color: XiangqiColor,
+): boolean {
   if (areGeneralsFacing(board)) {
     return true; // Flying generals is illegal check
   }
@@ -328,7 +463,8 @@ export function isGeneralInCheck(board: XiangqiBoardState, color: XiangqiColor):
 
   if (!generalPos) return true; // General missing means checkmate/lost
 
-  const opponentColor = color === XiangqiColor.RED ? XiangqiColor.BLACK : XiangqiColor.RED;
+  const opponentColor =
+    color === XiangqiColor.RED ? XiangqiColor.BLACK : XiangqiColor.RED;
 
   // Check if any opponent piece can hit the general
   for (let r = 0; r < BOARD_ROWS; r++) {
@@ -336,7 +472,11 @@ export function isGeneralInCheck(board: XiangqiBoardState, color: XiangqiColor):
       const piece = board[r][c];
       if (piece && piece.color === opponentColor) {
         const rawMoves = getPseudoLegalMoves(board, { row: r, col: c });
-        if (rawMoves.some((m) => m.row === generalPos!.row && m.col === generalPos!.col)) {
+        if (
+          rawMoves.some(
+            (m) => m.row === generalPos!.row && m.col === generalPos!.col,
+          )
+        ) {
           return true;
         }
       }
@@ -349,7 +489,10 @@ export function isGeneralInCheck(board: XiangqiBoardState, color: XiangqiColor):
 /**
  * Clones board and applies a move
  */
-export function applyMoveToBoard(board: XiangqiBoardState, move: XiangqiMove): XiangqiBoardState {
+export function applyMoveToBoard(
+  board: XiangqiBoardState,
+  move: XiangqiMove,
+): XiangqiBoardState {
   const nextBoard: XiangqiBoardState = board.map((row) => [...row]);
   nextBoard[move.to.row][move.to.col] = move.piece;
   nextBoard[move.from.row][move.from.col] = null;
@@ -361,7 +504,7 @@ export function applyMoveToBoard(board: XiangqiBoardState, move: XiangqiMove): X
  */
 export function getLegalMovesForPosition(
   board: XiangqiBoardState,
-  from: XiangqiPosition
+  from: XiangqiPosition,
 ): XiangqiPosition[] {
   const piece = board[from.row][from.col];
   if (!piece) return [];
@@ -383,7 +526,10 @@ export function getLegalMovesForPosition(
 /**
  * Checks if the player of `color` has any legal moves left. If none, it is checkmate or stalemate (both loss in Xiangqi).
  */
-export function hasAnyLegalMoves(board: XiangqiBoardState, color: XiangqiColor): boolean {
+export function hasAnyLegalMoves(
+  board: XiangqiBoardState,
+  color: XiangqiColor,
+): boolean {
   for (let r = 0; r < BOARD_ROWS; r++) {
     for (let c = 0; c < BOARD_COLS; c++) {
       const piece = board[r][c];

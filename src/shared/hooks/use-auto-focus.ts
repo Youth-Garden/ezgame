@@ -16,7 +16,7 @@ interface UseAutoFocusOptions {
  */
 export function useAutoFocus<T extends HTMLElement = HTMLInputElement>(
   isOpen: boolean | undefined,
-  options: UseAutoFocusOptions = {}
+  options: UseAutoFocusOptions = {},
 ) {
   const elementRef = useRef<T>(null);
   const { delayMs = 50, selectText = false } = options;

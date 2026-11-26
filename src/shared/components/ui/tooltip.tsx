@@ -19,9 +19,11 @@ interface TooltipProviderContextValue {
   delayDuration: number;
 }
 
-const TooltipProviderContext = React.createContext<TooltipProviderContextValue>({
-  delayDuration: 150,
-});
+const TooltipProviderContext = React.createContext<TooltipProviderContextValue>(
+  {
+    delayDuration: 150,
+  },
+);
 
 export function TooltipProvider({
   delayDuration = 150,
@@ -67,12 +69,12 @@ export function Tooltip({
       }
       onOpenChange?.(nextOpen);
     },
-    [isControlled, onOpenChange]
+    [isControlled, onOpenChange],
   );
 
   const value = React.useMemo(
     () => ({ open, setOpen, delayDuration }),
-    [open, setOpen, delayDuration]
+    [open, setOpen, delayDuration],
   );
 
   return (
@@ -84,84 +86,98 @@ export function Tooltip({
   );
 }
 
-export interface TooltipTriggerProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface TooltipTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   asChild?: boolean;
 }
 
 export const TooltipTrigger = React.forwardRef<
   HTMLButtonElement,
   TooltipTriggerProps
->(({ asChild, children, onMouseEnter, onMouseLeave, onFocus, onBlur, ...props }, ref) => {
-  const { setOpen, delayDuration } = React.useContext(TooltipContext);
-  const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+>(
+  (
+    {
+      asChild,
+      children,
+      onMouseEnter,
+      onMouseLeave,
+      onFocus,
+      onBlur,
+      ...props
+    },
+    ref,
+  ) => {
+    const { setOpen, delayDuration } = React.useContext(TooltipContext);
+    const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
-  const handleMouseEnter = (event: React.MouseEvent<HTMLButtonElement>) => {
-    onMouseEnter?.(event);
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    timeoutRef.current = setTimeout(() => setOpen(true), delayDuration);
-  };
-
-  const handleMouseLeave = (event: React.MouseEvent<HTMLButtonElement>) => {
-    onMouseLeave?.(event);
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setOpen(false);
-  };
-
-  const handleFocus = (event: React.FocusEvent<HTMLButtonElement>) => {
-    onFocus?.(event);
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    timeoutRef.current = setTimeout(() => setOpen(true), delayDuration);
-  };
-
-  const handleBlur = (event: React.FocusEvent<HTMLButtonElement>) => {
-    onBlur?.(event);
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setOpen(false);
-  };
-
-  React.useEffect(() => {
-    return () => {
+    const handleMouseEnter = (event: React.MouseEvent<HTMLButtonElement>) => {
+      onMouseEnter?.(event);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => setOpen(true), delayDuration);
     };
-  }, []);
 
-  if (asChild && React.isValidElement(children)) {
-    return React.cloneElement(children as React.ReactElement<{
-      onMouseEnter?: React.MouseEventHandler;
-      onMouseLeave?: React.MouseEventHandler;
-      onFocus?: React.FocusEventHandler;
-      onBlur?: React.FocusEventHandler;
-      ref?: React.Ref<unknown>;
-    }>, {
-      onMouseEnter: handleMouseEnter,
-      onMouseLeave: handleMouseLeave,
-      onFocus: handleFocus,
-      onBlur: handleBlur,
-      ref,
-    });
-  }
+    const handleMouseLeave = (event: React.MouseEvent<HTMLButtonElement>) => {
+      onMouseLeave?.(event);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      setOpen(false);
+    };
 
-  return (
-    <button
-      ref={ref}
-      type="button"
-      data-slot="tooltip-trigger"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onFocus={handleFocus}
-      onBlur={handleBlur}
-      {...props}
-    >
-      {children}
-    </button>
-  );
-});
+    const handleFocus = (event: React.FocusEvent<HTMLButtonElement>) => {
+      onFocus?.(event);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => setOpen(true), delayDuration);
+    };
+
+    const handleBlur = (event: React.FocusEvent<HTMLButtonElement>) => {
+      onBlur?.(event);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      setOpen(false);
+    };
+
+    React.useEffect(() => {
+      return () => {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      };
+    }, []);
+
+    if (asChild && React.isValidElement(children)) {
+      return React.cloneElement(
+        children as React.ReactElement<{
+          onMouseEnter?: React.MouseEventHandler;
+          onMouseLeave?: React.MouseEventHandler;
+          onFocus?: React.FocusEventHandler;
+          onBlur?: React.FocusEventHandler;
+          ref?: React.Ref<unknown>;
+        }>,
+        {
+          onMouseEnter: handleMouseEnter,
+          onMouseLeave: handleMouseLeave,
+          onFocus: handleFocus,
+          onBlur: handleBlur,
+          ref,
+        },
+      );
+    }
+
+    return (
+      <button
+        ref={ref}
+        type="button"
+        data-slot="tooltip-trigger"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        {...props}
+      >
+        {children}
+      </button>
+    );
+  },
+);
 
 TooltipTrigger.displayName = "TooltipTrigger";
 
-export interface TooltipContentProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+export interface TooltipContentProps extends React.HTMLAttributes<HTMLDivElement> {
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
   sideOffset?: number;
@@ -179,7 +195,10 @@ export function TooltipContent({
 }: TooltipContentProps) {
   const { open } = React.useContext(TooltipContext);
   const contentRef = React.useRef<HTMLDivElement | null>(null);
-  const [adjustedOffset, setAdjustedOffset] = React.useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [adjustedOffset, setAdjustedOffset] = React.useState<{
+    x: number;
+    y: number;
+  }>({ x: 0, y: 0 });
 
   // Comprehensive multi-edge collision boundary detection (Top, Bottom, Left, Right)
   React.useLayoutEffect(() => {
@@ -226,7 +245,8 @@ export function TooltipContent({
   // Base transform logic for natural centering:
   // - Top / Bottom with center align: starts at translateX(-50%)
   // - Left / Right: starts at translateY(-50%)
-  const basePercentX = (side === "top" || side === "bottom") && align === "center" ? -50 : 0;
+  const basePercentX =
+    (side === "top" || side === "bottom") && align === "center" ? -50 : 0;
   const basePercentY = side === "left" || side === "right" ? -50 : 0;
 
   const finalTransformX = adjustedOffset.x
@@ -234,16 +254,16 @@ export function TooltipContent({
       ? `calc(${basePercentX}% + ${adjustedOffset.x}px)`
       : `${adjustedOffset.x}px`
     : basePercentX !== 0
-    ? `${basePercentX}%`
-    : "0px";
+      ? `${basePercentX}%`
+      : "0px";
 
   const finalTransformY = adjustedOffset.y
     ? basePercentY !== 0
       ? `calc(${basePercentY}% + ${adjustedOffset.y}px)`
       : `${adjustedOffset.y}px`
     : basePercentY !== 0
-    ? `${basePercentY}%`
-    : "0px";
+      ? `${basePercentY}%`
+      : "0px";
 
   const transformStyle =
     finalTransformX !== "0px" || finalTransformY !== "0px"
@@ -268,7 +288,7 @@ export function TooltipContent({
         "bg-foreground text-background shadow-lg backdrop-blur-sm select-none",
         "animate-in fade-in-0 zoom-in-95 duration-150",
         sideStyles[side],
-        className
+        className,
       )}
       {...props}
     >

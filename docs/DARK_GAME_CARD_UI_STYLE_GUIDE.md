@@ -18,14 +18,14 @@ A minimal, modern Clean Minimalist Dark Gaming UI system for the entire EzGame p
 
 ### 2.1 Neutral Surfaces
 
-| Token | HSL / HEX Value | Purpose |
-| :--- | :--- | :--- |
-| `bg-page` | `#09090b` / `neutral-950` | Full-page background, deep modern black |
-| `bg-card` | `#121215` / `neutral-900` | Game card, modal, and control panel backgrounds |
-| `bg-elevated` | `#18181b` / `neutral-850` | Secondary buttons, popover menus, sub-tabs |
-| `text-primary` | `#f4f4f5` / `neutral-100` | Main headings, game names, scores |
-| `text-secondary` | `#a1a1aa` / `neutral-400` | Subtitles, descriptions, tag labels |
-| `accent-primary` | `#3b82f6` (Blue) | Primary action buttons, active rings |
+| Token            | HSL / HEX Value           | Purpose                                         |
+| :--------------- | :------------------------ | :---------------------------------------------- |
+| `bg-page`        | `#09090b` / `neutral-950` | Full-page background, deep modern black         |
+| `bg-card`        | `#121215` / `neutral-900` | Game card, modal, and control panel backgrounds |
+| `bg-elevated`    | `#18181b` / `neutral-850` | Secondary buttons, popover menus, sub-tabs      |
+| `text-primary`   | `#f4f4f5` / `neutral-100` | Main headings, game names, scores               |
+| `text-secondary` | `#a1a1aa` / `neutral-400` | Subtitles, descriptions, tag labels             |
+| `accent-primary` | `#3b82f6` (Blue)          | Primary action buttons, active rings            |
 
 ---
 

@@ -34,7 +34,7 @@ export class HttpClient {
       },
       (error) => {
         return Promise.reject(error);
-      }
+      },
     );
 
     // Response Interceptor
@@ -46,11 +46,11 @@ export class HttpClient {
         if (process.env.NODE_ENV !== "production") {
           console.error(
             `[HttpClient Error] ${error.config?.method?.toUpperCase()} ${error.config?.url}:`,
-            error.response?.data || error.message
+            error.response?.data || error.message,
           );
         }
         return Promise.reject(error);
-      }
+      },
     );
   }
 
@@ -62,7 +62,7 @@ export class HttpClient {
   public async post<T>(
     url: string,
     data?: unknown,
-    config?: AxiosRequestConfig
+    config?: AxiosRequestConfig,
   ): Promise<T> {
     const response = await this.client.post<T>(url, data, config);
     return response.data;
@@ -71,7 +71,7 @@ export class HttpClient {
   public async put<T>(
     url: string,
     data?: unknown,
-    config?: AxiosRequestConfig
+    config?: AxiosRequestConfig,
   ): Promise<T> {
     const response = await this.client.put<T>(url, data, config);
     return response.data;
@@ -80,7 +80,7 @@ export class HttpClient {
   public async patch<T>(
     url: string,
     data?: unknown,
-    config?: AxiosRequestConfig
+    config?: AxiosRequestConfig,
   ): Promise<T> {
     const response = await this.client.patch<T>(url, data, config);
     return response.data;

@@ -2,11 +2,8 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
-import { RoomHeader } from "@/shared/components/room-header";
-import { PageTransition } from "@/shared/components/page-transition";
-import { GameBoard } from "@/shared/components/game-board";
-import { Button } from "@/shared/components/ui/button";
-import { Icons } from "@/shared/icons";
+import { GameStage } from "@/shared/components/game-stage";
+import { GameActionBar } from "@/shared/components/game-action-bar";
 import {
   GameType,
   GameWinner,
@@ -94,8 +91,23 @@ export function AnimalChessPlayPage() {
     currentTurn,
     isGameActive: isOpponentOnline && !winner,
     timeLimitSeconds: DEFAULT_ANIMAL_CHESS_CONFIG.turnTimeLimitSeconds,
-    onTimeOut: () => {
-      passTurnTimeout(currentTurn);
+    onTimeOut: async () => {
+      if (DEFAULT_ANIMAL_CHESS_CONFIG.timeoutDefeat && currentTurn === myRole) {
+        const gameWinner: GameWinner =
+          myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        setGameWinner(gameWinner);
+        showResultDialog(gameWinner);
+        await sendEvent({
+          type: RealtimeEventType.GAME_TIMEOUT_DEFEAT,
+          payload: {
+            loser: myRole,
+            winner: gameWinner,
+            timestamp: Date.now(),
+          },
+        });
+      } else {
+        passTurnTimeout(currentTurn);
+      }
     },
   });
 
@@ -107,7 +119,7 @@ export function AnimalChessPlayPage() {
           executeMove(
             { row: event.payload.fromRow, col: event.payload.fromCol },
             { row: event.payload.toRow, col: event.payload.toCol },
-            false
+            false,
           );
           resetTimer();
           break;
@@ -121,14 +133,17 @@ export function AnimalChessPlayPage() {
               payload: {
                 board: current.board.map((row) =>
                   row.map((cell) =>
-                    cell ? { type: cell.type, color: cell.color } : null
-                  )
+                    cell ? { type: cell.type, color: cell.color } : null,
+                  ),
                 ),
                 currentTurn: current.currentTurn,
                 winner: current.winner,
                 lastMove: current.lastMove
                   ? {
-                      from: [current.lastMove.from.row, current.lastMove.from.col],
+                      from: [
+                        current.lastMove.from.row,
+                        current.lastMove.from.col,
+                      ],
                       to: [current.lastMove.to.row, current.lastMove.to.col],
                     }
                   : null,
@@ -162,6 +177,16 @@ export function AnimalChessPlayPage() {
           break;
         }
 
+        case RealtimeEventType.GAME_TIMEOUT_DEFEAT: {
+          const payload = event.payload as {
+            loser: PlayerRole;
+            winner: GameWinner;
+          };
+          setGameWinner(payload.winner);
+          showResultDialog(payload.winner);
+          break;
+        }
+
         default:
           break;
       }
@@ -175,71 +200,51 @@ export function AnimalChessPlayPage() {
       setGameWinner,
       showResultDialog,
       passTurnTimeout,
-    ]
+    ],
   );
 
   return (
-    <PageTransition variant="scale" className="min-h-screen bg-background text-foreground flex flex-col font-game">
-      {/* Universal Room Header */}
-      <RoomHeader
-        roomCode={roomCode}
-        gameTitle={tGames("animalChess.title")}
-        gameType={GameType.ANIMAL_CHESS}
-        isOpponentOnline={isOpponentOnline}
-        isGameActive={!winner && isOpponentOnline}
-        onSurrender={promptSurrender}
+    <GameStage
+      gameType={GameType.ANIMAL_CHESS}
+      gameTitle={tGames("animalChess.title")}
+      roomCode={roomCode}
+      isOpponentOnline={isOpponentOnline}
+      isGameActive={!winner && isOpponentOnline}
+      onSurrender={promptSurrender}
+      hud={
+        <>
+          <GameActionBar
+            canSurrender={Boolean(isOpponentOnline && !winner)}
+            onSurrender={promptSurrender}
+            maxWidthClass="w-full"
+            className="hidden sm:flex mb-2"
+          />
+
+          <AnimalChessScoreboard
+            myRole={myRole}
+            myProfile={myProfile}
+            opponentProfile={opponentProfile}
+            currentTurn={currentTurn}
+            isOpponentOnline={isOpponentOnline}
+            timeLeft={timeLeft}
+            timeFraction={timeFraction}
+            isTimerWarning={isWarning}
+            winner={winner}
+            capturedByBlue={capturedByBlue}
+            capturedByRed={capturedByRed}
+          />
+        </>
+      }
+    >
+      <AnimalChessBoard
+        board={board}
+        myColor={myColor}
+        selectedPos={selectedPos}
+        validMoves={validMoves}
+        lastMove={lastMove}
+        onCellClick={handleCellClick}
+        disabled={!isOpponentOnline || !isMyTurn || !!winner}
       />
-
-      {/* Main Game Stage */}
-      <main className="flex-1 flex flex-col items-center justify-start p-2 sm:p-4 w-full">
-        {/* Game Stage Content Container: Fits tightly to the board width, aligned towards top */}
-        <div className="w-full max-w-[560px] flex flex-col items-center justify-start">
-          {/* Desktop Game Tools & Quick Actions - Reserved height container (h-8) */}
-          <div className="hidden sm:flex w-full h-8 items-center justify-end gap-2 mb-1.5">
-            {isOpponentOnline && !winner && (
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={promptSurrender}
-                className="text-xs gap-1.5"
-              >
-                <Icons name="flag" size={14} />
-                <span>{t("surrender")}</span>
-              </Button>
-            )}
-          </div>
-
-          {/* Live Scoreboard directly on table */}
-          <div className="mb-2 w-full">
-            <AnimalChessScoreboard
-              myRole={myRole}
-              myProfile={myProfile}
-              opponentProfile={opponentProfile}
-              currentTurn={currentTurn}
-              isOpponentOnline={isOpponentOnline}
-              timeLeft={timeLeft}
-              timeFraction={timeFraction}
-              isTimerWarning={isWarning}
-              winner={winner}
-              capturedByBlue={capturedByBlue}
-              capturedByRed={capturedByRed}
-            />
-          </div>
-
-          {/* Board Component wrapped in GameBoard Strategy container */}
-          <GameBoard gameType={GameType.ANIMAL_CHESS}>
-            <AnimalChessBoard
-              board={board}
-              myColor={myColor}
-              selectedPos={selectedPos}
-              validMoves={validMoves}
-              lastMove={lastMove}
-              onCellClick={handleCellClick}
-              disabled={!isOpponentOnline || !isMyTurn || !!winner}
-            />
-          </GameBoard>
-        </div>
-      </main>
-    </PageTransition>
+    </GameStage>
   );
 }

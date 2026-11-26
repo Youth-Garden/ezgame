@@ -5,10 +5,15 @@ import { PlayerRole, GameWinner } from "@/shared/types/room";
 import { GameScoreboard } from "@/shared/components/game-scoreboard";
 import { Badge } from "@/shared/components/ui/badge";
 import { Icons } from "@/shared/icons";
-import { BaseGameScoreboardProps, OpponentProfile } from "@/shared/types/scoreboard";
+import {
+  BaseGameScoreboardProps,
+  OpponentProfile,
+} from "@/shared/types/scoreboard";
 
-interface WordDuelScoreboardProps
-  extends BaseGameScoreboardProps<PlayerRole.X | PlayerRole.O, GameWinner> {
+interface WordDuelScoreboardProps extends BaseGameScoreboardProps<
+  PlayerRole.X | PlayerRole.O,
+  GameWinner
+> {
   lives: Record<PlayerRole.X | PlayerRole.O, number>;
   scores: Record<PlayerRole.X | PlayerRole.O, number>;
   opponentProfile?: OpponentProfile | null;
@@ -33,8 +38,10 @@ export function WordDuelScoreboard({
   const myRoleKey = myRole === PlayerRole.O ? PlayerRole.O : PlayerRole.X;
   const opponentRoleKey = myRole === PlayerRole.O ? PlayerRole.X : PlayerRole.O;
 
-  const isMyActiveTurn = !isGameFinished && isGameStarted && currentTurn === myRoleKey;
-  const isOpponentActiveTurn = !isGameFinished && isGameStarted && currentTurn === opponentRoleKey;
+  const isMyActiveTurn =
+    !isGameFinished && isGameStarted && currentTurn === myRoleKey;
+  const isOpponentActiveTurn =
+    !isGameFinished && isGameStarted && currentTurn === opponentRoleKey;
 
   const myName = myProfile?.name || t("you");
   const opponentName = opponentProfile?.name || t("opponent");
@@ -49,11 +56,25 @@ export function WordDuelScoreboard({
         name={myName}
         avatarUrl={myProfile?.avatarUrl}
         fallbackText={myName.slice(0, 1).toUpperCase()}
+        size="sm"
         isActiveTurn={isMyActiveTurn}
         activeColor="amber"
-        timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 15 } : undefined}
+        timer={
+          !isGameFinished && isGameStarted
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 15,
+              }
+            : undefined
+        }
         badge={
-          <Badge variant="subtle" size="sm" className="font-mono text-xs font-bold px-2">
+          <Badge
+            variant="subtle"
+            size="sm"
+            className="font-mono text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5"
+          >
             {scores[myRoleKey] ?? 0} pts
           </Badge>
         }
@@ -65,7 +86,11 @@ export function WordDuelScoreboard({
               key={`my-life-${index}`}
               name="check"
               size={13}
-              className={index < myLives ? "text-emerald-500 fill-emerald-500" : "text-muted-foreground/30"}
+              className={
+                index < myLives
+                  ? "text-emerald-500 fill-emerald-500"
+                  : "text-muted-foreground/30"
+              }
             />
           ))}
         </div>
@@ -79,8 +104,8 @@ export function WordDuelScoreboard({
           isGameFinished
             ? t("matchOver")
             : isMyActiveTurn
-            ? t("yourTurn")
-            : t("opponentTurn")
+              ? t("yourTurn")
+              : t("opponentTurn")
         }
       />
 
@@ -89,11 +114,25 @@ export function WordDuelScoreboard({
         name={opponentName}
         avatarUrl={opponentProfile?.avatarUrl}
         fallbackText={opponentName.slice(0, 1).toUpperCase()}
+        size="sm"
         isActiveTurn={isOpponentActiveTurn}
         activeColor="sky"
-        timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 15 } : undefined}
+        timer={
+          !isGameFinished && isGameStarted
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 15,
+              }
+            : undefined
+        }
         badge={
-          <Badge variant="subtle" size="sm" className="font-mono text-xs font-bold px-2">
+          <Badge
+            variant="subtle"
+            size="sm"
+            className="font-mono text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5"
+          >
             {scores[opponentRoleKey] ?? 0} pts
           </Badge>
         }
@@ -105,7 +144,11 @@ export function WordDuelScoreboard({
               key={`opp-life-${index}`}
               name="check"
               size={13}
-              className={index < opponentLives ? "text-emerald-500 fill-emerald-500" : "text-muted-foreground/30"}
+              className={
+                index < opponentLives
+                  ? "text-emerald-500 fill-emerald-500"
+                  : "text-muted-foreground/30"
+              }
             />
           ))}
         </div>

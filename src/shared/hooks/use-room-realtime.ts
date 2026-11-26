@@ -71,7 +71,11 @@ export function useRoomRealtime({
   // Immediate presence check from active peers
   const hasOpponentInPeers = useMemo(() => {
     return peers.some(
-      (peer) => peer.id !== clientId && (peer.role === expectedOpponentRole || peer.role !== myRole || peers.length >= 2)
+      (peer) =>
+        peer.id !== clientId &&
+        (peer.role === expectedOpponentRole ||
+          peer.role !== myRole ||
+          peers.length >= 2),
     );
   }, [peers, expectedOpponentRole, myRole, clientId]);
 
@@ -108,15 +112,17 @@ export function useRoomRealtime({
   // Extract opponent profile from presence peers
   const opponentPresence = useMemo(() => {
     return (
-      peers.find((peer) => peer.role === expectedOpponentRole && peer.id !== clientId) ||
-      peers.find((peer) => peer.id !== clientId)
+      peers.find(
+        (peer) => peer.role === expectedOpponentRole && peer.id !== clientId,
+      ) || peers.find((peer) => peer.id !== clientId)
     );
   }, [peers, expectedOpponentRole, clientId]);
 
   const opponentProfile = useMemo(() => {
     if (!opponentPresence) return null;
     const seed = opponentPresence.avatarSeed || opponentPresence.id;
-    const style = (opponentPresence.avatarStyle as AvatarStyle) || "bottts-neutral";
+    const style =
+      (opponentPresence.avatarStyle as AvatarStyle) || "bottts-neutral";
     return {
       name: opponentPresence.name || `Player ${expectedOpponentRole}`,
       avatarUrl: getAvatarUrl(style, seed),
@@ -162,8 +168,14 @@ export function useRoomRealtime({
 
       if (existingPeer && existingPeer.role) {
         // There is already a player in the room: give me the opposite role
-        const oppositeRole = existingPeer.role === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
-        if (myRoleRef.current !== oppositeRole && myRoleRef.current !== PlayerRole.SPECTATOR) {
+        const oppositeRole =
+          existingPeer.role === PlayerRole.HOST
+            ? PlayerRole.GUEST
+            : PlayerRole.HOST;
+        if (
+          myRoleRef.current !== oppositeRole &&
+          myRoleRef.current !== PlayerRole.SPECTATOR
+        ) {
           onRoleAssignedRef.current?.(oppositeRole);
           await channel.track({
             id: clientId,
@@ -190,23 +202,32 @@ export function useRoomRealtime({
 
         // Fast handshake role assignment on immediate join
         const otherPeer = incoming.find((p) => p.id !== clientId);
-        if (otherPeer && otherPeer.role && myRoleRef.current === otherPeer.role) {
-          const oppositeRole = otherPeer.role === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
+        if (
+          otherPeer &&
+          otherPeer.role &&
+          myRoleRef.current === otherPeer.role
+        ) {
+          const oppositeRole =
+            otherPeer.role === PlayerRole.HOST
+              ? PlayerRole.GUEST
+              : PlayerRole.HOST;
           onRoleAssignedRef.current?.(oppositeRole);
-          channel.track({
-            id: clientId,
-            role: oppositeRole,
-            joinedAt: Date.now(),
-            name: profileRef.current?.name,
-            avatarSeed: profileRef.current?.avatarSeed,
-            avatarStyle: profileRef.current?.avatarStyle,
-          }).catch(() => {});
+          channel
+            .track({
+              id: clientId,
+              role: oppositeRole,
+              joinedAt: Date.now(),
+              name: profileRef.current?.name,
+              avatarSeed: profileRef.current?.avatarSeed,
+              avatarStyle: profileRef.current?.avatarStyle,
+            })
+            .catch(() => {});
         }
       })
       .on("presence", { event: "leave" }, ({ leftPresences }) => {
         if (!active) return;
         const leftIds = new Set(
-          (leftPresences as unknown as PlayerPresence[]).map((peer) => peer.id)
+          (leftPresences as unknown as PlayerPresence[]).map((peer) => peer.id),
         );
         setPeers((prev) => prev.filter((peer) => !leftIds.has(peer.id)));
       })
@@ -218,7 +239,11 @@ export function useRoomRealtime({
         }
       })
       .subscribe(async (status, err) => {
-        console.log(`[Realtime] Subscription status for ${channelName}:`, status, err || "");
+        console.log(
+          `[Realtime] Subscription status for ${channelName}:`,
+          status,
+          err || "",
+        );
         if (status === "SUBSCRIBED") {
           setIsChannelReady(true);
           await channel.track({
@@ -231,7 +256,9 @@ export function useRoomRealtime({
           });
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           // Attempt graceful re-subscribe on connection failure
-          console.warn(`[Realtime] Socket issue (${status}). Retrying subscription...`);
+          console.warn(
+            `[Realtime] Socket issue (${status}). Retrying subscription...`,
+          );
           setTimeout(() => {
             if (active && channelRef.current) {
               channelRef.current.subscribe();
@@ -261,7 +288,7 @@ export function useRoomRealtime({
         console.log("[Realtime] Send response status:", resp);
       }
     },
-    [isConfigured]
+    [isConfigured],
   );
 
   return {

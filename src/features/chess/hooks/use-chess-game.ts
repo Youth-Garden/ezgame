@@ -6,8 +6,15 @@ import { sounds } from "@/shared/lib/sound-effects";
 import { GameWinner, PlayerRole, RealtimeEventType } from "@/shared/types/room";
 import { type UseGameEngineParams } from "@/shared/types/engine";
 import { usePortal } from "@/shared/components/portal";
-import { ChessPieceColor, ChessPieceType, type ChessMovePayload } from "../types";
-import { PawnPromotionDialog, type PawnPromotionDialogData } from "../components/pawn-promotion-dialog";
+import {
+  ChessPieceColor,
+  ChessPieceType,
+  type ChessMovePayload,
+} from "../types";
+import {
+  PawnPromotionDialog,
+  type PawnPromotionDialogData,
+} from "../components/pawn-promotion-dialog";
 
 export type UseChessGameProps = UseGameEngineParams<GameWinner>;
 
@@ -21,17 +28,23 @@ export function useChessGame({
   const [, setTick] = useState(0);
   const rerender = useCallback(() => setTick((t) => t + 1), []);
 
-  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(PlayerRole.X);
+  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(
+    PlayerRole.X,
+  );
   const [winner, setWinner] = useState<GameWinner | null>(null);
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
-  const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(null);
+  const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(
+    null,
+  );
   const [capturedWhite, setCapturedWhite] = useState<ChessPieceType[]>([]);
   const [capturedBlack, setCapturedBlack] = useState<ChessPieceType[]>([]);
 
-  const [presentPromotionDialog] = usePortal<PawnPromotionDialogData>(PawnPromotionDialog);
+  const [presentPromotionDialog] =
+    usePortal<PawnPromotionDialogData>(PawnPromotionDialog);
 
   // My chess color: X is White (first to move), O is Black
-  const myColor = myRole === PlayerRole.X ? ChessPieceColor.WHITE : ChessPieceColor.BLACK;
+  const myColor =
+    myRole === PlayerRole.X ? ChessPieceColor.WHITE : ChessPieceColor.BLACK;
   const isMyTurn = currentTurn === myRole && !winner;
 
   // Board representation from chess.js
@@ -67,7 +80,10 @@ export function useChessGame({
 
   // Calculate captured pieces by counting pieces missing from initial set
   const updateCapturedPieces = useCallback(() => {
-    const initialCounts: Record<ChessPieceColor, Record<ChessPieceType, number>> = {
+    const initialCounts: Record<
+      ChessPieceColor,
+      Record<ChessPieceType, number>
+    > = {
       [ChessPieceColor.WHITE]: { p: 8, n: 2, b: 2, r: 2, q: 1, k: 1 },
       [ChessPieceColor.BLACK]: { p: 8, n: 2, b: 2, r: 2, q: 1, k: 1 },
     };
@@ -75,7 +91,9 @@ export function useChessGame({
     for (const row of chess.board()) {
       for (const piece of row) {
         if (piece) {
-          initialCounts[piece.color as ChessPieceColor][piece.type as ChessPieceType]--;
+          initialCounts[piece.color as ChessPieceColor][
+            piece.type as ChessPieceType
+          ]--;
         }
       }
     }
@@ -83,12 +101,16 @@ export function useChessGame({
     const whiteCap: ChessPieceType[] = [];
     const blackCap: ChessPieceType[] = [];
 
-    (Object.keys(initialCounts[ChessPieceColor.WHITE]) as ChessPieceType[]).forEach((type) => {
+    (
+      Object.keys(initialCounts[ChessPieceColor.WHITE]) as ChessPieceType[]
+    ).forEach((type) => {
       const missing = initialCounts[ChessPieceColor.WHITE][type];
       for (let i = 0; i < missing; i++) whiteCap.push(type);
     });
 
-    (Object.keys(initialCounts[ChessPieceColor.BLACK]) as ChessPieceType[]).forEach((type) => {
+    (
+      Object.keys(initialCounts[ChessPieceColor.BLACK]) as ChessPieceType[]
+    ).forEach((type) => {
       const missing = initialCounts[ChessPieceColor.BLACK][type];
       for (let i = 0; i < missing; i++) blackCap.push(type);
     });
@@ -102,7 +124,8 @@ export function useChessGame({
     if (chess.isCheckmate()) {
       // The side whose turn it is has been checkmated
       const losingRole = chess.turn() === "w" ? PlayerRole.X : PlayerRole.O;
-      const winningRole = losingRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+      const winningRole =
+        losingRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
       setWinner(winningRole);
       onShowResultDialog(winningRole);
       sounds.playWinFanfare();
@@ -171,7 +194,7 @@ export function useChessGame({
         return false;
       }
     },
-    [chess, updateCapturedPieces, rerender, sendEvent, myRole, checkGameOver]
+    [chess, updateCapturedPieces, rerender, sendEvent, myRole, checkGameOver],
   );
 
   // Handle square clicks on the board
@@ -197,7 +220,10 @@ export function useChessGame({
         }
 
         // Check if destination is valid
-        const moveCandidates = chess.moves({ square: selectedSquare, verbose: true });
+        const moveCandidates = chess.moves({
+          square: selectedSquare,
+          verbose: true,
+        });
         const targetMove = moveCandidates.find((m) => m.to === square);
 
         if (targetMove) {
@@ -213,8 +239,12 @@ export function useChessGame({
               color: myColor,
               onSelect: (promotionPiece) => {
                 executeMove(
-                  { from: selectedSquare, to: square, promotion: promotionPiece },
-                  true
+                  {
+                    from: selectedSquare,
+                    to: square,
+                    promotion: promotionPiece,
+                  },
+                  true,
                 );
               },
             });
@@ -236,14 +266,23 @@ export function useChessGame({
         sounds.playClick();
       }
     },
-    [isMyTurn, winner, chess, selectedSquare, myColor, executeMove, presentPromotionDialog]
+    [
+      isMyTurn,
+      winner,
+      chess,
+      selectedSquare,
+      myColor,
+      executeMove,
+      presentPromotionDialog,
+    ],
   );
 
   // Pass turn timeout
   const passTurnTimeout = useCallback(
     async (timedOutPlayer: PlayerRole) => {
       if (winner) return;
-      const nextTurn = timedOutPlayer === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+      const nextTurn =
+        timedOutPlayer === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
       setCurrentTurn(nextTurn);
       sounds.playTimerWarning();
 
@@ -258,7 +297,7 @@ export function useChessGame({
         });
       }
     },
-    [winner, myRole, sendEvent]
+    [winner, myRole, sendEvent],
   );
 
   // Reset game for rematch
@@ -274,7 +313,7 @@ export function useChessGame({
       onDismissResultDialog?.();
       rerender();
     },
-    [chess, onDismissResultDialog, rerender]
+    [chess, onDismissResultDialog, rerender],
   );
 
   return {

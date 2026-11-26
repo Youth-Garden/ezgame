@@ -66,7 +66,7 @@ export function OpenEffect({
       }}
       className={cn(
         "relative w-full overflow-hidden transition-[height] ease-[cubic-bezier(0.16,1,0.3,1)]",
-        className
+        className,
       )}
     >
       <div
@@ -79,4 +79,3 @@ export function OpenEffect({
     </div>
   );
 }
-

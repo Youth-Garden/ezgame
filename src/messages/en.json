@@ -72,6 +72,13 @@
       "players": "2 Players",
       "tag": "BOARD"
     },
+    "werewolf": {
+      "title": "WEREWOLF",
+      "badge": "6-12P",
+      "description": "Night deception and daytime village deduction.",
+      "players": "6-12 Players",
+      "tag": "SOCIAL"
+    },
     "chess": {
       "title": "CHESS",
       "badge": "8x8",
@@ -108,6 +115,119 @@
       "tag": "ENGLISH"
     }
   },
+  "werewolf": {
+    "phase": {
+      "lobby": "Lobby",
+      "nightDoctor": "Night — Doctor",
+      "nightWerewolf": "Night — Werewolves",
+      "nightSeer": "Night — Seer",
+      "dayDawn": "Dawn",
+      "dayVote": "Day — Vote",
+      "hunterShot": "Hunter's Shot",
+      "gameOver": "Game Over"
+    },
+    "role": {
+      "werewolf": {
+        "name": "Werewolf",
+        "desc": "Eliminate villagers at night and blend in during the day."
+      },
+      "seer": {
+        "name": "Seer",
+        "desc": "Inspect one living player each night to learn their alignment."
+      },
+      "doctor": {
+        "name": "Doctor",
+        "desc": "Protect one living player each night from werewolf attacks."
+      },
+      "hunter": {
+        "name": "Hunter",
+        "desc": "When you are eliminated, shoot one living player before you go."
+      },
+      "villager": {
+        "name": "Villager",
+        "desc": "Discuss clues by day and vote to eliminate werewolves."
+      },
+      "spectator": "Spectator"
+    },
+    "board": {
+      "round": "Round {round}",
+      "alive": "Alive",
+      "out": "Out",
+      "select": "Select",
+      "selected": "Selected",
+      "skip": "Skip",
+      "confirm": "Confirm",
+      "resolveVote": "Resolve Vote",
+      "doctorPrompt": "Choose someone to protect",
+      "werewolfPrompt": "Choose tonight's victim",
+      "seerPrompt": "Choose someone to inspect",
+      "votePrompt": "Vote to eliminate a suspect",
+      "hunterPrompt": "Choose someone to shoot"
+    },
+    "scoreboard": {
+      "role": "Role",
+      "alive": "Alive",
+      "winner": "Winner: {faction}",
+      "restart": "Restart"
+    },
+    "dialog": {
+      "close": "Close"
+    },
+    "play": {
+      "newMatch": "New Match",
+      "role": "Role",
+      "seerCheck": "Seer Check: {result}",
+      "roomNotFound": "Room {code} was not found.",
+      "roomNotWerewolf": "Room {code} is not a Werewolf room.",
+      "roomUnverified": "Could not verify room {code}.",
+      "syncing": "Syncing the game...",
+      "spectator": "You joined after the game started — you are watching as a spectator."
+    },
+    "win": {
+      "village": "Villagers win!",
+      "werewolf": "Werewolves win!"
+    },
+    "dawn": {
+      "eliminated": "Last night, {name} was eliminated.",
+      "safe": "Nobody died last night."
+    },
+    "hunter": {
+      "shotPrompt": "Hunter's revenge — shoot one living player!",
+      "shotResult": "{shooter} shot {target}."
+    },
+    "lobby": {
+      "waiting": "Waiting for players...",
+      "playersJoined": "{count} / {min} players joined",
+      "startGame": "Start Game",
+      "needMorePlayers": "Need at least {min} players to start",
+      "host": "Host",
+      "joining": "Connecting to the room...",
+      "offline": "Realtime is not configured, so multiplayer cannot start. Check the Supabase setup."
+    },
+    "error": {
+      "minPlayers": "Not enough players to start.",
+      "invalidActor": "It is not your turn to act.",
+      "roleMismatch": "Your role cannot do that now.",
+      "consecutiveProtect": "You cannot protect the same player two nights in a row.",
+      "invalidTarget": "That target is not valid.",
+      "invalidVote": "That vote is not valid.",
+      "invalidPhase": "That action is not possible in this phase."
+    },
+    "log": {
+      "nightStart": "Night falls on the village.",
+      "werewolfTurn": "The werewolves choose a victim.",
+      "seerTurn": "The Seer inspects a player.",
+      "nightEliminated": "{name} was found eliminated in the morning.",
+      "nightSafe": "The village wakes up safe.",
+      "dayVoteStart": "Daytime — discuss and vote.",
+      "doctorProtected": "The Doctor protected someone.",
+      "werewolfTargeted": "The werewolves targeted someone.",
+      "seerInspected": "The Seer inspected someone.",
+      "dayEliminated": "{name} was eliminated by the village vote.",
+      "dayTieNoElimination": "The vote tied — nobody was eliminated.",
+      "hunterShot": "The Hunter shot {name}."
+    }
+  },
   "modal": {
     "createTab": "Create Room",
     "joinTab": "Join Room",
@@ -126,7 +246,16 @@
     "connectErr": "Unable to connect to the server. Please try again.",
     "matchSettings": "Match Settings",
     "turnTimeLimit": "Turn Time Limit",
+    "timeoutRule": "Timeout Rule",
+    "timeoutDefeatTitle": "Instant Defeat",
+    "timeoutDefeatDesc": "Player who runs out of turn time loses immediately",
+    "timeoutPassDesc": "Player who runs out of turn time skips their turn",
+    "timeoutDefeatLocked": "Instant Defeat",
     "boardSize": "Board Size",
+    "ruleWerewolf": "Social Deduction",
+    "playerCount": "Players",
+    "nightTimeout": "Night action time",
+    "dayVoteTimeout": "Day vote time",
     "ruleStandard": "Standard Rules",
     "rule8Ball": "Standard 8-Ball",
     "ruleXiangqi": "Standard 9x10 Board",
@@ -220,6 +349,7 @@
     "gameRules": "Rules & Guide",
     "roomActions": "Room Actions",
     "fullScreen": "Full Screen",
+    "exitFullScreen": "Exit Full Screen",
     "clickToCopyCode": "Click to copy room code",
     "offline": "Offline",
     "checkAlert": "⚡ CHECK!",
@@ -294,6 +424,51 @@
     "cancel": "Cancel",
     "menuTitle": "Profile",
     "editProfile": "Edit Profile",
+    "installApp": "Install App",
+    "pwaGuideTitle": "Install EzGame",
+    "pwaGotIt": "Got It",
+    "pwaTabIos": "iOS",
+    "pwaTabAndroid": "Android",
+    "pwaTabDesktop": "Desktop",
+    "pwaIosStep1": "Tap the Share button in Safari",
+    "pwaIosStep2": "Select \"Add to Home Screen\"",
+    "pwaIosStep3": "Tap \"Add\" to launch EzGame from your Home Screen",
+    "pwaAndroidStep1": "Tap the three-dot menu button in your browser",
+    "pwaAndroidStep2": "Select \"Install app\" or \"Add to Home screen\"",
+    "pwaAndroidStep3": "Confirm to launch EzGame like a standalone app",
+    "pwaDesktopStep1": "Look for the Install icon on the browser address bar",
+    "pwaDesktopStep2": "Click \"Install\" in the browser prompt",
+    "pwaDesktopStep3": "Open EzGame anytime from your app window",
+    "pwaMockupShare": "Share",
+    "pwaMockupAddHome": "Add to Home Screen",
+    "pwaMockupBrowserMenu": "Menu",
+    "pwaMockupInstallApp": "Install App",
+    "pwaMockupLaunch": "Launch",
+    "pwaGuideStep1": "Tap the Share button in your browser",
+    "pwaGuideStep2": "Select \"Add to Home Screen\"",
+    "pwaGuideStep3": "Enjoy full-screen gaming like a native app",
+    "pwaGotIt": "Got It",
+    "pwaTabIos": "iOS",
+    "pwaTabAndroid": "Android",
+    "pwaTabDesktop": "Desktop",
+    "pwaIosStep1": "Tap the Share button on the Safari toolbar",
+    "pwaIosStep2": "Tap \"Add to Home Screen\" and confirm Add",
+    "pwaIosStep3": "Launch EzGame from your Home Screen for a full-screen experience",
+    "pwaAndroidStep1": "Tap the three-dot menu icon in the top corner of your browser",
+    "pwaAndroidStep2": "Select \"Install app\" or \"Add to Home screen\"",
+    "pwaAndroidStep3": "Confirm installation and open EzGame directly from your home screen",
+    "pwaDesktopStep1": "Click the Install icon in the browser address bar",
+    "pwaDesktopStep2": "Click \"Install\" in the confirmation prompt",
+    "pwaDesktopStep3": "Play EzGame in a dedicated standalone window",
+    "pwaMockupShare": "Share",
+    "pwaMockupAddHome": "Home Screen",
+    "pwaMockupLaunch": "Launch",
+    "pwaMockupMenu": "Menu",
+    "pwaMockupInstallApp": "Install",
+    "pwaMockupAddressBar": "Address Bar",
+    "pwaMockupInstallConfirm": "Confirm",
+    "pwaMockupWindow": "App Window",
+    "downloadAvatar": "Download Avatar",
     "quickRandomAvatar": "Quick Random Avatar"
   },
   "rules": {

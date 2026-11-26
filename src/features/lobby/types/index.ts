@@ -17,4 +17,5 @@ export interface GameMetadata {
 export interface GameRoomModalData {
   gameType: GameType;
   gameTitle: string;
+  initialTab?: "create" | "join";
 }

@@ -7,11 +7,16 @@ import { Badge } from "@/shared/components/ui/badge";
 import { PlayerRole } from "@/shared/types/room";
 import { type BaseGameScoreboardProps } from "@/shared/types/scoreboard";
 import { AnimalColor, AnimalType } from "../types";
-import { ANIMAL_NAMES_VI, ANIMAL_SVG_PATHS } from "../utils/animal-chess-rules";
+import {
+  ANIMAL_NAME_KEYS,
+  ANIMAL_SVG_PATHS,
+} from "../utils/animal-chess-rules";
 
-export interface AnimalChessScoreboardProps extends BaseGameScoreboardProps<PlayerRole.X | PlayerRole.O> {
+export interface AnimalChessScoreboardProps extends BaseGameScoreboardProps<
+  PlayerRole.X | PlayerRole.O
+> {
   capturedByBlue: AnimalType[]; // Captured from Red
-  capturedByRed: AnimalType[];  // Captured from Blue
+  capturedByRed: AnimalType[]; // Captured from Blue
 }
 
 function CapturedAnimalsList({
@@ -21,29 +26,34 @@ function CapturedAnimalsList({
   pieces: AnimalType[];
   color: AnimalColor;
 }) {
+  const t = useTranslations("game");
+
   if (pieces.length === 0) return null;
 
   return (
     <div className="flex items-center gap-1 overflow-hidden max-w-[85px] xs:max-w-[100px] sm:max-w-[130px]">
-      {pieces.slice(-5).map((type, idx) => (
-        <div
-          key={idx}
-          className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full p-0.5 shrink-0 shadow-xs ${
-            color === AnimalColor.BLUE
-              ? "bg-sky-500/80 ring-1 ring-sky-300"
-              : "bg-rose-500/80 ring-1 ring-rose-300"
-          }`}
-          title={ANIMAL_NAMES_VI[type]}
-        >
-          <Image
-            src={ANIMAL_SVG_PATHS[type]}
-            alt={ANIMAL_NAMES_VI[type]}
-            width={16}
-            height={16}
-            className="w-full h-full object-contain pointer-events-none"
-          />
-        </div>
-      ))}
+      {pieces.slice(-5).map((type, idx) => {
+        const localizedName = t(ANIMAL_NAME_KEYS[type]);
+        return (
+          <div
+            key={idx}
+            className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full p-0.5 shrink-0 shadow-xs ${
+              color === AnimalColor.BLUE
+                ? "bg-sky-500/80 ring-1 ring-sky-300"
+                : "bg-rose-500/80 ring-1 ring-rose-300"
+            }`}
+            title={localizedName}
+          >
+            <Image
+              src={ANIMAL_SVG_PATHS[type]}
+              alt={localizedName}
+              width={16}
+              height={16}
+              className="w-full h-full object-contain pointer-events-none"
+            />
+          </div>
+        );
+      })}
       {pieces.length > 5 && (
         <span className="text-[10px] font-black text-muted-foreground ml-0.5">
           +{pieces.length - 5}
@@ -95,7 +105,12 @@ export function AnimalChessScoreboard({
         size="sm"
         timer={
           !isGameFinished
-            ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 30 }
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 30,
+              }
             : undefined
         }
         badge={
@@ -144,7 +159,12 @@ export function AnimalChessScoreboard({
         size="sm"
         timer={
           !isGameFinished
-            ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 30 }
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 30,
+              }
             : undefined
         }
         badge={

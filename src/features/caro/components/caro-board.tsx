@@ -45,9 +45,7 @@ export function CaroBoard({
         }}
       >
         {/* Recessed Inner Grid Stage with seamless wood grain surface */}
-        <div
-          className="p-1 sm:p-1.5 rounded-2xl border-2 border-[#A67848] shadow-[inset_0_3px_8px_rgba(0,0,0,0.3)] flex flex-col items-center overflow-hidden relative"
-        >
+        <div className="p-1 sm:p-1.5 rounded-2xl border-2 border-[#A67848] shadow-[inset_0_3px_8px_rgba(0,0,0,0.3)] flex flex-col items-center overflow-hidden relative">
           {/* Subtle warm wash overlay to give depth and enhance wood contrast */}
           <div className="absolute inset-0 bg-[#F5E6CC]/45 dark:bg-[#1E1915]/65 pointer-events-none" />
 
@@ -56,7 +54,9 @@ export function CaroBoard({
             {board.map((row, rowIndex) => (
               <div key={rowIndex} className="flex items-center">
                 {/* Row of Cells */}
-                <div className={`flex ${rowIndex === 0 ? "border-t border-[#A67848]/40" : ""}`}>
+                <div
+                  className={`flex ${rowIndex === 0 ? "border-t border-[#A67848]/40" : ""}`}
+                >
                   {row.map((cellValue, colIndex) => {
                     const isLast =
                       lastMove?.[0] === rowIndex && lastMove?.[1] === colIndex;
@@ -65,11 +65,14 @@ export function CaroBoard({
                     return (
                       <div
                         key={`${rowIndex}-${colIndex}`}
-                        className={colIndex === 0 ? "border-l border-[#A67848]/40" : ""}
+                        className={
+                          colIndex === 0 ? "border-l border-[#A67848]/40" : ""
+                        }
                       >
                         <CaroCell
                           row={rowIndex}
                           col={colIndex}
+                          totalSize={board.length}
                           value={cellValue}
                           isLastMove={isLast}
                           isWinningCell={isWin}

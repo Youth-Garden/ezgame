@@ -14,7 +14,7 @@ export const PortalRenderer = () => {
   const isClient = useSyncExternalStore(
     emptySubscribe,
     () => true,
-    () => false
+    () => false,
   );
 
   const isAnyOpen = portals.some((p) => p.isOpen);
@@ -55,7 +55,9 @@ export const PortalRenderer = () => {
   const backdropZIndex = 50 + activeBackdropIndex * 10;
 
   const handleBackdropPress = () => {
-    const topPortal = [...portals].reverse().find((p) => !p.disableBackdrop && p.isOpen);
+    const topPortal = [...portals]
+      .reverse()
+      .find((p) => !p.disableBackdrop && p.isOpen);
     if (topPortal && !topPortal.disableCloseByBackdrop) {
       if (topPortal.onDismiss) {
         topPortal.onDismiss();
@@ -88,18 +90,22 @@ export const PortalRenderer = () => {
             style={{ zIndex: contentZIndex }}
             className="absolute inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none"
           >
-            <div className="pointer-events-auto w-full sm:w-auto flex justify-center">
+            <div className="pointer-events-auto w-full sm:w-auto h-full sm:h-auto flex justify-center items-end sm:items-center">
               <Component
                 id={instance.id}
                 data={instance.data}
                 isOpen={instance.isOpen}
-                onDismiss={instance.onDismiss ? instance.onDismiss : () => onDismiss(instance.id)}
+                onDismiss={
+                  instance.onDismiss
+                    ? instance.onDismiss
+                    : () => onDismiss(instance.id)
+                }
               />
             </div>
           </div>
         );
       })}
     </div>,
-    document.body
+    document.body,
   );
 };

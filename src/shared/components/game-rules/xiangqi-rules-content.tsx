@@ -23,8 +23,12 @@ export function XiangqiRulesContent() {
               interactive={false}
             />
             <div className="text-[11px] leading-snug">
-              <strong className="text-foreground block">{tRules("xiangqiGeneral")}</strong>
-              <span className="text-muted-foreground">{tRules("xiangqiGeneralDesc")}</span>
+              <strong className="text-foreground block">
+                {tRules("xiangqiGeneral")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("xiangqiGeneralDesc")}
+              </span>
             </div>
           </div>
 
@@ -36,8 +40,12 @@ export function XiangqiRulesContent() {
               interactive={false}
             />
             <div className="text-[11px] leading-snug">
-              <strong className="text-foreground block">{tRules("xiangqiAdvisor")}</strong>
-              <span className="text-muted-foreground">{tRules("xiangqiAdvisorDesc")}</span>
+              <strong className="text-foreground block">
+                {tRules("xiangqiAdvisor")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("xiangqiAdvisorDesc")}
+              </span>
             </div>
           </div>
 
@@ -49,8 +57,12 @@ export function XiangqiRulesContent() {
               interactive={false}
             />
             <div className="text-[11px] leading-snug">
-              <strong className="text-foreground block">{tRules("xiangqiElephant")}</strong>
-              <span className="text-muted-foreground">{tRules("xiangqiElephantDesc")}</span>
+              <strong className="text-foreground block">
+                {tRules("xiangqiElephant")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("xiangqiElephantDesc")}
+              </span>
             </div>
           </div>
 
@@ -62,8 +74,12 @@ export function XiangqiRulesContent() {
               interactive={false}
             />
             <div className="text-[11px] leading-snug">
-              <strong className="text-foreground block">{tRules("xiangqiHorse")}</strong>
-              <span className="text-muted-foreground">{tRules("xiangqiHorseDesc")}</span>
+              <strong className="text-foreground block">
+                {tRules("xiangqiHorse")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("xiangqiHorseDesc")}
+              </span>
             </div>
           </div>
 
@@ -75,8 +91,12 @@ export function XiangqiRulesContent() {
               interactive={false}
             />
             <div className="text-[11px] leading-snug">
-              <strong className="text-foreground block">{tRules("xiangqiChariot")}</strong>
-              <span className="text-muted-foreground">{tRules("xiangqiChariotDesc")}</span>
+              <strong className="text-foreground block">
+                {tRules("xiangqiChariot")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("xiangqiChariotDesc")}
+              </span>
             </div>
           </div>
 
@@ -88,8 +108,12 @@ export function XiangqiRulesContent() {
               interactive={false}
             />
             <div className="text-[11px] leading-snug">
-              <strong className="text-foreground block">{tRules("xiangqiCannon")}</strong>
-              <span className="text-muted-foreground">{tRules("xiangqiCannonDesc")}</span>
+              <strong className="text-foreground block">
+                {tRules("xiangqiCannon")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("xiangqiCannonDesc")}
+              </span>
             </div>
           </div>
 
@@ -101,8 +125,12 @@ export function XiangqiRulesContent() {
               interactive={false}
             />
             <div className="text-[11px] leading-snug">
-              <strong className="text-foreground block">{tRules("xiangqiSoldier")}</strong>
-              <span className="text-muted-foreground">{tRules("xiangqiSoldierDesc")}</span>
+              <strong className="text-foreground block">
+                {tRules("xiangqiSoldier")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("xiangqiSoldierDesc")}
+              </span>
             </div>
           </div>
         </div>
@@ -115,13 +143,22 @@ export function XiangqiRulesContent() {
         </div>
         <ul className="space-y-1.5 pl-4 list-disc text-xs text-muted-foreground leading-relaxed">
           <li>
-            <strong className="text-foreground">{tRules("xiangqiCheckmateTitle")}</strong> {tRules("xiangqiCheckmateDesc")}
+            <strong className="text-foreground">
+              {tRules("xiangqiCheckmateTitle")}
+            </strong>{" "}
+            {tRules("xiangqiCheckmateDesc")}
           </li>
           <li>
-            <strong className="text-foreground">{tRules("xiangqiStalemateTitle")}</strong> {tRules("xiangqiStalemateDesc")}
+            <strong className="text-foreground">
+              {tRules("xiangqiStalemateTitle")}
+            </strong>{" "}
+            {tRules("xiangqiStalemateDesc")}
           </li>
           <li>
-            <strong className="text-foreground">{tRules("xiangqiFlyingTitle")}</strong> {tRules("xiangqiFlyingDesc")}
+            <strong className="text-foreground">
+              {tRules("xiangqiFlyingTitle")}
+            </strong>{" "}
+            {tRules("xiangqiFlyingDesc")}
           </li>
         </ul>
       </div>

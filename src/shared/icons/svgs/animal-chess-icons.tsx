@@ -48,7 +48,14 @@ export function AnimalChessGrassTuftIcon({
           opacity="0.75"
         />
         {/* Small ground shadow */}
-        <ellipse cx="12" cy="18.5" rx="5" ry="1" fill="#204010" opacity="0.25" />
+        <ellipse
+          cx="12"
+          cy="18.5"
+          rx="5"
+          ry="1"
+          fill="#204010"
+          opacity="0.25"
+        />
       </svg>
     );
   }
@@ -117,22 +124,29 @@ export function AnimalChessGrassTuftIcon({
         fill="#72B23B"
         opacity="0.75"
       />
-      <ellipse cx="12" cy="18.5" rx="5.5" ry="1" fill="#204010" opacity="0.25" />
+      <ellipse
+        cx="12"
+        cy="18.5"
+        rx="5.5"
+        ry="1"
+        fill="#204010"
+        opacity="0.25"
+      />
     </svg>
   );
 }
 
-export const AnimalChessGrassTuft0 = (props: SVGProps<SVGSVGElement> & { size?: number | string }) => (
-  <AnimalChessGrassTuftIcon variant={0} {...props} />
-);
+export const AnimalChessGrassTuft0 = (
+  props: SVGProps<SVGSVGElement> & { size?: number | string },
+) => <AnimalChessGrassTuftIcon variant={0} {...props} />;
 
-export const AnimalChessGrassTuft1 = (props: SVGProps<SVGSVGElement> & { size?: number | string }) => (
-  <AnimalChessGrassTuftIcon variant={1} {...props} />
-);
+export const AnimalChessGrassTuft1 = (
+  props: SVGProps<SVGSVGElement> & { size?: number | string },
+) => <AnimalChessGrassTuftIcon variant={1} {...props} />;
 
-export const AnimalChessGrassTuft2 = (props: SVGProps<SVGSVGElement> & { size?: number | string }) => (
-  <AnimalChessGrassTuftIcon variant={2} {...props} />
-);
+export const AnimalChessGrassTuft2 = (
+  props: SVGProps<SVGSVGElement> & { size?: number | string },
+) => <AnimalChessGrassTuftIcon variant={2} {...props} />;
 
 export type PebbleVariant = 0 | 1 | 2;
 
@@ -163,8 +177,22 @@ export function AnimalChessPebblesIcon({
         className={className}
         {...props}
       >
-        <ellipse cx="8.5" cy="11.5" rx="6" ry="2.2" fill="#1e360f" opacity="0.25" />
-        <ellipse cx="17" cy="12" rx="3.5" ry="1.4" fill="#1e360f" opacity="0.2" />
+        <ellipse
+          cx="8.5"
+          cy="11.5"
+          rx="6"
+          ry="2.2"
+          fill="#1e360f"
+          opacity="0.25"
+        />
+        <ellipse
+          cx="17"
+          cy="12"
+          rx="3.5"
+          ry="1.4"
+          fill="#1e360f"
+          opacity="0.2"
+        />
 
         <path
           d="M3.5 10C2.5 7.5 5 4.5 9 5C13 5.5 14.5 8 13.5 10.5C12.5 12 5 12 3.5 10Z"
@@ -180,7 +208,14 @@ export function AnimalChessPebblesIcon({
           d="M14.5 11C14 9.5 15.5 8 17.5 8.2C19.5 8.5 20 10 19.5 11.2C19 12 15 12 14.5 11Z"
           fill="#C4B190"
         />
-        <ellipse cx="17" cy="9.2" rx="1.2" ry="0.6" fill="#FFFDF8" opacity="0.5" />
+        <ellipse
+          cx="17"
+          cy="9.2"
+          rx="1.2"
+          ry="0.6"
+          fill="#FFFDF8"
+          opacity="0.5"
+        />
       </svg>
     );
   }
@@ -198,7 +233,14 @@ export function AnimalChessPebblesIcon({
         {...props}
       >
         <ellipse cx="6" cy="10" rx="4" ry="1.6" fill="#1e360f" opacity="0.22" />
-        <ellipse cx="14" cy="9.5" rx="3.5" ry="1.4" fill="#1e360f" opacity="0.18" />
+        <ellipse
+          cx="14"
+          cy="9.5"
+          rx="3.5"
+          ry="1.4"
+          fill="#1e360f"
+          opacity="0.18"
+        />
 
         <path
           d="M2.5 9C2 7 3.8 5.2 6.5 5.5C9.2 5.8 9.8 7.6 9 9.2C8 10.2 3.5 10.2 2.5 9Z"
@@ -231,7 +273,14 @@ export function AnimalChessPebblesIcon({
       className={className}
       {...props}
     >
-      <ellipse cx="11" cy="11.5" rx="7.5" ry="2.6" fill="#1e360f" opacity="0.26" />
+      <ellipse
+        cx="11"
+        cy="11.5"
+        rx="7.5"
+        ry="2.6"
+        fill="#1e360f"
+        opacity="0.26"
+      />
 
       <path
         d="M4 10C2.8 7 5.5 4 11 4.2C16.5 4.5 18.5 7.2 17.5 10.2C16.5 12.2 6 12.2 4 10Z"
@@ -251,14 +300,14 @@ export function AnimalChessPebblesIcon({
   );
 }
 
-export const AnimalChessPebbles0 = (props: SVGProps<SVGSVGElement> & { size?: number | string }) => (
-  <AnimalChessPebblesIcon variant={0} {...props} />
-);
+export const AnimalChessPebbles0 = (
+  props: SVGProps<SVGSVGElement> & { size?: number | string },
+) => <AnimalChessPebblesIcon variant={0} {...props} />;
 
-export const AnimalChessPebbles1 = (props: SVGProps<SVGSVGElement> & { size?: number | string }) => (
-  <AnimalChessPebblesIcon variant={1} {...props} />
-);
+export const AnimalChessPebbles1 = (
+  props: SVGProps<SVGSVGElement> & { size?: number | string },
+) => <AnimalChessPebblesIcon variant={1} {...props} />;
 
-export const AnimalChessPebbles2 = (props: SVGProps<SVGSVGElement> & { size?: number | string }) => (
-  <AnimalChessPebblesIcon variant={2} {...props} />
-);
+export const AnimalChessPebbles2 = (
+  props: SVGProps<SVGSVGElement> & { size?: number | string },
+) => <AnimalChessPebblesIcon variant={2} {...props} />;

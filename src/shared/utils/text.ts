@@ -20,7 +20,10 @@ export function normalizeSearchText(input: string): string {
  * Checks whether the target string matches the search query,
  * supporting both exact substring matching and accent-stripped fuzzy matching.
  */
-export function matchesSearch(target: string | undefined | null, query: string): boolean {
+export function matchesSearch(
+  target: string | undefined | null,
+  query: string,
+): boolean {
   if (!query) return true;
   if (!target) return false;
 
@@ -28,7 +31,10 @@ export function matchesSearch(target: string | undefined | null, query: string):
   const normalizedQuery = normalizeSearchText(query);
 
   return (
-    target.normalize("NFC").toLowerCase().includes(query.normalize("NFC").toLowerCase()) ||
+    target
+      .normalize("NFC")
+      .toLowerCase()
+      .includes(query.normalize("NFC").toLowerCase()) ||
     normalizedTarget.includes(normalizedQuery)
   );
 }

@@ -73,7 +73,7 @@ export function Avatar({
         className={cn(
           "group/avatar relative flex shrink-0 rounded-full overflow-hidden select-none bg-muted items-center justify-center transition-all",
           sizeClasses[size],
-          className
+          className,
         )}
         {...props}
       >
@@ -87,7 +87,10 @@ export function Avatar({
   );
 }
 
-export interface AvatarImageProps extends Omit<React.ComponentProps<typeof Image>, "alt"> {
+export interface AvatarImageProps extends Omit<
+  React.ComponentProps<typeof Image>,
+  "alt"
+> {
   alt?: string;
 }
 
@@ -119,7 +122,10 @@ export function AvatarImage({
         setHasError(true);
         setIsLoaded(false);
       }}
-      className={cn("aspect-square h-full w-full object-cover rounded-2xl", className)}
+      className={cn(
+        "aspect-square h-full w-full object-cover rounded-2xl",
+        className,
+      )}
       unoptimized
       {...props}
     />
@@ -145,7 +151,7 @@ export function AvatarFallback({
       data-slot="avatar-fallback"
       className={cn(
         "flex h-full w-full items-center justify-center font-bold text-foreground uppercase select-none",
-        className
+        className,
       )}
       {...props}
     >
@@ -165,7 +171,7 @@ export function AvatarBadge({ className, ...props }: AvatarBadgeProps) {
         "group-data-[size=sm]/avatar:w-2 group-data-[size=sm]/avatar:h-2",
         "group-data-[size=default]/avatar:w-2.5 group-data-[size=default]/avatar:h-2.5",
         "group-data-[size=lg]/avatar:w-3.5 group-data-[size=lg]/avatar:h-3.5",
-        className
+        className,
       )}
       {...props}
     />
@@ -180,7 +186,7 @@ export function AvatarGroup({ className, ...props }: AvatarGroupProps) {
       data-slot="avatar-group"
       className={cn(
         "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
-        className
+        className,
       )}
       {...props}
     />

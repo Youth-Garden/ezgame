@@ -62,6 +62,7 @@ jobs:
 ## 3. Strict Merge Gates
 
 A Pull Request cannot be merged if:
+
 1. `bunx tsc --noEmit` reports any error.
 2. ESLint reports unused imports or formatting violations.
 3. Any unit test under `src/**/__tests__` or `src/**/*.test.ts` fails.

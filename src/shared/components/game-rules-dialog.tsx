@@ -6,7 +6,6 @@ import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { GameType } from "@/shared/types/room";
@@ -62,19 +61,24 @@ export function GameRulesDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
-      <DialogContent showCloseButton={true} className="sm:max-w-xl max-h-[85vh] overflow-y-auto">
-        <DialogHeader className="text-center sm:text-center pb-1">
+      <DialogContent
+        showCloseButton={true}
+        className="sm:max-w-xl h-[88dvh] sm:h-auto max-h-[88dvh] p-0 overflow-hidden flex flex-col"
+      >
+        {/* Fixed Header */}
+        <div className="shrink-0 px-6 pt-5 pb-3 border-b border-border/40 relative pr-12">
           <DialogTitle className="text-base sm:text-lg font-black tracking-tight text-center">
             {gameTitle}
           </DialogTitle>
-        </DialogHeader>
+        </div>
 
-        <div className="py-2 space-y-4">
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
           {renderContent()}
         </div>
 
-        {/* Close Button */}
-        <div className="flex justify-end pt-2">
+        {/* Fixed Footer */}
+        <div className="shrink-0 px-6 py-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-border/40 bg-card z-10 flex justify-end">
           <Button
             variant="default"
             size="sm"

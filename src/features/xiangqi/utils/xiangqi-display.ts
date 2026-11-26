@@ -6,7 +6,10 @@ export interface PieceDisplayInfo {
   englishName: string;
 }
 
-export function getPieceDisplay(type: XiangqiPieceType, color: XiangqiColor): PieceDisplayInfo {
+export function getPieceDisplay(
+  type: XiangqiPieceType,
+  color: XiangqiColor,
+): PieceDisplayInfo {
   const isRed = color === XiangqiColor.RED;
 
   switch (type) {

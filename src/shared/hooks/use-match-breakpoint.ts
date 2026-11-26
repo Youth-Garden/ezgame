@@ -18,7 +18,7 @@ export function useMediaQuery(query: string): boolean {
         matchMedia.removeEventListener("change", callback);
       };
     },
-    [query]
+    [query],
   );
 
   const getSnapshot = () => {
@@ -45,7 +45,7 @@ export function useIsDesktop(): boolean {
  */
 export function useIsTablet(): boolean {
   return useMediaQuery(
-    `(min-width: ${BREAKPOINTS.mobile}px) and (max-width: ${BREAKPOINTS.tablet - 1}px)`
+    `(min-width: ${BREAKPOINTS.mobile}px) and (max-width: ${BREAKPOINTS.tablet - 1}px)`,
   );
 }
 
@@ -59,7 +59,9 @@ export function useIsMobile(): boolean {
 /**
  * Hook to check if viewport matches a specific Tailwind breakpoint
  */
-export function useMatchBreakpoint(breakpoint: keyof typeof BREAKPOINTS): boolean {
+export function useMatchBreakpoint(
+  breakpoint: keyof typeof BREAKPOINTS,
+): boolean {
   const minWidth = BREAKPOINTS[breakpoint];
   return useMediaQuery(`(min-width: ${minWidth}px)`);
 }

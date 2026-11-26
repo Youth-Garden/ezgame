@@ -24,7 +24,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       id,
       ...props
     },
-    ref
+    ref,
   ) => {
     const generatedId = React.useId();
     const inputId = id || generatedId;
@@ -44,9 +44,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           className={cn(
             "w-full bg-secondary text-foreground placeholder:text-muted-foreground/60 placeholder:font-normal outline-none border-none focus:ring-1.5 focus:ring-primary transition-all font-normal",
             sizeStyles[inputSize],
-            rightElement && "pr-11",
+            rightElement && !className?.includes("pr-") && "pr-11",
             error && "focus:ring-destructive text-destructive",
-            className
+            className,
           )}
           {...props}
         />
@@ -80,7 +80,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
 Input.displayName = "Input";

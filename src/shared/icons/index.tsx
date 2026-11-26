@@ -24,7 +24,9 @@ export function Icons({ name, size = 16, className, ...props }: IconsProps) {
   // 2. Dynamic Lucide fallback via PascalCase conversion
   if (!Component) {
     const pascalName = toPascalCase(name);
-    const LucideComp = (LucideIcons as unknown as Record<string, IconComponent>)[pascalName];
+    const LucideComp = (
+      LucideIcons as unknown as Record<string, IconComponent>
+    )[pascalName];
     if (LucideComp) {
       Component = LucideComp;
     }
@@ -33,18 +35,15 @@ export function Icons({ name, size = 16, className, ...props }: IconsProps) {
   // 3. Safety warning if not found
   if (!Component) {
     if (process.env.NODE_ENV !== "production") {
-      console.warn(`Icons: Icon "${name}" not found in registry or lucide-react.`);
+      console.warn(
+        `Icons: Icon "${name}" not found in registry or lucide-react.`,
+      );
     }
     return null;
   }
 
   return (
-    <Component
-      width={size}
-      height={size}
-      className={className}
-      {...props}
-    />
+    <Component width={size} height={size} className={className} {...props} />
   );
 }
 

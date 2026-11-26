@@ -41,7 +41,7 @@ class SoundManager {
       osc.frequency.setValueAtTime(freq, ctx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(
         freq * 0.8,
-        ctx.currentTime + 0.08
+        ctx.currentTime + 0.08,
       );
 
       gain.gain.setValueAtTime(0.2, ctx.currentTime);
@@ -398,7 +398,9 @@ class SoundManager {
     this.playTimerTickSound();
   }
 
-  public play(name: "place" | "forbidden" | "click" | "move" | "win" | "lose" | string) {
+  public play(
+    name: "place" | "forbidden" | "click" | "move" | "win" | "lose" | string,
+  ) {
     if (!this.enabled) return;
     if (name === "place" || name === "move") {
       this.playPieceDropSound();

@@ -1,4 +1,10 @@
-import { AnimalColor, AnimalPiece, AnimalType, TerrainType, type Position } from "../types";
+import {
+  AnimalColor,
+  AnimalPiece,
+  AnimalType,
+  TerrainType,
+  type Position,
+} from "../types";
 
 export const BOARD_ROWS = 9;
 export const BOARD_COLS = 7;
@@ -23,6 +29,27 @@ export const ANIMAL_EMOJIS: Record<AnimalType, string> = {
   [AnimalType.TIGER]: "🐯",
   [AnimalType.LION]: "🦁",
   [AnimalType.ELEPHANT]: "🐘",
+};
+
+export type AnimalNameKey =
+  | "animalRat"
+  | "animalCat"
+  | "animalWolf"
+  | "animalDog"
+  | "animalLeopard"
+  | "animalTiger"
+  | "animalLion"
+  | "animalElephant";
+
+export const ANIMAL_NAME_KEYS: Record<AnimalType, AnimalNameKey> = {
+  [AnimalType.RAT]: "animalRat",
+  [AnimalType.CAT]: "animalCat",
+  [AnimalType.WOLF]: "animalWolf",
+  [AnimalType.DOG]: "animalDog",
+  [AnimalType.LEOPARD]: "animalLeopard",
+  [AnimalType.TIGER]: "animalTiger",
+  [AnimalType.LION]: "animalLion",
+  [AnimalType.ELEPHANT]: "animalElephant",
 };
 
 export const ANIMAL_NAMES_VI: Record<AnimalType, string> = {
@@ -51,15 +78,17 @@ export const ANIMAL_SVG_PATHS: Record<AnimalType, string> = {
 // River spans row 3, 4, 5 and cols 1, 2 and 4, 5
 export function isRiver(row: number, col: number): boolean {
   return (
-    (row >= 3 && row <= 5) &&
-    ((col >= 1 && col <= 2) || (col >= 4 && col <= 5))
+    row >= 3 && row <= 5 && ((col >= 1 && col <= 2) || (col >= 4 && col <= 5))
   );
 }
 
 // Trap cells:
 // Top (Blue side): (0, 2), (0, 4), (1, 3)
 // Bottom (Red side): (8, 2), (8, 4), (7, 3)
-export function isTrap(row: number, col: number): { isTrap: boolean; owner?: AnimalColor } {
+export function isTrap(
+  row: number,
+  col: number,
+): { isTrap: boolean; owner?: AnimalColor } {
   if ((row === 0 && (col === 2 || col === 4)) || (row === 1 && col === 3)) {
     return { isTrap: true, owner: AnimalColor.BLUE };
   }
@@ -72,7 +101,10 @@ export function isTrap(row: number, col: number): { isTrap: boolean; owner?: Ani
 // Dens:
 // Blue Den: (0, 3)
 // Red Den: (8, 3)
-export function isDen(row: number, col: number): { isDen: boolean; owner?: AnimalColor } {
+export function isDen(
+  row: number,
+  col: number,
+): { isDen: boolean; owner?: AnimalColor } {
   if (row === 0 && col === 3) return { isDen: true, owner: AnimalColor.BLUE };
   if (row === 8 && col === 3) return { isDen: true, owner: AnimalColor.RED };
   return { isDen: false };
@@ -87,12 +119,18 @@ export function getTerrainType(row: number, col: number): TerrainType {
 
 // Initialize standard starting board
 export function createInitialAnimalBoard(): (AnimalPiece | null)[][] {
-  const board: (AnimalPiece | null)[][] = Array.from({ length: BOARD_ROWS }, () =>
-    Array(BOARD_COLS).fill(null)
+  const board: (AnimalPiece | null)[][] = Array.from(
+    { length: BOARD_ROWS },
+    () => Array(BOARD_COLS).fill(null),
   );
 
   // Helper to place piece
-  const place = (row: number, col: number, type: AnimalType, color: AnimalColor) => {
+  const place = (
+    row: number,
+    col: number,
+    type: AnimalType,
+    color: AnimalColor,
+  ) => {
     board[row][col] = {
       id: `${color}_${type}`,
       type,
@@ -136,7 +174,7 @@ export function canCapture(
   fromCol: number,
   defender: AnimalPiece,
   toRow: number,
-  toCol: number
+  toCol: number,
 ): boolean {
   if (attacker.color === defender.color) return false;
 
@@ -151,12 +189,18 @@ export function canCapture(
   const attackerInRiver = isRiver(fromRow, fromCol);
   const defenderInRiver = isRiver(toRow, toCol);
 
-  if (attacker.type === AnimalType.RAT && defender.type === AnimalType.ELEPHANT) {
+  if (
+    attacker.type === AnimalType.RAT &&
+    defender.type === AnimalType.ELEPHANT
+  ) {
     return !attackerInRiver; // Rat in water cannot attack land Elephant
   }
 
   // Elephant cannot capture Rat
-  if (attacker.type === AnimalType.ELEPHANT && defender.type === AnimalType.RAT) {
+  if (
+    attacker.type === AnimalType.ELEPHANT &&
+    defender.type === AnimalType.RAT
+  ) {
     return false;
   }
 
@@ -178,7 +222,7 @@ export function canCapture(
 export function getValidMoves(
   board: (AnimalPiece | null)[][],
   row: number,
-  col: number
+  col: number,
 ): Position[] {
   const piece = board[row][col];
   if (!piece) return [];
@@ -186,9 +230,9 @@ export function getValidMoves(
   const validMoves: Position[] = [];
   const directions = [
     { dr: -1, dc: 0 }, // Up
-    { dr: 1, dc: 0 },  // Down
+    { dr: 1, dc: 0 }, // Down
     { dr: 0, dc: -1 }, // Left
-    { dr: 0, dc: 1 },  // Right
+    { dr: 0, dc: 1 }, // Right
   ];
 
   for (const { dr, dc } of directions) {
@@ -196,7 +240,12 @@ export function getValidMoves(
     const nextCol = col + dc;
 
     // Check bounds
-    if (nextRow < 0 || nextRow >= BOARD_ROWS || nextCol < 0 || nextCol >= BOARD_COLS) {
+    if (
+      nextRow < 0 ||
+      nextRow >= BOARD_ROWS ||
+      nextCol < 0 ||
+      nextCol >= BOARD_COLS
+    ) {
       continue;
     }
 
@@ -211,7 +260,10 @@ export function getValidMoves(
       // 1. Rat can step into river
       if (piece.type === AnimalType.RAT) {
         const destPiece = board[nextRow][nextCol];
-        if (!destPiece || canCapture(piece, row, col, destPiece, nextRow, nextCol)) {
+        if (
+          !destPiece ||
+          canCapture(piece, row, col, destPiece, nextRow, nextCol)
+        ) {
           validMoves.push({ row: nextRow, col: nextCol });
         }
       }
@@ -235,7 +287,10 @@ export function getValidMoves(
         if (!blockedByRatInRiver) {
           // Landing cell on opposite bank
           const landingPiece = board[jumpRow][jumpCol];
-          if (!landingPiece || canCapture(piece, row, col, landingPiece, jumpRow, jumpCol)) {
+          if (
+            !landingPiece ||
+            canCapture(piece, row, col, landingPiece, jumpRow, jumpCol)
+          ) {
             validMoves.push({ row: jumpRow, col: jumpCol });
           }
         }

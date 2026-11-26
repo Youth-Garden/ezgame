@@ -21,7 +21,9 @@ const vocabDataset: VocabRawItem[] = vocabDatasetRaw as VocabRawItem[];
  * Dynamically generate a fresh set of randomized quiz questions from the 62,000+ words dictionary dataset.
  * Every match gets a unique selection of questions and shuffled choices!
  */
-export function generateRandomVocabQuestions(count: number = 8): VocabQuestion[] {
+export function generateRandomVocabQuestions(
+  count: number = 8,
+): VocabQuestion[] {
   const selectedQuestions: VocabQuestion[] = [];
   const usedWordIndices = new Set<number>();
   const datasetLength = vocabDataset.length;
@@ -78,4 +80,5 @@ export function generateRandomVocabQuestions(count: number = 8): VocabQuestion[]
 /**
  * Fallback static set for initial load before realtime sync.
  */
-export const VOCAB_QUESTION_BANK: VocabQuestion[] = generateRandomVocabQuestions(8);
+export const VOCAB_QUESTION_BANK: VocabQuestion[] =
+  generateRandomVocabQuestions(8);

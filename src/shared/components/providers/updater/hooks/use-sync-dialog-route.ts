@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useSearchParams } from "next/navigation";
 import { dialogRouteDispatcher } from "@/shared/lib/dialog-route-dispatcher";
+import { useSearchParams } from "next/navigation";
+import { useEffect } from "react";
 
 /**
  * Headless Hook registering and listening to URL Dialog queries globally across EzGame.
@@ -10,7 +10,6 @@ import { dialogRouteDispatcher } from "@/shared/lib/dialog-route-dispatcher";
  */
 export function useSyncDialogRoute() {
   const searchParams = useSearchParams();
-  const hasCheckedInitialRef = useRef(false);
 
   useEffect(() => {
     if (!searchParams) return;

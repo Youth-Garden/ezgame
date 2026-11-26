@@ -33,6 +33,7 @@ export enum GameType {
   XIANGQI = "xiangqi",
   CHESS = "chess",
   ANIMAL_CHESS = "animal-chess",
+  WEREWOLF = "werewolf",
   WORD_DUEL = "word-duel",
   WORD_GRID = "word-grid",
   VOCAB_BLITZ = "vocab-blitz",
@@ -43,6 +44,7 @@ export const GAME_BOARD_MAX_WIDTH: Record<GameType, string> = {
   [GameType.XIANGQI]: "max-w-[540px]",
   [GameType.CHESS]: "max-w-[540px]",
   [GameType.ANIMAL_CHESS]: "max-w-[560px]",
+  [GameType.WEREWOLF]: "max-w-[640px]",
   [GameType.BIDA]: "max-w-[720px]",
   [GameType.TICTACTOE]: "max-w-[420px]",
   [GameType.WORD_DUEL]: "max-w-[540px]",
@@ -87,6 +89,11 @@ export enum RealtimeEventType {
   GAME_TIMEOUT_DEFEAT = "GAME_TIMEOUT_DEFEAT",
   CHESS_MOVE = "CHESS_MOVE",
   ANIMAL_CHESS_MOVE = "ANIMAL_CHESS_MOVE",
+  WEREWOLF_GAME_START = "WEREWOLF_GAME_START",
+  WEREWOLF_ACTION = "WEREWOLF_ACTION",
+  WEREWOLF_STATE_SYNC = "WEREWOLF_STATE_SYNC",
+  WEREWOLF_REQUEST_SYNC = "WEREWOLF_REQUEST_SYNC",
+  WEREWOLF_PLAYER_LEFT = "WEREWOLF_PLAYER_LEFT",
 }
 
 export type RealtimeEvent =
@@ -208,7 +215,14 @@ export type RealtimeEvent =
   | {
       type: RealtimeEventType.RESPONSE_WORD_GRID_SYNC;
       payload: {
-        grid: Array<Array<{ row: number; col: number; letter: string; owner: PlayerRole.X | PlayerRole.O | null }>>;
+        grid: Array<
+          Array<{
+            row: number;
+            col: number;
+            letter: string;
+            owner: PlayerRole.X | PlayerRole.O | null;
+          }>
+        >;
         currentTurn: PlayerRole.X | PlayerRole.O;
         scores: Record<PlayerRole.X | PlayerRole.O, number>;
         claimedWords: string[];
@@ -297,6 +311,67 @@ export type RealtimeEvent =
         winner?: PlayerRole | null;
         foulMessage?: string | null;
         isBallInHand?: boolean;
+        timestamp: number;
+      };
+    }
+  | {
+      type: RealtimeEventType.WEREWOLF_GAME_START;
+      payload: {
+        seed: number;
+        playerIds: string[];
+        startedBy: string;
+        timestamp: number;
+      };
+    }
+  | {
+      type: RealtimeEventType.WEREWOLF_ACTION;
+      payload: {
+        actorId: string;
+        actionType: string;
+        targetId?: string | null;
+        timestamp: number;
+      };
+    }
+  | {
+      type: RealtimeEventType.WEREWOLF_STATE_SYNC;
+      payload: {
+        state: {
+          phase: string;
+          round: number;
+          players: Array<{
+            id: string;
+            name: string;
+            avatarUrl: string;
+            isAlive: boolean;
+            votedTargetId: string | null;
+          }>;
+          lastNightEliminatedId: string | null;
+          lastDayEliminatedId: string | null;
+          winnerFaction: string | null;
+          winReason: string | null;
+          logs: Array<{
+            round: number;
+            phase: string;
+            messageKey: string;
+            actorId: string | null;
+            targetId: string | null;
+          }>;
+        };
+        phaseDeadline: number | null;
+        timestamp: number;
+      };
+    }
+  | {
+      type: RealtimeEventType.WEREWOLF_REQUEST_SYNC;
+      payload: {
+        from: string;
+        timestamp: number;
+      };
+    }
+  | {
+      type: RealtimeEventType.WEREWOLF_PLAYER_LEFT;
+      payload: {
+        playerId: string;
         timestamp: number;
       };
     };

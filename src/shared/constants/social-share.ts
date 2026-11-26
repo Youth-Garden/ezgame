@@ -12,7 +12,7 @@ export enum SocialShareEnum {
  */
 export function formatSocialShareUrl(
   platform: SocialShareEnum,
-  params: { url: string; text?: string; appId?: string }
+  params: { url: string; text?: string; appId?: string },
 ): string {
   switch (platform) {
     case SocialShareEnum.MESSENGER: {

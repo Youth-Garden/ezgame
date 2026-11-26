@@ -5,11 +5,17 @@ import { useTranslations } from "next-intl";
 import { CaroBoard } from "../components/caro-board";
 import { CaroScoreboard } from "../components/caro-scoreboard";
 import { CaroPlayer } from "../types";
-import { RoomHeader } from "@/shared/components/room-header";
-import { PageTransition } from "@/shared/components/page-transition";
+import { GameStage } from "@/shared/components/game-stage";
+
 import { GameActionBar } from "@/shared/components/game-action-bar";
-import { GameBoard } from "@/shared/components/game-board";
-import { GameWinner, GameType, PlayerRole, RealtimeEventType, type RealtimeEvent } from "@/shared/types";
+
+import {
+  GameWinner,
+  GameType,
+  PlayerRole,
+  RealtimeEventType,
+  type RealtimeEvent,
+} from "@/shared/types";
 import { useCaroGame } from "../hooks/use-caro-game";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { DEFAULT_CARO_CONFIG } from "../config/caro-config";
@@ -53,18 +59,13 @@ export function CaroPlayPage() {
   });
 
   // Custom Caro game hook encapsulating move state, win calculation, and sounds
-  const {
-    gameState,
-    setGameState,
-    resetGame,
-    applyMove,
-    handleCellClick,
-  } = useCaroGame({
-    myRole,
-    sendEvent: async (e) => sendEventRef.current(e),
-    onShowResultDialog: (winner) => showResultDialog(winner),
-    onDismissResultDialog: dismissResultDialog,
-  });
+  const { gameState, setGameState, resetGame, applyMove, handleCellClick } =
+    useCaroGame({
+      myRole,
+      sendEvent: async (e) => sendEventRef.current(e),
+      onShowResultDialog: (winner) => showResultDialog(winner),
+      onDismissResultDialog: dismissResultDialog,
+    });
 
   const latestGameStateRef = useRef(gameState);
   latestGameStateRef.current = gameState;
@@ -93,7 +94,14 @@ export function CaroPlayPage() {
         }
 
         case RealtimeEventType.RESPONSE_CARO_SYNC: {
-          const { board, currentTurn, lastMove, winner, winningLine, moveCount } = event.payload;
+          const {
+            board,
+            currentTurn,
+            lastMove,
+            winner,
+            winningLine,
+            moveCount,
+          } = event.payload;
           setGameState({
             board: board as CaroPlayer[][],
             currentTurn: currentTurn as CaroPlayer,
@@ -115,11 +123,20 @@ export function CaroPlayPage() {
 
         case RealtimeEventType.GAME_TIMEOUT_PASS_TURN: {
           const nextCaroTurn =
-            event.payload.nextTurn === PlayerRole.X ? CaroPlayer.X : CaroPlayer.O;
+            event.payload.nextTurn === PlayerRole.X
+              ? CaroPlayer.X
+              : CaroPlayer.O;
           setGameState((prev) => ({
             ...prev,
             currentTurn: nextCaroTurn,
           }));
+          break;
+        }
+
+        case RealtimeEventType.GAME_TIMEOUT_DEFEAT: {
+          const winner = event.payload.winner;
+          setGameState((prev) => ({ ...prev, winner }));
+          showResultDialog(winner);
           break;
         }
 
@@ -135,7 +152,7 @@ export function CaroPlayPage() {
           break;
       }
     },
-    [applyMove, setGameState, showResultDialog]
+    [applyMove, setGameState, showResultDialog],
   );
 
   // Turn permission calculation
@@ -144,10 +161,17 @@ export function CaroPlayPage() {
   const isMyTurn = gameState.currentTurn === myTurnRole;
 
   const canClick =
-    isMyTurn && isOpponentOnline && !gameState.winner && (myRole as PlayerRole) !== PlayerRole.SPECTATOR;
+    isMyTurn &&
+    isOpponentOnline &&
+    !gameState.winner &&
+    (myRole as PlayerRole) !== PlayerRole.SPECTATOR;
 
   // Turn Countdown Timer
-  const { timeLeft, timeFraction, isWarning: isTimerWarning } = useTurnTimer({
+  const {
+    timeLeft,
+    timeFraction,
+    isWarning: isTimerWarning,
+  } = useTurnTimer({
     currentTurn: gameState.currentTurn,
     isGameActive: isOpponentOnline && !gameState.winner,
     timeLimitSeconds: DEFAULT_CARO_CONFIG.turnTimeLimitSeconds,
@@ -156,7 +180,8 @@ export function CaroPlayPage() {
       // Turn timeout: switch turn to opponent without losing
       if (isMyTurn && !gameState.winner && isOpponentOnline) {
         const nextTurn = myRole === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
-        const nextCaroTurn = nextTurn === PlayerRole.X ? CaroPlayer.X : CaroPlayer.O;
+        const nextCaroTurn =
+          nextTurn === PlayerRole.X ? CaroPlayer.X : CaroPlayer.O;
         setGameState((prev) => ({
           ...prev,
           currentTurn: nextCaroTurn,
@@ -174,58 +199,50 @@ export function CaroPlayPage() {
   });
 
   return (
-    <PageTransition variant="scale" className="min-h-screen bg-background text-foreground flex flex-col font-game">
-      {/* Room Header */}
-      <RoomHeader
-        roomCode={roomCode}
-        gameTitle={tGames("caro.title")}
-        gameType={GameType.CARO}
-        isOpponentOnline={isOpponentOnline}
-        isGameActive={!gameState.winner && isOpponentOnline}
-        onSurrender={promptSurrender}
-      />
-
-      {/* Main Game Stage */}
-      <main className="flex-1 flex flex-col items-center justify-start p-2 sm:p-6 w-full">
-        {/* Game Stage Content Container: Uniform max width matching Caro and Xiangqi */}
-        <div className="w-full max-w-[540px] flex flex-col items-center">
-          {/* Desktop Game Tools & Quick Actions */}
+    <GameStage
+      gameType={GameType.CARO}
+      gameTitle={tGames("caro.title")}
+      roomCode={roomCode}
+      isOpponentOnline={isOpponentOnline}
+      isGameActive={!gameState.winner && isOpponentOnline}
+      onSurrender={promptSurrender}
+      hud={
+        <>
           <GameActionBar
             canSurrender={Boolean(isOpponentOnline && !gameState.winner)}
             onSurrender={promptSurrender}
             maxWidthClass="w-full"
-            className="hidden sm:flex mb-3"
+            className="hidden sm:flex mb-2"
           />
-
-          {/* Live Caro Scoreboard directly on table - Perfectly matches board width */}
-          <div className="mb-4 w-full">
-            <CaroScoreboard
-              currentTurn={gameState.currentTurn}
-              myRole={myRole}
-              winner={gameState.winner ? (gameState.winner === GameWinner.X ? CaroPlayer.X : CaroPlayer.O) : null}
-              myProfile={myProfile}
-              opponentProfile={opponentProfile}
-              isOpponentOnline={isOpponentOnline}
-              timeLeft={timeLeft}
-              timeFraction={timeFraction}
-              isTimerWarning={isTimerWarning}
-            />
-          </div>
-
-          {/* Board Component wrapped in GameBoard Strategy container */}
-          <GameBoard gameType={GameType.CARO}>
-            <CaroBoard
-              board={gameState.board}
-              lastMove={gameState.lastMove}
-              winningLine={gameState.winningLine}
-              canClick={canClick}
-              myRole={myRole}
-              currentTurn={gameState.currentTurn}
-              onCellClick={handleCellClick}
-            />
-          </GameBoard>
-        </div>
-      </main>
-    </PageTransition>
+          <CaroScoreboard
+            currentTurn={gameState.currentTurn}
+            myRole={myRole}
+            winner={
+              gameState.winner
+                ? gameState.winner === GameWinner.X
+                  ? CaroPlayer.X
+                  : CaroPlayer.O
+                : null
+            }
+            myProfile={myProfile}
+            opponentProfile={opponentProfile}
+            isOpponentOnline={isOpponentOnline}
+            timeLeft={timeLeft}
+            timeFraction={timeFraction}
+            isTimerWarning={isTimerWarning}
+          />
+        </>
+      }
+    >
+      <CaroBoard
+        board={gameState.board}
+        lastMove={gameState.lastMove}
+        winningLine={gameState.winningLine}
+        canClick={canClick}
+        myRole={myRole}
+        currentTurn={gameState.currentTurn}
+        onCellClick={handleCellClick}
+      />
+    </GameStage>
   );
 }

@@ -22,11 +22,11 @@ export function BidaSpinDialog({
   data,
 }: PortalProps<BidaSpinDialogData>) {
   const t = useTranslations("game");
-  const [spin, setSpin] = useState<{ x: number; y: number }>(() => data?.initialEnglish ?? { x: 0, y: 0 });
+  const [spin, setSpin] = useState<{ x: number; y: number }>(
+    () => data?.initialEnglish ?? { x: 0, y: 0 },
+  );
   const isDraggingRef = useRef(false);
   const discRef = useRef<HTMLDivElement | null>(null);
-
-  if (!isOpen) return null;
 
   const handlePointer = (clientX: number, clientY: number) => {
     if (!discRef.current) return;
@@ -66,7 +66,10 @@ export function BidaSpinDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
-      <DialogContent showCloseButton={true} className="sm:max-w-sm flex flex-col items-center gap-5">
+      <DialogContent
+        showCloseButton={true}
+        className="sm:max-w-sm flex flex-col items-center gap-5"
+      >
         <DialogHeader className="w-full text-center sm:text-center items-center justify-center">
           <DialogTitle className="text-sm font-bold uppercase tracking-wider text-foreground text-center w-full">
             {t("cueBallSpin")}
@@ -133,7 +136,9 @@ export function BidaSpinDialog({
 
         {/* Current State Info */}
         <div className="w-full text-center py-2.5 px-4 rounded-xl bg-secondary/60 border-none shadow-none">
-          <span className="text-xs font-bold tracking-wide text-foreground uppercase">{getSpinDescription()}</span>
+          <span className="text-xs font-bold tracking-wide text-foreground uppercase">
+            {getSpinDescription()}
+          </span>
           <span className="text-[10px] text-muted-foreground font-medium block mt-0.5">
             X: {Math.round(spin.x * 100)}% • Y: {Math.round(spin.y * 100)}%
           </span>
@@ -144,7 +149,12 @@ export function BidaSpinDialog({
           <Button variant="ghost" size="sm" onClick={handleReset}>
             {t("resetCenter")}
           </Button>
-          <Button variant="default" size="sm" onClick={handleConfirm} className="font-bold px-6">
+          <Button
+            variant="default"
+            size="sm"
+            onClick={handleConfirm}
+            className="font-bold px-6"
+          >
             {t("apply")}
           </Button>
         </div>

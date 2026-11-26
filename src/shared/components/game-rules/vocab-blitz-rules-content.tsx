@@ -14,7 +14,9 @@ export function VocabBlitzRulesContent() {
         </div>
         <div className="p-3 rounded-xl bg-background/60 flex items-center justify-between text-xs font-bold">
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[11px]">8</span>
+            <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[11px]">
+              8
+            </span>
             <span className="text-foreground">Vòng Đấu Trắc Nghiệm</span>
           </div>
           <div className="flex items-center gap-2 font-mono text-amber-500">
@@ -30,15 +32,21 @@ export function VocabBlitzRulesContent() {
         </div>
         <ul className="space-y-2 pl-4 list-disc text-xs text-muted-foreground leading-relaxed">
           <li>
-            <strong className="text-foreground">{tRules("vocabBlitzRule1")}</strong>{" "}
+            <strong className="text-foreground">
+              {tRules("vocabBlitzRule1")}
+            </strong>{" "}
             {tRules("vocabBlitzRule1Desc")}
           </li>
           <li>
-            <strong className="text-amber-500">{tRules("vocabBlitzRule2")}</strong>{" "}
+            <strong className="text-amber-500">
+              {tRules("vocabBlitzRule2")}
+            </strong>{" "}
             {tRules("vocabBlitzRule2Desc")}
           </li>
           <li>
-            <strong className="text-emerald-500">{tRules("vocabBlitzRule3")}</strong>{" "}
+            <strong className="text-emerald-500">
+              {tRules("vocabBlitzRule3")}
+            </strong>{" "}
             {tRules("vocabBlitzRule3Desc")}
           </li>
         </ul>

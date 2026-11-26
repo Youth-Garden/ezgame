@@ -1,122 +1,55 @@
-# Feature Specification: Werewolf (Ma Sói) Multiplayer Party Board Game
+# Werewolf (Ma Soi) Implementation Plan
 
-## 1. Overview and Business Objectives
-- Purpose: Expand EzGame from 1v1 turn-based duels into a scalable, real-time multiplayer party board game platform (4 to 12 players per room). The initial party game to spearhead this expansion is Werewolf (Ma Sói) - a social deduction game consisting of Night action phases, Day discussion phases, and Voting execution phases.
-- Target Audience: Group gaming, office teams, party lobbies, and casual online friends (4 to 12 concurrent players).
-- Estimated Scope: Large (State machine architecture transition from 2-player duel rooms to multi-player role assignments, phased turn timers, secretive night channels, and quorum voting mechanisms).
+## 1. Objective & MVP Scope
 
-## 2. Resource and Prerequisite Checklist
-- External Libraries: Standard Supabase Realtime Channels (presence + broadcast), Web Audio API for phase transition soundscapes.
-- Static Assets:
-  - Role Avatar Tokens (SVG / PNG): Werewolf, Villager, Seer, Bodyguard, Witch, Hunter.
-  - Atmosphere Audio: Night fall ambient loop, Morning rooster call, Execution bell toll, Night death notification.
-  - Phase Background Themes: Night village canopy, Daytime town square wooden gallows.
-- Translation Keys:
-  - `messages/en.json`, `messages/vi.json`, `messages/ja.json` under `werewolf.*`, `games.werewolf.*`, and `rules.werewolf.*`.
-- Data Models & Enums:
-  - `GameType.WEREWOLF = "werewolf"`
-  - `enum WerewolfRole { VILLAGER = "VILLAGER", WEREWOLF = "WEREWOLF", SEER = "SEER", BODYGUARD = "BODYGUARD", WITCH = "WITCH", HUNTER = "HUNTER" }`
-  - `enum WerewolfPhase { LOBBY = "LOBBY", NIGHT = "NIGHT", DAY_DISCUSSION = "DAY_DISCUSSION", VOTING = "VOTING", GAME_OVER = "GAME_OVER" }`
-  - `enum WerewolfNightStep { WEREWOLVES = "WEREWOLVES", SEER = "SEER", BODYGUARD = "BODYGUARD", WITCH = "WITCH" }`
-  - `enum PlayerLivingStatus { ALIVE = "ALIVE", ELIMINATED = "ELIMINATED" }`
-- Realtime Event Types:
-  - `WEREWOLF_ROLE_ASSIGNED` (Targeted peer dispatch)
-  - `WEREWOLF_PHASE_CHANGED`
-  - `WEREWOLF_NIGHT_ACTION` (Encrypted / Secret channel payload)
-  - `WEREWOLF_DAY_VOTE`
-  - `WEREWOLF_PLAYER_ELIMINATED`
-  - `WEREWOLF_CHAT_MESSAGE` (Night wolf chat vs. Day public chat)
-- Routes:
-  - `RouteEnum.PLAY_WEREWOLF = "/play/werewolf/:code"`
+Implement a modular, realtime multiplayer and AI-assisted **Werewolf (Ma Soi)** game mode inside EzGame (`D:\learn\ezgame`), adhering to `AGENTS.md`, `CLAUDE.md`, `ba-workflow`, `be-game-workflow`, and `fe-workflow`.
 
-## 3. Game Rules and State Machine
+Core MVP gameplay loop:
 
-```mermaid
-stateDiagram-v2
-    [*] --> LobbyWaiting: 4 to 12 players join
-    LobbyWaiting --> NightPhase: Host clicks Start Game
-    state NightPhase {
-        [*] --> BodyguardAction: Bodyguard protects a target
-        BodyguardAction --> WerewolfAction: Wolves vote kill target
-        WerewolfAction --> SeerAction: Seer discovers target role
-        SeerAction --> WitchAction: Witch uses save/poison potion
-        WitchAction --> DawnResolution: Tally night casualties
-    }
-    NightPhase --> DayDiscussion: Announce casualties (or safe night)
-    DayDiscussion --> VotingPhase: Discussion timer expires
-    VotingPhase --> ExecutionResolution: Tally votes
-    ExecutionResolution --> CheckVictoryCondition
-    state CheckVictoryCondition <<choice>>
-    CheckVictoryCondition --> GameOver: All Wolves dead OR Wolves >= Villagers
-    CheckVictoryCondition --> NightPhase: Game continues
-    GameOver --> [*]
-```
+- **Roles**: `Werewolf` (Ma Soi), `Villager` (Dan Lang), `Seer` (Tien Tri), `Doctor` (Bao Ve), and optional `Hunter` (Tho San) for larger lobbies.
+- **Game Loop**: Night action resolution (Werewolf kill target/vote, Seer alignment check, Doctor protection) -> Dawn reveal -> Day discussion/accusation -> Day elimination vote -> Win/loss evaluation (`Villagers` win when all Werewolves are eliminated; `Werewolves` win when Werewolves equal or outnumber alive non-Werewolf players).
 
-### 3.1 Role Setup and Balance
-- Minimum 4 Players: 1 Werewolf, 1 Seer, 2 Villagers.
-- 6 Players: 2 Werewolves, 1 Seer, 1 Bodyguard, 2 Villagers.
-- 8 Players: 2 Werewolves, 1 Seer, 1 Bodyguard, 1 Witch, 3 Villagers.
-- 10-12 Players: 3 Werewolves, 1 Seer, 1 Bodyguard, 1 Witch, 1 Hunter, 3-5 Villagers.
+## 2. Enums, State Model & Realtime Events
 
-### 3.2 Night Phase Rules
-- Private Screen Masking: Non-acting players see an ominous sleeping moon animation with soundscape masking.
-- Werewolf Pact: Werewolves see each other and share a secret night chat to reach quorum on their target.
-- Seer Divination: Seer selects one player to inspect; server returns Good or Werewolf indication.
-- Witch Potions: Has 1 healing potion (revive night victim) and 1 poison potion (eliminate extra player) per whole game.
+All finite states, roles, phases, and actions must use TypeScript `enum` definitions in `src/features/werewolf/types/` (never raw strings or loose string unions):
 
-### 3.3 Day Discussion & Voting
-- Discussion Phase: Global chat and microphone/text indicators unlocked for all surviving players. Ghost players (eliminated) can observe but cannot chat or vote.
-- Voting Execution: Each living player casts one vote. Player with majority votes is executed on the town gallows. If tie, no execution occurs for that day.
+- `WerewolfRole`: `WEREWOLF`, `VILLAGER`, `SEER`, `DOCTOR`, `HUNTER`
+- `WerewolfFaction`: `VILLAGE`, `WEREWOLF`
+- `WerewolfPhase`: `LOBBY`, `NIGHT_DOCTOR`, `NIGHT_WEREWOLF`, `NIGHT_SEER`, `DAY_DAWN`, `DAY_VOTE`, `GAME_OVER`
+- `WerewolfWinReason`: `ALL_WEREWOLVES_ELIMINATED`, `WEREWOLVES_DOMINATE`
+- `WerewolfActionType`: `PROTECT`, `KILL_VOTE`, `INSPECT`, `ELIMINATE_VOTE`, `SKIP`
 
-### 3.4 Victory Conditions
-- Village Victory: All Werewolves are eliminated.
-- Werewolf Victory: Werewolves equal or outnumber living Villagers.
+Player and room state structures:
 
-## 4. Architectural Breakdown
+- `WerewolfPlayerState`: `{ id, name, avatarUrl, role, isAlive, isBot, votedTargetId, protectedCount }`
+- `WerewolfMatchState`: `{ phase, round, players, nightKillTargetId, nightSavedPlayerId, lastEliminatedId, winnerFaction, winReason, actionLog }`
+- Realtime synchronization integrates with `useGameRoom` / `useRoomRealtime` while keeping private role & inspection information scoped per player.
 
-### 4.1 Feature Directory (`src/features/werewolf/`)
-- `components/`:
-  - `werewolf-table.tsx`: Circular/oval party seating arrangement displaying 4 to 12 player cards with avatar, status (alive/dead), and vote badges.
-  - `werewolf-phase-banner.tsx`: Phase banner (Day / Night step / Voting countdown).
-  - `werewolf-action-panel.tsx`: Contextual action panel tailored to the user's secret role (Kill / Inspect / Protect / Potion / Vote).
-  - `werewolf-chat-drawer.tsx`: Dual-channel chat (Public Day Chat & Secret Werewolf Night Chat).
-  - `werewolf-role-modal.tsx`: Role introduction card presented at start of game.
-- `pages/`:
-  - `werewolf-play-page.tsx`: Full responsive game room supporting mobile portrait circular layout and desktop wide table.
-- `hooks/`:
-  - `use-werewolf-game.ts`: Orchestrates role assignment, local action submission, phase transitions, and victory checks.
-  - `use-werewolf-realtime.ts`: Handles Supabase Presence list for 4-12 players, secret role broadcasts, and synchronized timers.
+## 3. Feature-Sliced Module Layout (`src/features/werewolf/`)
+
+- `types/`: Enums, state interfaces, action payloads, and bindings for `BaseGameScoreboardProps` and `OpponentProfile`.
 - `utils/`:
-  - `werewolf-engine.ts`: Pure rule checker, vote tallying, night casualty resolution, and victory validator.
-  - `werewolf-engine.test.ts`: Complete unit tests verifying night resolution, ties, and win conditions.
-- `types/`:
-  - `werewolf.types.ts`: TypeScript enums and interfaces for roles, phases, actions, and player states.
+  - `werewolf-rules.ts`: Pure state machine and rule engine (role assignment, night resolution order, vote tallying, tie handling, win condition checks).
+  - `werewolf-rules.test.ts`: Unit tests covering night protection/kill interactions, Seer checks, day voting, tie/no-elimination cases, and win conditions (`bun test`).
+- `hooks/`:
+  - `use-werewolf-game.ts`: Phase timers/step orchestration, bot turn actions, local/realtime state dispatch, and player action handlers.
+- `components/`:
+  - `werewolf-board.tsx` (or `werewolf-village-stage.tsx`): Village player ring/grid, phase indicator, action panel, and non-blocking thematic layers (`pointer-events-none`), kept under 300 lines.
+  - `werewolf-scoreboard.tsx`: Alive/eliminated counts, round/phase status, and opponent/player list typed with `BaseGameScoreboardProps` and `OpponentProfile`.
+  - `werewolf-role-dialog.tsx`: Role reveal & rules dialog implementing `PortalProps<T>` and opened via `usePortal`.
+- `pages/`:
+  - `werewolf-play-page.tsx`: Page entry component (`WerewolfPlayPage`) orchestrating stage, scoreboard, and portal modals.
 
-### 4.2 Room Architecture Adaptations
-- Multi-Player Presence: Adapt `useGameRoom` to support `maxPlayers: 12` (unlike 2-player duel rooms, `players: Map<string, PlayerProfile>` manages dynamic roster).
-- Host Migration: If Host leaves during a game, host privileges automatically transfer to the next connected player in chronological order.
+## 4. Routing, Shared UI, Assets & i18n
 
-## 5. Step-by-Step Implementation Checklist
+- **App Router**: Minimal `src/app/.../page.tsx` importing and re-exporting `WerewolfPlayPage` directly.
+- **Navigation**: Register route in `RouteEnum` and navigate via `formatUrl` (`@/shared/constants/routes`).
+- **UI & Icons**: Use `<Button variant="..." size="..." />` without custom class overrides; register any custom SVGs in `@/shared/icons/svgs/`, export via `@/shared/icons/svgs/index.ts`, register in `iconRegistry` (`@/shared/icons/registry.ts`), and render with `<Icons name="..." />`.
+- **Localization**: Add single-language keys under `src/messages/en.json`, `src/messages/vi.json`, and `src/messages/ja.json` using `useTranslations` without parenthetical dual-language labels or decorative emojis.
 
-- [ ] Phase 1: Specifications & Configuration
-  - Register `GameType.WEREWOLF` in `src/shared/types/room.ts`.
-  - Add Werewolf configuration in `src/shared/constants/game-config.ts` (`minPlayers: 4`, `maxPlayers: 12`, `timeOptions: [30, 45, 60]`).
-  - Add game catalog entry in `src/features/lobby/constants/lobby-config.ts`.
-  - Add translation keys for roles, phases, and actions in `messages/{en,vi,ja}.json`.
+## 5. Phased Delivery & Verification
 
-- [ ] Phase 2: Pure Engine & Unit Tests
-  - Implement `src/features/werewolf/utils/werewolf-engine.ts`.
-  - Write test suite `src/features/werewolf/utils/werewolf-engine.test.ts` testing role distribution, wolf kill resolution, witch potions, voting tie breakers, and victory checks.
-
-- [ ] Phase 3: UI Components & Responsive Seating Layout
-  - Implement `werewolf-table.tsx` with responsive radial/grid seating for 4 to 12 players.
-  - Implement night and day atmospheric UI wrappers.
-  - Implement contextual action controls (kill selector, vote button, seer result card).
-
-- [ ] Phase 4: Multiplayer Realtime Broadcast & Secret Channels
-  - Wire multi-player state synchronization over Supabase Channels.
-  - Ensure secret roles are only dispatched to their respective owners to prevent client inspection cheats.
-
-- [ ] Phase 5: Verification & End-to-End Testing
-  - Run `bun test` to ensure 100% test pass rate.
-  - Verify layout responsiveness across desktop and mobile screens.
+1. **Phase 1 — Core Engine & Unit Tests**: Create `types/` and `utils/werewolf-rules.ts` + `utils/werewolf-rules.test.ts`, then run `bun test`.
+2. **Phase 2 — State & Realtime Hook**: Implement `hooks/use-werewolf-game.ts` with room/realtime sync and bot fallback support.
+3. **Phase 3 — Village Stage, Scoreboard & Route Wiring**: Implement `components/` and `pages/werewolf-play-page.tsx`, register `RouteEnum`, add icons/themes, and add `en`/`vi`/`ja` translations.
+4. **Phase 4 — Docs Sync & Checks**: Update `docs/architecture.md`, `docs/srs.md`, `docs/design-system.md`, and `docs/games/werewolf.md`, and run `bunx tsc --noEmit` / `bun run lint` when requested or after major refactors.

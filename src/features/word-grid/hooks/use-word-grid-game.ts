@@ -1,9 +1,18 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
-import { PlayerRole, GameWinner, RealtimeEventType, type RealtimeEvent } from "@/shared/types/room";
+import {
+  PlayerRole,
+  GameWinner,
+  RealtimeEventType,
+  type RealtimeEvent,
+} from "@/shared/types/room";
 import { WordGridCell } from "../types";
-import { generateRandomWordGrid, evaluateGridWord, isAdjacentCell } from "../utils/word-grid-rules";
+import {
+  generateRandomWordGrid,
+  evaluateGridWord,
+  isAdjacentCell,
+} from "../utils/word-grid-rules";
 import { sounds } from "@/shared/lib/sound-effects";
 
 interface UseWordGridGameProps {
@@ -17,14 +26,24 @@ export function useWordGridGame({
   sendEvent,
   onShowResultDialog,
 }: UseWordGridGameProps) {
-  const [grid, setGrid] = useState<WordGridCell[][]>(() => generateRandomWordGrid(5));
-  const [selectedPath, setSelectedPath] = useState<Array<{ row: number; col: number }>>([]);
-  const [claimedWords, setClaimedWords] = useState<Set<string>>(() => new Set());
-  const [scores, setScores] = useState<Record<PlayerRole.X | PlayerRole.O, number>>({
+  const [grid, setGrid] = useState<WordGridCell[][]>(() =>
+    generateRandomWordGrid(5),
+  );
+  const [selectedPath, setSelectedPath] = useState<
+    Array<{ row: number; col: number }>
+  >([]);
+  const [claimedWords, setClaimedWords] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [scores, setScores] = useState<
+    Record<PlayerRole.X | PlayerRole.O, number>
+  >({
     [PlayerRole.X]: 0,
     [PlayerRole.O]: 0,
   });
-  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(PlayerRole.X);
+  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(
+    PlayerRole.X,
+  );
   const [winner, setWinner] = useState<GameWinner | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -35,7 +54,7 @@ export function useWordGridGame({
       row.forEach((cell) => {
         if (cell.owner === PlayerRole.X) countX++;
         if (cell.owner === PlayerRole.O) countO++;
-      })
+      }),
     );
     return { [PlayerRole.X]: countX, [PlayerRole.O]: countO };
   }, [grid]);
@@ -45,7 +64,9 @@ export function useWordGridGame({
       if (winner || currentTurn !== myRole) return;
 
       setSelectedPath((prev) => {
-        const existingIdx = prev.findIndex((p) => p.row === row && p.col === col);
+        const existingIdx = prev.findIndex(
+          (p) => p.row === row && p.col === col,
+        );
         if (existingIdx !== -1) {
           // Truncate path back to that selection
           return prev.slice(0, existingIdx + 1);
@@ -65,7 +86,7 @@ export function useWordGridGame({
         return [...prev, { row, col }];
       });
     },
-    [winner, currentTurn, myRole]
+    [winner, currentTurn, myRole],
   );
 
   const clearSelection = useCallback(() => {
@@ -80,7 +101,13 @@ export function useWordGridGame({
     const nextTurn = currentRole === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
 
     const gridCopy = grid.map((r) => r.map((c) => ({ ...c })));
-    const evaluation = evaluateGridWord(gridCopy, selectedPath, currentRole, claimedWords, 3);
+    const evaluation = evaluateGridWord(
+      gridCopy,
+      selectedPath,
+      currentRole,
+      claimedWords,
+      3,
+    );
 
     if (!evaluation.isValid) {
       sounds.play("forbidden");
@@ -111,7 +138,15 @@ export function useWordGridGame({
         timestamp: Date.now(),
       },
     });
-  }, [winner, currentTurn, myRole, selectedPath, grid, claimedWords, sendEvent]);
+  }, [
+    winner,
+    currentTurn,
+    myRole,
+    selectedPath,
+    grid,
+    claimedWords,
+    sendEvent,
+  ]);
 
   const handleRealtimeEvent = useCallback(
     (event: RealtimeEvent) => {
@@ -167,7 +202,7 @@ export function useWordGridGame({
         sounds.play("place");
       }
     },
-    [myRole, sendEvent, grid, currentTurn, scores, claimedWords]
+    [myRole, sendEvent, grid, currentTurn, scores, claimedWords],
   );
 
   const passTurnOnTimeout = useCallback(async () => {

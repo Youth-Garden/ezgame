@@ -22,6 +22,7 @@ src/features/animal-chess/utils/animal-chess-rules.test.ts
 ## 3. Test Writing Standard
 
 Every game module must contain unit tests covering:
+
 1. Initial board placement.
 2. Valid moves across different pieces/animals.
 3. Boundary violations (moving off the board, into own Den, or entering illegal terrain).
@@ -37,12 +38,20 @@ import { AnimalColor, AnimalType } from "../types";
 describe("Animal Chess Rules", () => {
   test("Rat should capture Elephant on land", () => {
     const rat = { id: "b_rat", type: AnimalType.RAT, color: AnimalColor.BLUE };
-    const elephant = { id: "r_elephant", type: AnimalType.ELEPHANT, color: AnimalColor.RED };
+    const elephant = {
+      id: "r_elephant",
+      type: AnimalType.ELEPHANT,
+      color: AnimalColor.RED,
+    };
     expect(canCapture(rat, 2, 0, elephant, 6, 0)).toBe(true);
   });
 
   test("Elephant cannot capture Rat", () => {
-    const elephant = { id: "b_elephant", type: AnimalType.ELEPHANT, color: AnimalColor.BLUE };
+    const elephant = {
+      id: "b_elephant",
+      type: AnimalType.ELEPHANT,
+      color: AnimalColor.BLUE,
+    };
     const rat = { id: "r_rat", type: AnimalType.RAT, color: AnimalColor.RED };
     expect(canCapture(elephant, 2, 6, rat, 6, 6)).toBe(false);
   });

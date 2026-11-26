@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
 /**
  * Headless Hook: Syncs browser user-gesture unlock for Web Audio API.
@@ -8,7 +8,7 @@ import { useEffect } from 'react';
  */
 export function useSyncAudioGesture() {
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     const handleFirstGesture = () => {
       // Accessing sound context triggers ctx.resume() on valid user gesture
@@ -19,7 +19,7 @@ export function useSyncAudioGesture() {
             .webkitAudioContext;
         if (AudioCtx) {
           const dummy = new AudioCtx();
-          if (dummy.state === 'suspended') {
+          if (dummy.state === "suspended") {
             dummy.resume().catch(() => {});
           }
         }
@@ -27,18 +27,18 @@ export function useSyncAudioGesture() {
         // Ignore gesture audio errors
       }
 
-      window.removeEventListener('pointerdown', handleFirstGesture);
-      window.removeEventListener('keydown', handleFirstGesture);
+      window.removeEventListener("pointerdown", handleFirstGesture);
+      window.removeEventListener("keydown", handleFirstGesture);
     };
 
-    window.addEventListener('pointerdown', handleFirstGesture, {
+    window.addEventListener("pointerdown", handleFirstGesture, {
       passive: true,
     });
-    window.addEventListener('keydown', handleFirstGesture, { passive: true });
+    window.addEventListener("keydown", handleFirstGesture, { passive: true });
 
     return () => {
-      window.removeEventListener('pointerdown', handleFirstGesture);
-      window.removeEventListener('keydown', handleFirstGesture);
+      window.removeEventListener("pointerdown", handleFirstGesture);
+      window.removeEventListener("keydown", handleFirstGesture);
     };
   }, []);
 }

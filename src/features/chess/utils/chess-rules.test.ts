@@ -35,7 +35,9 @@ describe("Chess (Quốc tế) - Core Engine & Display Logic Unit Tests", () => {
     chess.move("d5");
 
     // White pawn on e5 can capture d5 en passant (exd6)
-    const enPassantMove = chess.moves({ verbose: true }).find((m) => m.flags.includes("e"));
+    const enPassantMove = chess
+      .moves({ verbose: true })
+      .find((m) => m.flags.includes("e"));
     expect(enPassantMove).toBeDefined();
     expect(enPassantMove?.from).toBe("e5");
     expect(enPassantMove?.to).toBe("d6");

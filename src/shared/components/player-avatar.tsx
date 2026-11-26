@@ -73,8 +73,8 @@ export function PlayerAvatar({
     typeof timeFraction === "number"
       ? Math.max(0, Math.min(1, timeFraction))
       : typeof timeLeft === "number" && totalTime > 0
-      ? Math.max(0, Math.min(1, timeLeft / totalTime))
-      : 1;
+        ? Math.max(0, Math.min(1, timeLeft / totalTime))
+        : 1;
   const strokeDashoffset = circumference * (1 - fraction);
   const ringStrokeColor = getCountdownColor(fraction);
 
@@ -82,14 +82,14 @@ export function PlayerAvatar({
     <div
       className={cn(
         "flex items-center gap-1.5 sm:gap-2.5 transition-all duration-300 select-none",
-        isRight && "flex-row-reverse"
+        isRight && "flex-row-reverse",
       )}
     >
       {/* Avatar Container with Animated Circular Countdown Ring around Avatar */}
       <div
         className={cn(
           "relative shrink-0 flex items-center justify-center",
-          size === "sm" ? "w-[42px] h-[42px]" : "w-[50px] h-[50px]"
+          size === "sm" ? "w-[42px] h-[42px]" : "w-[50px] h-[50px]",
         )}
       >
         {/* Animated Countdown SVG Ring */}
@@ -142,12 +142,12 @@ export function PlayerAvatar({
       {/* Info Pod */}
       <div
         className={cn(
-          "flex flex-col min-w-0 justify-center",
-          isRight ? "items-end text-right" : "items-start text-left"
+          "flex flex-col min-w-0 overflow-hidden justify-center",
+          isRight ? "items-end text-right" : "items-start text-left",
         )}
       >
         {/* Name and optional beside badge */}
-        <div className="flex items-center gap-1 max-w-[85px] xs:max-w-[110px] sm:max-w-[160px] min-w-0">
+        <div className="flex items-center gap-1 max-w-[75px] xs:max-w-[100px] sm:max-w-[150px] min-w-0">
           {isRight && badgePosition === "beside" && subBadge}
           <span className="text-[11px] sm:text-xs font-bold text-foreground truncate min-w-0">
             {name || fallbackText}
@@ -156,11 +156,11 @@ export function PlayerAvatar({
         </div>
 
         {/* SubBadge placed below the name or along with contentBelow */}
-        {(badgePosition === "below" && subBadge || contentBelow) && (
+        {((badgePosition === "below" && subBadge) || contentBelow) && (
           <div
             className={cn(
               "mt-0.5 flex items-center gap-1.5 min-w-0 h-5",
-              isRight && "flex-row-reverse"
+              isRight && "flex-row-reverse",
             )}
           >
             {badgePosition === "below" && subBadge && (

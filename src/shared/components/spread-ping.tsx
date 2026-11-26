@@ -77,7 +77,11 @@ export function SpreadPing({
 
   return (
     <span
-      className={cn("relative inline-flex shrink-0 items-center justify-center", containerSize, className)}
+      className={cn(
+        "relative inline-flex shrink-0 items-center justify-center",
+        containerSize,
+        className,
+      )}
       aria-hidden="true"
     >
       {/* Outer spreading radar pulse (fade-out wave) */}
@@ -85,7 +89,7 @@ export function SpreadPing({
         className={cn(
           "absolute inline-flex h-full w-full rounded-full animate-ping opacity-60 duration-1000",
           color.ping,
-          pingClassName
+          pingClassName,
         )}
       />
       {/* Ambient glow backing */}
@@ -93,7 +97,7 @@ export function SpreadPing({
         className={cn(
           "absolute inline-flex rounded-full opacity-40 blur-[1px]",
           dotSize,
-          color.dot
+          color.dot,
         )}
       />
       {/* Precision compact center orb */}
@@ -102,7 +106,7 @@ export function SpreadPing({
           "relative inline-flex rounded-full shadow-xs ring-2",
           dotSize,
           color.dot,
-          dotClassName
+          dotClassName,
         )}
       />
     </span>

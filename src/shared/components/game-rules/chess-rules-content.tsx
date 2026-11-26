@@ -8,12 +8,36 @@ export function ChessRulesContent() {
   const tRules = useTranslations("rules");
 
   const pieces = [
-    { type: ChessPieceType.KING, name: tRules("chessKing"), desc: tRules("chessKingDesc") },
-    { type: ChessPieceType.QUEEN, name: tRules("chessQueen"), desc: tRules("chessQueenDesc") },
-    { type: ChessPieceType.ROOK, name: tRules("chessRook"), desc: tRules("chessRookDesc") },
-    { type: ChessPieceType.BISHOP, name: tRules("chessBishop"), desc: tRules("chessBishopDesc") },
-    { type: ChessPieceType.KNIGHT, name: tRules("chessKnight"), desc: tRules("chessKnightDesc") },
-    { type: ChessPieceType.PAWN, name: tRules("chessPawn"), desc: tRules("chessPawnDesc") },
+    {
+      type: ChessPieceType.KING,
+      name: tRules("chessKing"),
+      desc: tRules("chessKingDesc"),
+    },
+    {
+      type: ChessPieceType.QUEEN,
+      name: tRules("chessQueen"),
+      desc: tRules("chessQueenDesc"),
+    },
+    {
+      type: ChessPieceType.ROOK,
+      name: tRules("chessRook"),
+      desc: tRules("chessRookDesc"),
+    },
+    {
+      type: ChessPieceType.BISHOP,
+      name: tRules("chessBishop"),
+      desc: tRules("chessBishopDesc"),
+    },
+    {
+      type: ChessPieceType.KNIGHT,
+      name: tRules("chessKnight"),
+      desc: tRules("chessKnightDesc"),
+    },
+    {
+      type: ChessPieceType.PAWN,
+      name: tRules("chessPawn"),
+      desc: tRules("chessPawnDesc"),
+    },
   ];
 
   return (
@@ -52,16 +76,28 @@ export function ChessRulesContent() {
         </div>
         <ul className="space-y-1.5 pl-4 list-disc text-xs text-muted-foreground leading-relaxed">
           <li>
-            <strong className="text-foreground">{tRules("chessCastling")}</strong> {tRules("chessCastlingDesc")}
+            <strong className="text-foreground">
+              {tRules("chessCastling")}
+            </strong>{" "}
+            {tRules("chessCastlingDesc")}
           </li>
           <li>
-            <strong className="text-foreground">{tRules("chessPromotion")}</strong> {tRules("chessPromotionDesc")}
+            <strong className="text-foreground">
+              {tRules("chessPromotion")}
+            </strong>{" "}
+            {tRules("chessPromotionDesc")}
           </li>
           <li>
-            <strong className="text-foreground">{tRules("chessEnPassant")}</strong> {tRules("chessEnPassantDesc")}
+            <strong className="text-foreground">
+              {tRules("chessEnPassant")}
+            </strong>{" "}
+            {tRules("chessEnPassantDesc")}
           </li>
           <li>
-            <strong className="text-emerald-500">{tRules("chessWinCondition")}</strong> {tRules("chessWinConditionDesc")}
+            <strong className="text-emerald-500">
+              {tRules("chessWinCondition")}
+            </strong>{" "}
+            {tRules("chessWinConditionDesc")}
           </li>
         </ul>
       </div>

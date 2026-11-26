@@ -9,7 +9,10 @@ export const PIECE_VALUES: Record<ChessPieceType, number> = {
   [ChessPieceType.KING]: 0,
 };
 
-export const PIECE_SYMBOLS: Record<ChessPieceColor, Record<ChessPieceType, string>> = {
+export const PIECE_SYMBOLS: Record<
+  ChessPieceColor,
+  Record<ChessPieceType, string>
+> = {
   [ChessPieceColor.WHITE]: {
     [ChessPieceType.KING]: "♔",
     [ChessPieceType.QUEEN]: "♕",

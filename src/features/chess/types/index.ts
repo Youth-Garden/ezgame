@@ -1,7 +1,4 @@
-import {
-  type BoardPosition,
-  type BasePiece,
-} from "@/shared/types/board";
+import { type BoardPosition, type BasePiece } from "@/shared/types/board";
 
 export enum ChessPieceColor {
   WHITE = "w",
@@ -23,6 +20,6 @@ export type SquareCoord = BoardPosition;
 
 export interface ChessMovePayload {
   from: string; // e.g. "e2"
-  to: string;   // e.g. "e4"
+  to: string; // e.g. "e4"
   promotion?: string; // "q", "r", "b", "n"
 }

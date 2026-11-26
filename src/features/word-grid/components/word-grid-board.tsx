@@ -32,7 +32,8 @@ export function WordGridBoard({
             const isPlayerX = cell.owner === PlayerRole.X;
             const isPlayerO = cell.owner === PlayerRole.O;
 
-            let ownerStyle = "bg-secondary text-foreground hover:bg-secondary/70";
+            let ownerStyle =
+              "bg-secondary text-foreground hover:bg-secondary/70";
             if (isPlayerX) {
               ownerStyle = "bg-amber-500 text-white font-bold";
             } else if (isPlayerO) {
@@ -59,7 +60,7 @@ export function WordGridBoard({
                 )}
               </button>
             );
-          })
+          }),
         )}
       </div>
     </div>

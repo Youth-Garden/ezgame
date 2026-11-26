@@ -1,5 +1,10 @@
 import Matter from "matter-js";
-import { CUSHION_WIDTH, CUSHION_HEIGHT, TABLE_HEIGHT, TABLE_WIDTH } from "./bida-physics";
+import {
+  CUSHION_WIDTH,
+  CUSHION_HEIGHT,
+  TABLE_HEIGHT,
+  TABLE_WIDTH,
+} from "./bida-physics";
 
 /**
  * Helper to build a chamfered polygon cushion body with Matter.js
@@ -7,7 +12,7 @@ import { CUSHION_WIDTH, CUSHION_HEIGHT, TABLE_HEIGHT, TABLE_WIDTH } from "./bida
  */
 function createChamferedCushion(
   verts: Array<{ x: number; y: number }>,
-  label: string = "cushion"
+  label: string = "cushion",
 ): Matter.Body {
   const { Bodies, Body } = Matter;
 
@@ -98,5 +103,12 @@ export function createTableCushions(): Matter.Body[] {
     { x: TABLE_WIDTH - CUSHION_WIDTH, y: TABLE_HEIGHT - 60.7 },
   ]);
 
-  return [topRailLeft, topRailRight, botRailLeft, botRailRight, leftRail, rightRail];
+  return [
+    topRailLeft,
+    topRailRight,
+    botRailLeft,
+    botRailRight,
+    leftRail,
+    rightRail,
+  ];
 }

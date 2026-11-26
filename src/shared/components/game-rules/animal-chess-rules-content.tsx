@@ -85,8 +85,12 @@ export function AnimalChessRulesContent() {
               className="w-10 h-10 rounded-lg object-cover shrink-0 shadow-xs"
             />
             <div className="text-[11px] leading-snug">
-              <strong className="text-sky-500 block">{tRules("animalRiverTitle")}</strong>
-              <span className="text-muted-foreground">{tRules("animalRiverDesc")}</span>
+              <strong className="text-sky-500 block">
+                {tRules("animalRiverTitle")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("animalRiverDesc")}
+              </span>
             </div>
           </div>
 
@@ -97,8 +101,12 @@ export function AnimalChessRulesContent() {
               className="w-10 h-10 rounded-lg object-cover shrink-0 shadow-xs"
             />
             <div className="text-[11px] leading-snug">
-              <strong className="text-amber-500 block">{tRules("animalTrapTitle")}</strong>
-              <span className="text-muted-foreground">{tRules("animalTrapDesc")}</span>
+              <strong className="text-amber-500 block">
+                {tRules("animalTrapTitle")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("animalTrapDesc")}
+              </span>
             </div>
           </div>
 
@@ -109,8 +117,12 @@ export function AnimalChessRulesContent() {
               className="w-10 h-10 rounded-lg object-cover shrink-0 shadow-xs"
             />
             <div className="text-[11px] leading-snug">
-              <strong className="text-emerald-500 block">{tRules("animalDenTitle")}</strong>
-              <span className="text-muted-foreground">{tRules("animalDenDesc")}</span>
+              <strong className="text-emerald-500 block">
+                {tRules("animalDenTitle")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("animalDenDesc")}
+              </span>
             </div>
           </div>
         </div>

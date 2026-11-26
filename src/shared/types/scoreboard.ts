@@ -17,7 +17,7 @@ export interface OpponentProfile {
  */
 export interface BaseGameScoreboardProps<
   TTurn = PlayerRole,
-  TWinner = GameWinner
+  TWinner = GameWinner,
 > {
   currentTurn: TTurn;
   myRole: PlayerRole;

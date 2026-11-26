@@ -23,11 +23,13 @@ When drafting a plan document for any new feature or game, adhere to the followi
 # Feature Specification: [Feature / Game Name]
 
 ## 1. Overview and Business Objectives
+
 - Purpose: [What problem does this solve or what game does this provide]
 - Target Audience: [2-player casual, multi-player party, etc.]
 - Estimated Scope: [Small / Medium / Large]
 
 ## 2. Resource and Prerequisite Checklist
+
 - External Libraries: [e.g. chess.js, matter.js, or none]
 - Static Assets: [Cover images, sound effects, sprite sheets]
 - Translation Keys: [vi.json, en.json, ja.json keys required]
@@ -36,6 +38,7 @@ When drafting a plan document for any new feature or game, adhere to the followi
 - Routes: [RouteEnum additions]
 
 ## 3. Game Rules and State Machine
+
 - Game Setup & Initial State
 - Turn Progression & Actions
 - Validation Rules
@@ -43,6 +46,7 @@ When drafting a plan document for any new feature or game, adhere to the followi
 - Timeout & Disconnection Behavior
 
 ## 4. Architectural Breakdown
+
 - Feature Directory: src/features/[module]/
   - components/: [List UI components]
   - pages/: [Page component implementing Page suffix]
@@ -53,6 +57,7 @@ When drafting a plan document for any new feature or game, adhere to the followi
 - Shared Component Integration: [RoomHeader, GameBoard, GameScoreboard, PlayerAvatar, ResultDialog, ConfirmDialog]
 
 ## 5. Step-by-Step Implementation Checklist
+
 - [ ] Phase 1: Shared Enums, Types, and Routes
 - [ ] Phase 2: Core Engine and Pure Rule Validation (with Unit Tests)
 - [ ] Phase 3: UI Components and Board Rendering

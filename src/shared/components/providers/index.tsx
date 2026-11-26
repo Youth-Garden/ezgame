@@ -15,7 +15,12 @@ export interface ProvidersProps {
  * Root Providers component: Centralizes all application providers
  * (Theme, Internationalization, Lifecycle Updater, and Global UI Overlay).
  */
-export function Providers({ children, messages, locale, initialTheme = "dark" }: ProvidersProps) {
+export function Providers({
+  children,
+  messages,
+  locale,
+  initialTheme = "light",
+}: ProvidersProps) {
   return (
     <ThemeProvider initialTheme={initialTheme}>
       <NextIntlClientProvider messages={messages} locale={locale}>

@@ -2,9 +2,15 @@ import type { SVGProps } from "react";
 
 export interface CaroPieceIconProps extends SVGProps<SVGSVGElement> {
   size?: number | string;
+  strokeWidth?: number | string;
 }
 
-export function CaroXIcon({ className, size = 24, ...props }: CaroPieceIconProps) {
+export function CaroXIcon({
+  className,
+  size = 24,
+  strokeWidth = "3",
+  ...props
+}: CaroPieceIconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -12,7 +18,7 @@ export function CaroXIcon({ className, size = 24, ...props }: CaroPieceIconProps
       height={size}
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.5"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -24,7 +30,12 @@ export function CaroXIcon({ className, size = 24, ...props }: CaroPieceIconProps
   );
 }
 
-export function CaroOIcon({ className, size = 24, ...props }: CaroPieceIconProps) {
+export function CaroOIcon({
+  className,
+  size = 24,
+  strokeWidth = "3",
+  ...props
+}: CaroPieceIconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -32,13 +43,13 @@ export function CaroOIcon({ className, size = 24, ...props }: CaroPieceIconProps
       height={size}
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.5"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
       {...props}
     >
-      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="7.5" />
     </svg>
   );
 }

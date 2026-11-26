@@ -130,11 +130,15 @@ export function SheetContent({
     right: "inset-y-0 right-0 h-full w-3/4 max-w-sm rounded-l-3xl",
   };
 
-  const dynamicStyle = side === "bottom" ? {
-    transform: dragOffset !== 0 ? `translate3d(0, ${dragOffset}px, 0)` : undefined,
-    transition: isDragging ? "none" : undefined,
-    ...style,
-  } : style;
+  const dynamicStyle =
+    side === "bottom"
+      ? {
+          transform:
+            dragOffset !== 0 ? `translate3d(0, ${dragOffset}px, 0)` : undefined,
+          transition: isDragging ? "none" : undefined,
+          ...style,
+        }
+      : style;
 
   return (
     <div
@@ -150,15 +154,10 @@ export function SheetContent({
         "relative z-50 w-full bg-popover p-6 text-popover-foreground shadow-2xl border-none transition-all duration-200 ease-out select-none",
         sideClasses[side],
         open ? "animate-modal-in" : "animate-modal-out pointer-events-none",
-        className
+        className,
       )}
       {...props}
     >
-      {/* Pull Indicator Pill for bottom sheet */}
-      {side === "bottom" && (
-        <div className="w-12 h-1.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/50 transition-colors mx-auto -mt-2 mb-4 shrink-0 cursor-grab active:cursor-grabbing" />
-      )}
-
       {children}
 
       {showCloseButton && (
@@ -195,7 +194,10 @@ export function SheetTitle({
   return (
     <h3
       data-slot="sheet-title"
-      className={cn("text-base font-bold tracking-tight text-foreground", className)}
+      className={cn(
+        "text-base font-bold tracking-tight text-foreground",
+        className,
+      )}
       {...props}
     />
   );

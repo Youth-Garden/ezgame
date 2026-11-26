@@ -4,7 +4,11 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useCopyToClipboard } from "@uidotdev/usehooks";
 import { Button } from "@/shared/components/ui/button";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/shared/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/shared/components/ui/tooltip";
 import { Icons } from "@/shared/icons";
 
 interface CopyLinkButtonProps {
@@ -29,7 +33,8 @@ export function CopyLinkButton({
   const targetText = textToCopy || url || "";
 
   const defaultLabel = label ?? tNav("copyInviteLink");
-  const defaultTooltip = tooltipText ?? (copied ? tCommon("copied") : tNav("copyInviteLinkDesc"));
+  const defaultTooltip =
+    tooltipText ?? (copied ? tCommon("copied") : tNav("copyInviteLinkDesc"));
 
   const handleCopy = async () => {
     try {
@@ -52,11 +57,21 @@ export function CopyLinkButton({
           aria-label={defaultLabel}
         >
           {copied ? (
-            <Icons name="check" size={14} className="text-emerald-500 animate-in zoom-in-75 duration-150 shrink-0" />
+            <Icons
+              name="check"
+              size={14}
+              className="text-emerald-500 animate-in zoom-in-75 duration-150 shrink-0"
+            />
           ) : (
-            <Icons name="copy" size={14} className="text-muted-foreground shrink-0" />
+            <Icons
+              name="copy"
+              size={14}
+              className="text-muted-foreground shrink-0"
+            />
           )}
-          <span className={`font-sans ${copied ? "text-emerald-500 font-medium" : ""}`}>
+          <span
+            className={`font-sans ${copied ? "text-emerald-500 font-medium" : ""}`}
+          >
             {defaultLabel}
           </span>
         </Button>
@@ -67,4 +82,3 @@ export function CopyLinkButton({
     </Tooltip>
   );
 }
-

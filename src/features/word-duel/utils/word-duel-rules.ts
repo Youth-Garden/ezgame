@@ -28,7 +28,10 @@ export function validateCandidateWord({
   // 2. Letter match check
   const requiredLetter = expectedStartLetter.trim().toLowerCase();
   if (requiredLetter && clean[0] !== requiredLetter) {
-    return { status: WordValidationStatus.INVALID_START_LETTER, cleanWord: clean };
+    return {
+      status: WordValidationStatus.INVALID_START_LETTER,
+      cleanWord: clean,
+    };
   }
 
   // 3. Duplicate usage check
@@ -48,7 +51,10 @@ export function validateCandidateWord({
 /**
  * Calculates score earned for playing a valid word based on length and speed.
  */
-export function calculateWordScore(wordLength: number, remainingSeconds: number): number {
+export function calculateWordScore(
+  wordLength: number,
+  remainingSeconds: number,
+): number {
   const basePoints = wordLength * 10;
   const speedBonus = Math.max(0, remainingSeconds) * 5;
   return basePoints + speedBonus;

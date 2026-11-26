@@ -25,8 +25,12 @@ export function useXiangqiGame({
   onShowResultDialog,
   onDismissResultDialog,
 }: UseXiangqiGameProps) {
-  const [board, setBoard] = useState<XiangqiBoardState>(createInitialXiangqiBoard);
-  const [currentTurn, setCurrentTurn] = useState<XiangqiColor>(XiangqiColor.RED);
+  const [board, setBoard] = useState<XiangqiBoardState>(
+    createInitialXiangqiBoard,
+  );
+  const [currentTurn, setCurrentTurn] = useState<XiangqiColor>(
+    XiangqiColor.RED,
+  );
   const [selectedPos, setSelectedPos] = useState<XiangqiPosition | null>(null);
   const [validMoves, setValidMoves] = useState<XiangqiPosition[]>([]);
   const [lastMove, setLastMove] = useState<XiangqiMove | null>(null);
@@ -43,14 +47,14 @@ export function useXiangqiGame({
     myRole === PlayerRole.X
       ? XiangqiColor.RED
       : myRole === PlayerRole.O
-      ? XiangqiColor.BLACK
-      : null;
+        ? XiangqiColor.BLACK
+        : null;
 
   const isInCheckColor = isGeneralInCheck(board, XiangqiColor.RED)
     ? XiangqiColor.RED
     : isGeneralInCheck(board, XiangqiColor.BLACK)
-    ? XiangqiColor.BLACK
-    : null;
+      ? XiangqiColor.BLACK
+      : null;
 
   const resetGame = useCallback(() => {
     setBoard(createInitialXiangqiBoard());
@@ -86,7 +90,9 @@ export function useXiangqiGame({
       }
 
       const nextTurn =
-        move.piece.color === XiangqiColor.RED ? XiangqiColor.BLACK : XiangqiColor.RED;
+        move.piece.color === XiangqiColor.RED
+          ? XiangqiColor.BLACK
+          : XiangqiColor.RED;
       setCurrentTurn(nextTurn);
 
       // Check win condition (Checkmate / Stalemate: opponent has no legal moves)
@@ -111,7 +117,7 @@ export function useXiangqiGame({
         }
       }
     },
-    [board, myRole, onShowResultDialog]
+    [board, myRole, onShowResultDialog],
   );
 
   // Handle cell selection by user
@@ -123,7 +129,9 @@ export function useXiangqiGame({
 
       // If already selected a piece, check if target position is a legal move
       if (selectedPos) {
-        const isLegal = validMoves.some((m) => m.row === pos.row && m.col === pos.col);
+        const isLegal = validMoves.some(
+          (m) => m.row === pos.row && m.col === pos.col,
+        );
         if (isLegal) {
           const selectedPiece = board[selectedPos.row][selectedPos.col]!;
           const move: XiangqiMove = {
@@ -136,7 +144,8 @@ export function useXiangqiGame({
           executeMove(move);
 
           // Broadcast move to opponent
-          const movePlayer = myRole === PlayerRole.O ? PlayerRole.O : PlayerRole.X;
+          const movePlayer =
+            myRole === PlayerRole.O ? PlayerRole.O : PlayerRole.X;
           sendEvent({
             type: RealtimeEventType.GAME_MOVE,
             payload: {
@@ -162,12 +171,23 @@ export function useXiangqiGame({
         setValidMoves([]);
       }
     },
-    [board, currentTurn, executeMove, myColor, selectedPos, sendEvent, validMoves, winner]
+    [
+      board,
+      currentTurn,
+      executeMove,
+      myColor,
+      selectedPos,
+      sendEvent,
+      validMoves,
+      winner,
+    ],
   );
 
   // Pass turn on timeout
   const passTurnTimeout = useCallback(() => {
-    setCurrentTurn((prev) => (prev === XiangqiColor.RED ? XiangqiColor.BLACK : XiangqiColor.RED));
+    setCurrentTurn((prev) =>
+      prev === XiangqiColor.RED ? XiangqiColor.BLACK : XiangqiColor.RED,
+    );
     setSelectedPos(null);
     setValidMoves([]);
   }, []);

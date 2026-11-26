@@ -20,6 +20,7 @@ export const DEFAULT_BIDA_CONFIG: BidaGameConfig = {
   defaultRoomCode: "BD-DEMO",
   turnTimeLimitSeconds: 45, // 45s to aim and shoot
   warningThresholdSeconds: 15,
+  timeoutDefeat: false, // Default pass turn, can be toggled by Host
   minPlayers: 2,
   maxPlayers: 2,
   timeOptions: [30, 45, 60] as const,

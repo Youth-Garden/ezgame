@@ -1,11 +1,14 @@
 import { CaroPlayer, type BoardState, type WinningLine } from "../types";
 import { GameWinner } from "@/shared/types";
 
-export const BOARD_SIZE = 15;
+export const DEFAULT_BOARD_SIZE = 15;
+export const BOARD_SIZE = DEFAULT_BOARD_SIZE;
 
-export function createEmptyBoard(): BoardState {
-  return Array.from({ length: BOARD_SIZE }, () =>
-    Array.from({ length: BOARD_SIZE }, () => null)
+export function createEmptyBoard(
+  size: number = DEFAULT_BOARD_SIZE,
+): BoardState {
+  return Array.from({ length: size }, () =>
+    Array.from({ length: size }, () => null),
   );
 }
 
@@ -16,13 +19,25 @@ interface WinCheckResult {
 
 const DIRECTIONS: [number, number][][] = [
   // Horizontal [dx, dy]
-  [[0, 1], [0, -1]],
+  [
+    [0, 1],
+    [0, -1],
+  ],
   // Vertical
-  [[1, 0], [-1, 0]],
+  [
+    [1, 0],
+    [-1, 0],
+  ],
   // Main diagonal (\)
-  [[1, 1], [-1, -1]],
+  [
+    [1, 1],
+    [-1, -1],
+  ],
   // Anti-diagonal (/)
-  [[1, -1], [-1, 1]],
+  [
+    [1, -1],
+    [-1, 1],
+  ],
 ];
 
 /**
@@ -34,7 +49,8 @@ export function checkWin(
   row: number,
   col: number,
   player: CaroPlayer,
-  moveCount: number
+  moveCount: number,
+  size: number = board.length || DEFAULT_BOARD_SIZE,
 ): WinCheckResult {
   for (const [dir1, dir2] of DIRECTIONS) {
     const lineCoords: [number, number][] = [[row, col]];
@@ -42,13 +58,7 @@ export function checkWin(
     // Scan direction 1
     let r = row + dir1[0];
     let c = col + dir1[1];
-    while (
-      r >= 0 &&
-      r < BOARD_SIZE &&
-      c >= 0 &&
-      c < BOARD_SIZE &&
-      board[r][c] === player
-    ) {
+    while (r >= 0 && r < size && c >= 0 && c < size && board[r][c] === player) {
       lineCoords.push([r, c]);
       r += dir1[0];
       c += dir1[1];
@@ -57,13 +67,7 @@ export function checkWin(
     // Scan direction 2
     r = row + dir2[0];
     c = col + dir2[1];
-    while (
-      r >= 0 &&
-      r < BOARD_SIZE &&
-      c >= 0 &&
-      c < BOARD_SIZE &&
-      board[r][c] === player
-    ) {
+    while (r >= 0 && r < size && c >= 0 && c < size && board[r][c] === player) {
       lineCoords.push([r, c]);
       r += dir2[0];
       c += dir2[1];
@@ -79,7 +83,7 @@ export function checkWin(
   }
 
   // Check for Draw (board completely filled)
-  if (moveCount >= BOARD_SIZE * BOARD_SIZE) {
+  if (moveCount >= size * size) {
     return {
       winner: GameWinner.DRAW,
       winningLine: null,

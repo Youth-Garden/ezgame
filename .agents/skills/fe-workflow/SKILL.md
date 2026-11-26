@@ -49,12 +49,8 @@ Every game board page must follow this layout skeleton:
       <div className="hidden sm:flex w-full h-8 items-center justify-end gap-2 mb-2">
         {/* Optional Action Bar */}
       </div>
-      <div className="mb-2.5 w-full">
-        {/* GameScoreboard */}
-      </div>
-      <GameBoard gameType={gameType}>
-        {/* Custom GameBoard */}
-      </GameBoard>
+      <div className="mb-2.5 w-full">{/* GameScoreboard */}</div>
+      <GameBoard gameType={gameType}>{/* Custom GameBoard */}</GameBoard>
     </div>
   </main>
 </div>

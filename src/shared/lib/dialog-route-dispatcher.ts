@@ -12,7 +12,10 @@ class DialogRouteDispatcher {
   /**
    * Register a dynamic handler for a specific dialog type
    */
-  public register(type: DialogRouteType, handler: DialogRouteHandler): () => void {
+  public register(
+    type: DialogRouteType,
+    handler: DialogRouteHandler,
+  ): () => void {
     this.handlers.set(type, handler);
     return () => {
       this.handlers.delete(type);
@@ -34,7 +37,9 @@ class DialogRouteDispatcher {
   /**
    * Parse current search params into typed DialogRouteContext
    */
-  public parseUrl(searchParams: URLSearchParams | { get: (k: string) => string | null }): DialogRouteContext | null {
+  public parseUrl(
+    searchParams: URLSearchParams | { get: (k: string) => string | null },
+  ): DialogRouteContext | null {
     const dialog = searchParams.get(DialogRouteQueryParam.DIALOG);
     if (!dialog) return null;
 
@@ -58,7 +63,12 @@ class DialogRouteDispatcher {
 
     const gameId = searchParams.get(DialogRouteQueryParam.GAME) || undefined;
     const tabParam = searchParams.get(DialogRouteQueryParam.TAB);
-    const tab = tabParam === "join" ? "join" : tabParam === "create" ? "create" : undefined;
+    const tab =
+      tabParam === "join"
+        ? "join"
+        : tabParam === "create"
+          ? "create"
+          : undefined;
 
     return {
       dialogType,
@@ -100,7 +110,11 @@ class DialogRouteDispatcher {
       url.searchParams.delete(DialogRouteQueryParam.DIALOG);
       url.searchParams.delete(DialogRouteQueryParam.GAME);
       url.searchParams.delete(DialogRouteQueryParam.TAB);
-      window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
+      window.history.replaceState(
+        {},
+        "",
+        url.pathname + (url.search ? url.search : ""),
+      );
     }
   }
 }

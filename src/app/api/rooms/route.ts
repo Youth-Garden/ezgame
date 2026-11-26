@@ -10,6 +10,7 @@ const activeRooms = new Map<
     gameType: GameType;
     status: RoomStatus;
     gameState?: unknown;
+    config?: unknown;
     playerCount: number;
     createdAt: string;
     updatedAt: number;
@@ -46,6 +47,7 @@ function parseGameType(raw: string | undefined): GameType {
   if (lower === "word-duel") return GameType.WORD_DUEL;
   if (lower === "word-grid") return GameType.WORD_GRID;
   if (lower === "vocab-blitz") return GameType.VOCAB_BLITZ;
+  if (lower === "werewolf") return GameType.WEREWOLF;
   return GameType.CARO;
 }
 
@@ -60,6 +62,7 @@ export async function POST(req: Request) {
       code,
       gameType,
       status: RoomStatus.WAITING,
+      config: body?.config,
       playerCount: 1,
       createdAt: new Date().toISOString(),
       updatedAt: Date.now(),
@@ -78,7 +81,7 @@ export async function POST(req: Request) {
     console.error("API /api/rooms POST error:", err);
     return NextResponse.json(
       { success: false, error: "Failed to create room" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -89,17 +92,24 @@ export async function PUT(req: Request) {
     const code = body?.code?.trim()?.toUpperCase();
 
     if (!code) {
-      return NextResponse.json({ success: false, error: "Missing room code" }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: "Missing room code" },
+        { status: 400 },
+      );
     }
 
     const existing = activeRooms.get(code);
     if (!existing) {
-      return NextResponse.json({ success: false, error: "Room not found" }, { status: 404 });
+      return NextResponse.json(
+        { success: false, error: "Room not found" },
+        { status: 404 },
+      );
     }
 
     // Update room game state or player count
     if (body.gameState !== undefined) existing.gameState = body.gameState;
-    if (body.playerCount !== undefined) existing.playerCount = Number(body.playerCount);
+    if (body.playerCount !== undefined)
+      existing.playerCount = Number(body.playerCount);
     if (body.status !== undefined) existing.status = body.status;
     existing.updatedAt = Date.now();
 
@@ -112,7 +122,10 @@ export async function PUT(req: Request) {
     return NextResponse.json({ success: true, room: existing });
   } catch (err) {
     console.error("API /api/rooms PUT error:", err);
-    return NextResponse.json({ success: false, error: "Failed to update room" }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: "Failed to update room" },
+      { status: 500 },
+    );
   }
 }
 
@@ -125,7 +138,7 @@ export async function GET(req: Request) {
     if (!code) {
       return NextResponse.json(
         { success: false, error: "Missing room code" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -144,13 +157,13 @@ export async function GET(req: Request) {
 
     return NextResponse.json(
       { success: false, error: "Room not found or expired" },
-      { status: 404 }
+      { status: 404 },
     );
   } catch (err) {
     console.error("API /api/rooms GET error:", err);
     return NextResponse.json(
       { success: false, error: "Failed to check room" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

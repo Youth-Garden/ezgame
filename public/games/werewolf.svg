@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Background circle -->
+  <circle cx="64" cy="64" r="60" fill="#1F2937"/>
+  <!-- Moon -->
+  <circle cx="92" cy="36" r="20" fill="#F3F4F6" opacity="0.9"/>
+  <circle cx="96" cy="32" r="8" fill="#1F2937"/>
+  <!-- Wolf silhouette -->
+  <path d="M38 70 Q32 58 36 46 Q40 34 52 38 Q64 42 64 30 Q64 18 50 12 Q36 6 22 16 Q8 26 10 42 Q12 58 28 68 Q36 72 38 70" fill="#6B7280"/>
+  <!-- Ear -->
+  <path d="M42 38 Q38 26 32 32 Q38 38 42 38" fill="#4B5563"/>
+  <!-- Eye glow -->
+  <circle cx="48" cy="52" r="3" fill="#FBBF24" opacity="0.9"/>
+  <!-- Howling mouth -->
+  <path d="M56 58 Q58 66 54 72 Q50 68 56 58" fill="#374151"/>
+</svg>

@@ -4,10 +4,15 @@ import { useTranslations } from "next-intl";
 import { PlayerRole, GameWinner } from "@/shared/types/room";
 import { GameScoreboard } from "@/shared/components/game-scoreboard";
 import { Badge } from "@/shared/components/ui/badge";
-import { BaseGameScoreboardProps, OpponentProfile } from "@/shared/types/scoreboard";
+import {
+  BaseGameScoreboardProps,
+  OpponentProfile,
+} from "@/shared/types/scoreboard";
 
-interface WordGridScoreboardProps
-  extends BaseGameScoreboardProps<PlayerRole.X | PlayerRole.O, GameWinner> {
+interface WordGridScoreboardProps extends BaseGameScoreboardProps<
+  PlayerRole.X | PlayerRole.O,
+  GameWinner
+> {
   scores: Record<PlayerRole.X | PlayerRole.O, number>;
   claimedCount: Record<PlayerRole.X | PlayerRole.O, number>;
   opponentProfile?: OpponentProfile | null;
@@ -32,8 +37,10 @@ export function WordGridScoreboard({
   const myRoleKey = myRole === PlayerRole.O ? PlayerRole.O : PlayerRole.X;
   const opponentRoleKey = myRole === PlayerRole.O ? PlayerRole.X : PlayerRole.O;
 
-  const isMyActiveTurn = !isGameFinished && isGameStarted && currentTurn === myRoleKey;
-  const isOpponentActiveTurn = !isGameFinished && isGameStarted && currentTurn === opponentRoleKey;
+  const isMyActiveTurn =
+    !isGameFinished && isGameStarted && currentTurn === myRoleKey;
+  const isOpponentActiveTurn =
+    !isGameFinished && isGameStarted && currentTurn === opponentRoleKey;
 
   const myName = myProfile?.name || t("you");
   const opponentName = opponentProfile?.name || t("opponent");
@@ -45,12 +52,29 @@ export function WordGridScoreboard({
         name={myName}
         avatarUrl={myProfile?.avatarUrl}
         fallbackText={myName.slice(0, 1).toUpperCase()}
+        size="sm"
         isActiveTurn={isMyActiveTurn}
         activeColor="amber"
-        timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 20 } : undefined}
+        timer={
+          !isGameFinished && isGameStarted
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 20,
+              }
+            : undefined
+        }
         badge={
-          <Badge variant="subtle" size="sm" className="font-mono text-xs font-bold px-2">
-            {scores[myRoleKey] ?? 0} pts ({claimedCount[myRoleKey] ?? 0} tiles)
+          <Badge
+            variant="subtle"
+            size="sm"
+            className="font-mono text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5"
+          >
+            {scores[myRoleKey] ?? 0} pts{" "}
+            <span className="hidden sm:inline">
+              ({claimedCount[myRoleKey] ?? 0} tiles)
+            </span>
           </Badge>
         }
       />
@@ -63,8 +87,8 @@ export function WordGridScoreboard({
           isGameFinished
             ? t("matchOver")
             : isMyActiveTurn
-            ? t("yourTurn")
-            : t("opponentTurn")
+              ? t("yourTurn")
+              : t("opponentTurn")
         }
       />
 
@@ -73,12 +97,29 @@ export function WordGridScoreboard({
         name={opponentName}
         avatarUrl={opponentProfile?.avatarUrl}
         fallbackText={opponentName.slice(0, 1).toUpperCase()}
+        size="sm"
         isActiveTurn={isOpponentActiveTurn}
         activeColor="sky"
-        timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 20 } : undefined}
+        timer={
+          !isGameFinished && isGameStarted
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 20,
+              }
+            : undefined
+        }
         badge={
-          <Badge variant="subtle" size="sm" className="font-mono text-xs font-bold px-2">
-            {scores[opponentRoleKey] ?? 0} pts ({claimedCount[opponentRoleKey] ?? 0} tiles)
+          <Badge
+            variant="subtle"
+            size="sm"
+            className="font-mono text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5"
+          >
+            {scores[opponentRoleKey] ?? 0} pts{" "}
+            <span className="hidden sm:inline">
+              ({claimedCount[opponentRoleKey] ?? 0} tiles)
+            </span>
           </Badge>
         }
       />

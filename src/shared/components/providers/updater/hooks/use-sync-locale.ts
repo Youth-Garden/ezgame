@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
-import { useCallback, useTransition } from 'react';
-import { useLocale } from 'next-intl';
-import { cookieUtils } from '@/shared/utils/cookie';
+import { useRouter } from "next/navigation";
+import { useCallback, useTransition } from "react";
+import { useLocale } from "next-intl";
+import { cookieUtils } from "@/shared/utils/cookie";
 
-const LOCALE_KEY = 'locale';
+const LOCALE_KEY = "locale";
 
 export function useSyncLocale() {
   const currentLocale = useLocale();
@@ -16,7 +16,7 @@ export function useSyncLocale() {
     (newLocale: string) => {
       try {
         localStorage.setItem(LOCALE_KEY, newLocale);
-        cookieUtils.set('NEXT_LOCALE', newLocale);
+        cookieUtils.set("NEXT_LOCALE", newLocale);
       } catch {
         // Ignore
       }

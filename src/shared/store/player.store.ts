@@ -2,10 +2,10 @@ import {
   type AvatarStyle,
   generateRandomSeed,
   getAvatarUrl,
-} from '@/shared/lib/avatar';
-import { type PlayerProfile } from '@/shared/types';
-import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+} from "@/shared/lib/avatar";
+import { type PlayerProfile } from "@/shared/types";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 interface PlayerStoreState {
   profile: PlayerProfile;
@@ -19,16 +19,16 @@ interface PlayerStoreState {
   }) => void;
 }
 
-const STORAGE_KEY = 'player_profile';
+const STORAGE_KEY = "player_profile";
 
 // Stable initial fallback for SSR matching
 const DEFAULT_FALLBACK_PROFILE: PlayerProfile = {
-  id: 'guest_player',
-  name: 'Player',
-  avatarSeed: 'default_seed',
-  avatarStyle: 'bottts-neutral',
+  id: "guest_player",
+  name: "Player",
+  avatarSeed: "default_seed",
+  avatarStyle: "bottts-neutral",
   isGuest: true,
-  avatarUrl: getAvatarUrl('bottts-neutral', 'default_seed'),
+  avatarUrl: getAvatarUrl("bottts-neutral", "default_seed"),
 };
 
 export const usePlayerStore = create<PlayerStoreState>()(
@@ -40,7 +40,7 @@ export const usePlayerStore = create<PlayerStoreState>()(
         set((state) => {
           const newSeed = generateRandomSeed();
           const currentStyle: AvatarStyle =
-            state.profile.avatarStyle || 'bottts-neutral';
+            state.profile.avatarStyle || "bottts-neutral";
           return {
             profile: {
               ...state.profile,

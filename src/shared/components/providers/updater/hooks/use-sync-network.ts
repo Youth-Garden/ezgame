@@ -26,10 +26,16 @@ function getServerSnapshot(): boolean {
 }
 
 export function useSyncNetwork(): NetworkState {
-  const isOnline = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const isOnline = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
   const [mounted, setMounted] = useState(false);
   const setIsOnline = useAppStore((state) => state.setIsOnline);
-  const setIsSupabaseConfigured = useAppStore((state) => state.setIsSupabaseConfigured);
+  const setIsSupabaseConfigured = useAppStore(
+    (state) => state.setIsSupabaseConfigured,
+  );
 
   useEffect(() => {
     setMounted(true);

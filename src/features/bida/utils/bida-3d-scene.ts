@@ -1,11 +1,10 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three-stdlib";
+import { BALL_RADIUS, TABLE_HEIGHT, TABLE_WIDTH } from "./bida-physics";
 import {
-  BALL_RADIUS,
-  TABLE_HEIGHT,
-  TABLE_WIDTH,
-} from "./bida-physics";
-import { createPoolBallMaterial, createBanIconTexture } from "./bida-3d-textures";
+  createPoolBallMaterial,
+  createBanIconTexture,
+} from "./bida-3d-textures";
 
 export interface ThreeBidaScene {
   scene: THREE.Scene;
@@ -21,7 +20,10 @@ export interface ThreeBidaScene {
   destroy: () => void;
 }
 
-export function initThreeBidaScene(container: HTMLDivElement, isVertical: boolean): ThreeBidaScene {
+export function initThreeBidaScene(
+  container: HTMLDivElement,
+  isVertical: boolean,
+): ThreeBidaScene {
   const width = TABLE_WIDTH;
   const height = TABLE_HEIGHT;
 
@@ -37,8 +39,8 @@ export function initThreeBidaScene(container: HTMLDivElement, isVertical: boolea
   const targetW = isVertical ? 540 : 940;
   const targetH = isVertical ? 940 : 540;
   const fovRad = (camera.fov * Math.PI) / 180;
-  const zByH = (targetH / 2) / Math.tan(fovRad / 2);
-  const zByW = (targetW / 2) / (Math.tan(fovRad / 2) * aspect);
+  const zByH = targetH / 2 / Math.tan(fovRad / 2);
+  const zByW = targetW / 2 / (Math.tan(fovRad / 2) * aspect);
   const optimalZ = Math.max(zByH, zByW) * 1.02;
 
   if (isVertical) {
@@ -62,7 +64,9 @@ export function initThreeBidaScene(container: HTMLDivElement, isVertical: boolea
     precision: isMobile ? "mediump" : "highp",
   });
   // Cap at 1.0 on mobile, 1.35 on desktop to eliminate thermal throttling and micro-stutter
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.0 : 1.35));
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, isMobile ? 1.0 : 1.35),
+  );
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.shadowMap.enabled = !isMobile; // Disable expensive dynamic shadows on mobile
   if (!isMobile) {
@@ -95,7 +99,11 @@ export function initThreeBidaScene(container: HTMLDivElement, isVertical: boolea
 
   // 3. High-Res Procedural Equirectangular UV 3D Ball Meshes (24 segments on mobile, 32 on desktop)
   const ballMeshes = new Map<number, THREE.Mesh>();
-  const ballGeo = new THREE.SphereGeometry(BALL_RADIUS, isMobile ? 20 : 28, isMobile ? 20 : 28);
+  const ballGeo = new THREE.SphereGeometry(
+    BALL_RADIUS,
+    isMobile ? 20 : 28,
+    isMobile ? 20 : 28,
+  );
 
   for (let id = 0; id <= 15; id++) {
     const mat = createPoolBallMaterial(id);
@@ -189,37 +197,69 @@ export function initThreeBidaScene(container: HTMLDivElement, isVertical: boolea
     undefined,
     (error) => {
       console.error("Failed to load /models/bida/pool-table.glb:", error);
-    }
+    },
   );
 
   // 6. Aim Trajectory Lines & Ghost Ball
-  const aimGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+  const aimGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(),
+    new THREE.Vector3(),
+  ]);
   const aimLineMesh = new THREE.Line(
     aimGeo,
-    new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 7, gapSize: 5, opacity: 0.9, transparent: true })
+    new THREE.LineDashedMaterial({
+      color: 0xffffff,
+      dashSize: 7,
+      gapSize: 5,
+      opacity: 0.9,
+      transparent: true,
+    }),
   );
   aimLineMesh.visible = false;
   scene.add(aimLineMesh);
 
   const ghostBallMesh = new THREE.Mesh(
     new THREE.SphereGeometry(BALL_RADIUS, 24, 24),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.5 })
+    new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.5,
+    }),
   );
   ghostBallMesh.visible = false;
   scene.add(ghostBallMesh);
 
   // Target Ball Deflection Trajectory Line
   const targetGuideLine = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
-    new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 6, gapSize: 4, transparent: true, opacity: 0.9 })
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(),
+      new THREE.Vector3(),
+    ]),
+    new THREE.LineDashedMaterial({
+      color: 0x38bdf8,
+      dashSize: 6,
+      gapSize: 4,
+      transparent: true,
+      opacity: 0.9,
+    }),
   );
   targetGuideLine.visible = false;
   scene.add(targetGuideLine);
 
   // Cue Ball Deflection (English / Tangent line)
   const cueBallGuideLine = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
-    new THREE.LineDashedMaterial({ color: 0xfacc15, dashSize: 5, gapSize: 4, transparent: true, opacity: 0.8 })
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(),
+      new THREE.Vector3(),
+    ]),
+    new THREE.LineDashedMaterial({
+      color: 0xfacc15,
+      dashSize: 5,
+      gapSize: 4,
+      transparent: true,
+      opacity: 0.8,
+    }),
   );
   cueBallGuideLine.visible = false;
   scene.add(cueBallGuideLine);

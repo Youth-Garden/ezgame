@@ -32,7 +32,7 @@ export function NotFoundPage() {
 
         {/* Action Button */}
         <div className="pt-2">
-          <Link href={RouteEnum.LOBBY}>
+          <Link href={RouteEnum.HOME}>
             <Button variant="default" size="lg" className="font-bold gap-2">
               <Icons name="home" size={16} />
               <span>{t("backToLobby")}</span>

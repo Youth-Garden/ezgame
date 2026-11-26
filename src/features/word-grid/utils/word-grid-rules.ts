@@ -3,7 +3,8 @@ import { PlayerRole } from "@/shared/types/room";
 import { getEnglishWordTrie } from "@/shared/lib/word-trie";
 
 // Letter distribution frequency tailored for English word formation
-const LETTER_POOL = "EEEEEEEEAAAAAIIIIIINNNNNOOOOORRRRSTTTTDDLLGGMBBCDFHJKMPQUVWXYZ";
+const LETTER_POOL =
+  "EEEEEEEEAAAAAIIIIIINNNNNOOOOORRRRSTTTTDDLLGGMBBCDFHJKMPQUVWXYZ";
 
 export function generateRandomWordGrid(size: number = 5): WordGridCell[][] {
   const grid: WordGridCell[][] = [];
@@ -30,11 +31,11 @@ export function isAdjacentCell(
   r1: number,
   c1: number,
   r2: number,
-  c2: number
+  c2: number,
 ): boolean {
   const dr = Math.abs(r1 - r2);
   const dc = Math.abs(c1 - c2);
-  return (dr <= 1 && dc <= 1) && !(dr === 0 && dc === 0);
+  return dr <= 1 && dc <= 1 && !(dr === 0 && dc === 0);
 }
 
 /**
@@ -45,7 +46,7 @@ export function evaluateGridWord(
   path: Array<{ row: number; col: number }>,
   player: PlayerRole.X | PlayerRole.O,
   claimedWords: Set<string>,
-  minWordLength: number = 3
+  minWordLength: number = 3,
 ): { isValid: boolean; word: string; points: number } {
   if (path.length < minWordLength) {
     return { isValid: false, word: "", points: 0 };

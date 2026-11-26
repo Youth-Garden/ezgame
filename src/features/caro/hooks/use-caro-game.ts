@@ -1,6 +1,11 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { CaroPlayer, type CaroGameState } from "../types";
-import { GameWinner, PlayerRole, RealtimeEventType, type UseGameEngineParams } from "@/shared/types";
+import {
+  GameWinner,
+  PlayerRole,
+  RealtimeEventType,
+  type UseGameEngineParams,
+} from "@/shared/types";
 import { checkWin, createEmptyBoard } from "../utils/check-win";
 import { sounds } from "@/shared/lib/sound-effects";
 
@@ -40,7 +45,7 @@ export function useCaroGame({
       onDismissResultDialog?.();
       sounds.playRematchSound();
     },
-    [onDismissResultDialog]
+    [onDismissResultDialog],
   );
 
   const applyMove = useCallback(
@@ -51,9 +56,9 @@ export function useCaroGame({
         const nextBoard = prev.board.map((rowCells, rowIndex) =>
           rowIndex === row
             ? rowCells.map((cellValue, colIndex) =>
-                colIndex === col ? player : cellValue
+                colIndex === col ? player : cellValue,
               )
-            : rowCells
+            : rowCells,
         );
 
         const nextMoveCount = prev.moveCount + 1;
@@ -62,7 +67,7 @@ export function useCaroGame({
           row,
           col,
           player,
-          nextMoveCount
+          nextMoveCount,
         );
 
         sounds.playMoveSound(player as unknown as "X" | "O");
@@ -91,7 +96,7 @@ export function useCaroGame({
         };
       });
     },
-    [myRole, onShowResultDialog]
+    [myRole, onShowResultDialog],
   );
 
   const handleCellClick = useCallback(
@@ -116,7 +121,7 @@ export function useCaroGame({
         },
       });
     },
-    [applyMove]
+    [applyMove],
   );
 
   return {

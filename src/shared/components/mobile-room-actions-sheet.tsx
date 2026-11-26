@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useCopyToClipboard } from "@uidotdev/usehooks";
 import { type PortalProps } from "@/shared/types/portal.types";
 import { Button } from "@/shared/components/ui/button";
+import { Switch } from "@/shared/components/ui/switch";
 import { Icons } from "@/shared/icons";
-import { CopyLinkButton } from "@/shared/components/copy-link-button";
 import {
   Sheet,
   SheetContent,
@@ -33,13 +35,29 @@ export function MobileRoomActionsSheet({
   const t = useTranslations("game");
   const tNav = useTranslations("nav");
 
+  const [localSoundOn, setLocalSoundOn] = useState(data?.soundOn ?? true);
+  const [localFullscreen, setLocalFullscreen] = useState(
+    data?.isFullscreen ?? false,
+  );
+  const [, copyToClipboard] = useCopyToClipboard();
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  useEffect(() => {
+    if (data?.soundOn !== undefined) {
+      setLocalSoundOn(data.soundOn);
+    }
+  }, [data?.soundOn]);
+
+  useEffect(() => {
+    if (data?.isFullscreen !== undefined) {
+      setLocalFullscreen(data.isFullscreen);
+    }
+  }, [data?.isFullscreen]);
+
   if (!data) return null;
 
   const {
     roomCode,
-    inviteUrl,
-    soundOn,
-    isFullscreen,
     onToggleSound,
     onToggleFullscreen,
     onOpenRules,
@@ -48,99 +66,135 @@ export function MobileRoomActionsSheet({
     canSurrender = true,
   } = data;
 
+  const handleCopyCode = async () => {
+    try {
+      await copyToClipboard(roomCode);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    } catch {
+      navigator.clipboard?.writeText(roomCode);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    }
+  };
+
+  const handleSoundToggle = (checked: boolean) => {
+    setLocalSoundOn(checked);
+    onToggleSound();
+  };
+
+  const handleFullscreenToggle = () => {
+    setLocalFullscreen((prev) => !prev);
+    onToggleFullscreen();
+  };
+
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
       <SheetContent side="bottom" showCloseButton={true} className="space-y-4">
         <SheetHeader>
           <div className="flex items-center gap-2">
             <SheetTitle>{t("roomActions")}</SheetTitle>
-            <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-muted text-muted-foreground font-semibold">
-              #{roomCode}
-            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleCopyCode}
+              aria-label={t("clickToCopyCode")}
+              className="h-7 px-2.5 font-mono text-xs gap-1.5 font-semibold"
+            >
+              <span>#{roomCode}</span>
+              {copiedCode ? (
+                <Icons
+                  name="check"
+                  size={12}
+                  className="text-emerald-500 animate-in zoom-in-75 duration-150"
+                />
+              ) : (
+                <Icons
+                  name="copy"
+                  size={12}
+                  className="text-muted-foreground"
+                />
+              )}
+            </Button>
           </div>
         </SheetHeader>
 
         {/* Action List */}
         <div className="space-y-2">
-          {/* Game Rules & Guide */}
           {onOpenRules && (
             <Button
               variant="secondary"
               size="default"
-              className="w-full justify-between h-11 px-4 text-xs font-semibold"
+              className="w-full justify-between h-11 px-4 rounded-xl !bg-secondary !text-secondary-foreground hover:!bg-secondary/80 text-xs font-semibold"
               onClick={onOpenRules}
             >
               <span className="flex items-center gap-2.5">
                 <Icons name="book" size={16} />
                 <span>{t("gameRules")}</span>
               </span>
-              <Icons name="arrow-right" size={14} className="text-muted-foreground" />
+              <Icons
+                name="arrow-right"
+                size={14}
+                className="text-muted-foreground"
+              />
             </Button>
           )}
 
-          {/* Audio Toggle */}
+          {/* Toggle Sound */}
+          <div className="flex items-center justify-between h-11 px-4 rounded-xl bg-secondary text-secondary-foreground text-xs font-semibold select-none">
+            <span className="flex items-center gap-2.5">
+              <Icons
+                name={localSoundOn ? "volume-on" : "volume-off"}
+                size={16}
+              />
+              <span>{localSoundOn ? t("soundOn") : t("soundOff")}</span>
+            </span>
+            <Switch
+              checked={localSoundOn}
+              onCheckedChange={handleSoundToggle}
+              aria-label={t("toggleSound")}
+            />
+          </div>
+
+          {/* Full Screen */}
           <Button
             variant="secondary"
             size="default"
-            className="w-full justify-between h-11 px-4 text-xs font-semibold"
-            onClick={onToggleSound}
+            className="w-full justify-between h-11 px-4 rounded-xl !bg-secondary !text-secondary-foreground hover:!bg-secondary/80 text-xs font-semibold"
+            onClick={handleFullscreenToggle}
           >
             <span className="flex items-center gap-2.5">
-              <Icons name={soundOn ? "volume-2" : "volume-x"} size={16} />
-              <span>{tNav("toggleSound")}</span>
-            </span>
-            <span className="text-[11px] font-mono text-muted-foreground uppercase">
-              {soundOn ? "ON" : "OFF"}
+              <Icons
+                name={localFullscreen ? "minimize" : "maximize"}
+                size={16}
+              />
+              <span>
+                {localFullscreen ? t("exitFullScreen") : t("fullScreen")}
+              </span>
             </span>
           </Button>
 
-          {/* Fullscreen Toggle */}
-          <Button
-            variant="secondary"
-            size="default"
-            className="w-full justify-between h-11 px-4 text-xs font-semibold"
-            onClick={onToggleFullscreen}
-          >
-            <span className="flex items-center gap-2.5">
-              <Icons name={isFullscreen ? "minimize" : "maximize"} size={16} />
-              <span>{t("fullScreen")}</span>
-            </span>
-            <span className="text-[11px] font-mono text-muted-foreground uppercase">
-              {isFullscreen ? "ON" : "OFF"}
-            </span>
-          </Button>
-
-          {/* Invite & Share Action */}
+          {/* Invite Friends */}
           {onOpenShare && (
             <Button
               variant="default"
               size="default"
-              className="w-full justify-center h-11 px-4 text-xs font-semibold gap-2"
+              className="w-full justify-center h-11 px-4 rounded-xl text-xs font-semibold"
               onClick={onOpenShare}
             >
-              <Icons name="share" size={16} />
-              <span>{tNav("inviteFriends", { defaultMessage: "Mời bạn bè vào phòng" })}</span>
+              <Icons name="share" size={16} className="mr-2" />
+              <span>{tNav("inviteFriends")}</span>
             </Button>
           )}
 
-          {/* Copy Invite Link */}
-          <CopyLinkButton
-            url={inviteUrl}
-            className="w-full h-11 text-xs font-semibold justify-center"
-          />
-
-          {/* Surrender Action (if game is active) */}
-          {canSurrender && onSurrender && (
+          {/* Surrender */}
+          {onSurrender && canSurrender && (
             <Button
               variant="destructive"
               size="default"
-              className="w-full justify-center h-11 px-4 text-xs font-semibold gap-2 mt-2"
-              onClick={() => {
-                onDismiss?.();
-                onSurrender();
-              }}
+              className="w-full justify-center h-11 px-4 rounded-xl text-xs font-semibold"
+              onClick={onSurrender}
             >
-              <Icons name="flag" size={15} />
               <span>{t("surrender")}</span>
             </Button>
           )}

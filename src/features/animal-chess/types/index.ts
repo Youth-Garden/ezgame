@@ -10,13 +10,13 @@ export enum AnimalColor {
 }
 
 export enum AnimalType {
-  RAT = "RAT",           // Cấp 1: Chuột (bơi được, bắt voi)
-  CAT = "CAT",           // Cấp 2: Mèo
-  WOLF = "WOLF",         // Cấp 3: Sói
-  DOG = "DOG",           // Cấp 4: Chó
-  LEOPARD = "LEOPARD",   // Cấp 5: Báo
-  TIGER = "TIGER",       // Cấp 6: Hổ (nhảy sông)
-  LION = "LION",         // Cấp 7: Sư tử (nhảy sông)
+  RAT = "RAT", // Cấp 1: Chuột (bơi được, bắt voi)
+  CAT = "CAT", // Cấp 2: Mèo
+  WOLF = "WOLF", // Cấp 3: Sói
+  DOG = "DOG", // Cấp 4: Chó
+  LEOPARD = "LEOPARD", // Cấp 5: Báo
+  TIGER = "TIGER", // Cấp 6: Hổ (nhảy sông)
+  LION = "LION", // Cấp 7: Sư tử (nhảy sông)
   ELEPHANT = "ELEPHANT", // Cấp 8: Voi (bắt được từ cấp 2-8, sợ Chuột)
 }
 

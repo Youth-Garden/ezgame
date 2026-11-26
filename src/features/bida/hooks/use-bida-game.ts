@@ -1,6 +1,11 @@
 import Matter from "matter-js";
 import { useState, useCallback, useRef, useEffect } from "react";
-import { PlayerRole, RealtimeEventType, GameWinner, type RealtimeEvent } from "@/shared/types/room";
+import {
+  PlayerRole,
+  RealtimeEventType,
+  GameWinner,
+  type RealtimeEvent,
+} from "@/shared/types/room";
 import { sounds } from "@/shared/lib/sound-effects";
 import { BidaBall, BidaBallType, BidaTurnState } from "../types";
 import { createInitialRack } from "../utils/bida-physics";
@@ -25,8 +30,12 @@ export function useBidaGame({
   onDismissResultDialog,
 }: UseBidaGameParams) {
   const [balls, setBalls] = useState<BidaBall[]>(() => createInitialRack());
-  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(PlayerRole.X);
-  const [turnState, setTurnState] = useState<BidaTurnState>(BidaTurnState.AIMING);
+  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(
+    PlayerRole.X,
+  );
+  const [turnState, setTurnState] = useState<BidaTurnState>(
+    BidaTurnState.AIMING,
+  );
   const [lastFoul, setLastFoul] = useState<string | null>(null);
   const [isBreakShot, setIsBreakShot] = useState(true);
   const [assignedGroups, setAssignedGroups] = useState<{
@@ -39,8 +48,22 @@ export function useBidaGame({
   const sendEventRef = useRef(sendEvent);
   sendEventRef.current = sendEvent;
 
-  const stateRef = useRef({ balls, currentTurn, myRole, turnState, assignedGroups, isBreakShot });
-  stateRef.current = { balls, currentTurn, myRole, turnState, assignedGroups, isBreakShot };
+  const stateRef = useRef({
+    balls,
+    currentTurn,
+    myRole,
+    turnState,
+    assignedGroups,
+    isBreakShot,
+  });
+  stateRef.current = {
+    balls,
+    currentTurn,
+    myRole,
+    turnState,
+    assignedGroups,
+    isBreakShot,
+  };
 
   // Keep stateRef.current.myRole up to date whenever myRole changes
   useEffect(() => {
@@ -62,7 +85,7 @@ export function useBidaGame({
       simulationRef.current = createMatterPoolSimulation(newRack);
       sounds.playRematchSound();
     },
-    [onDismissResultDialog]
+    [onDismissResultDialog],
   );
 
   useEffect(() => {
@@ -74,7 +97,12 @@ export function useBidaGame({
   }, []);
 
   const runPhysicsLoop = useCallback(
-    (onSettled: (stepResult: SimulationStepResult, finalBalls: BidaBall[]) => void) => {
+    (
+      onSettled: (
+        stepResult: SimulationStepResult,
+        finalBalls: BidaBall[],
+      ) => void,
+    ) => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       const allPocketedThisTurn: number[] = [];
       const startTime = Date.now();
@@ -110,12 +138,15 @@ export function useBidaGame({
         if (result.isStillMoving && elapsed < 7500) {
           animFrameRef.current = requestAnimationFrame(tick);
         } else {
-          onSettled({ ...result, pocketedIds: allPocketedThisTurn }, currentSimBalls);
+          onSettled(
+            { ...result, pocketedIds: allPocketedThisTurn },
+            currentSimBalls,
+          );
         }
       };
       animFrameRef.current = requestAnimationFrame(tick);
     },
-    []
+    [],
   );
 
   const handleShotSettled = useCallback(
@@ -134,15 +165,22 @@ export function useBidaGame({
       setAssignedGroups(evaluation.assignedGroups);
       setLastFoul(evaluation.foulMessage);
       setIsBreakShot(false);
-      setTurnState(evaluation.isBallInHand ? BidaTurnState.BALL_IN_HAND : BidaTurnState.AIMING);
+      setTurnState(
+        evaluation.isBallInHand
+          ? BidaTurnState.BALL_IN_HAND
+          : BidaTurnState.AIMING,
+      );
 
       if (simulationRef.current) {
         simulationRef.current.destroy();
-        simulationRef.current = createMatterPoolSimulation(evaluation.settledBalls);
+        simulationRef.current = createMatterPoolSimulation(
+          evaluation.settledBalls,
+        );
       }
 
       if (evaluation.winner) {
-        if (evaluation.winner === (activePlayer as unknown as GameWinner)) sounds.playWinFanfare();
+        if (evaluation.winner === (activePlayer as unknown as GameWinner))
+          sounds.playWinFanfare();
         else sounds.playLoseTone();
         onShowResultDialog(evaluation.winner);
       } else if (evaluation.foulMessage) {
@@ -150,7 +188,12 @@ export function useBidaGame({
       }
 
       if (stateRef.current.myRole === activePlayer) {
-        const winnerRole = evaluation.winner === GameWinner.X ? PlayerRole.X : evaluation.winner === GameWinner.O ? PlayerRole.O : null;
+        const winnerRole =
+          evaluation.winner === GameWinner.X
+            ? PlayerRole.X
+            : evaluation.winner === GameWinner.O
+              ? PlayerRole.O
+              : null;
         sendEventRef.current({
           type: RealtimeEventType.BIDA_STATE_SYNC,
           payload: {
@@ -173,14 +216,26 @@ export function useBidaGame({
         });
       }
     },
-    [onShowResultDialog]
+    [onShowResultDialog],
   );
 
   const applyShot = useCallback(
-    (_player: PlayerRole.X | PlayerRole.O, cueAngle: number, power: number, cueBallX: number, cueBallY: number, englishX = 0, englishY = 0) => {
+    (
+      _player: PlayerRole.X | PlayerRole.O,
+      cueAngle: number,
+      power: number,
+      cueBallX: number,
+      cueBallY: number,
+      englishX = 0,
+      englishY = 0,
+    ) => {
       setTurnState(BidaTurnState.ROLLING);
       sounds.playCueHitSound();
-      setBalls((prev) => prev.map((b) => (b.type === BidaBallType.CUE ? { ...b, x: cueBallX, y: cueBallY } : b)));
+      setBalls((prev) =>
+        prev.map((b) =>
+          b.type === BidaBallType.CUE ? { ...b, x: cueBallX, y: cueBallY } : b,
+        ),
+      );
 
       if (simulationRef.current) {
         const cueBody = simulationRef.current.ballsMap.get(0);
@@ -193,14 +248,17 @@ export function useBidaGame({
       }
       runPhysicsLoop(handleShotSettled);
     },
-    [runPhysicsLoop, handleShotSettled]
+    [runPhysicsLoop, handleShotSettled],
   );
 
   const applyAuthoritativeSync = useCallback(
     (payload: {
       balls: BidaBall[];
       currentTurn: PlayerRole.X | PlayerRole.O;
-      assignedGroups?: { [PlayerRole.X]: string | null; [PlayerRole.O]: string | null };
+      assignedGroups?: {
+        [PlayerRole.X]: string | null;
+        [PlayerRole.O]: string | null;
+      };
       winner?: PlayerRole | null;
       foulMessage?: string | null;
       isBallInHand?: boolean;
@@ -213,54 +271,83 @@ export function useBidaGame({
             ...existing,
             ...b,
             id: b.id,
-            type: b.type ?? existing?.type ?? (b.id === 0 ? BidaBallType.CUE : b.id === 8 ? BidaBallType.EIGHT_BALL : b.id < 8 ? BidaBallType.SOLIDS : BidaBallType.STRIPES),
+            type:
+              b.type ??
+              existing?.type ??
+              (b.id === 0
+                ? BidaBallType.CUE
+                : b.id === 8
+                  ? BidaBallType.EIGHT_BALL
+                  : b.id < 8
+                    ? BidaBallType.SOLIDS
+                    : BidaBallType.STRIPES),
             color: b.color ?? existing?.color ?? "#ffffff",
           };
-        })
+        }),
       );
       setCurrentTurn(payload.currentTurn);
-      setTurnState(payload.isBallInHand ? BidaTurnState.BALL_IN_HAND : BidaTurnState.AIMING);
+      setTurnState(
+        payload.isBallInHand
+          ? BidaTurnState.BALL_IN_HAND
+          : BidaTurnState.AIMING,
+      );
       setLastFoul(payload.foulMessage ?? null);
       setIsBreakShot(false);
 
       if (payload.assignedGroups) {
         setAssignedGroups({
-          [PlayerRole.X]: (payload.assignedGroups[PlayerRole.X] as BidaBallType) ?? null,
-          [PlayerRole.O]: (payload.assignedGroups[PlayerRole.O] as BidaBallType) ?? null,
+          [PlayerRole.X]:
+            (payload.assignedGroups[PlayerRole.X] as BidaBallType) ?? null,
+          [PlayerRole.O]:
+            (payload.assignedGroups[PlayerRole.O] as BidaBallType) ?? null,
         });
       }
       simulationRef.current?.destroy();
       simulationRef.current = createMatterPoolSimulation(payload.balls);
 
       if (payload.winner) {
-        onShowResultDialog(payload.winner === PlayerRole.X ? GameWinner.X : GameWinner.O);
+        onShowResultDialog(
+          payload.winner === PlayerRole.X ? GameWinner.X : GameWinner.O,
+        );
       }
     },
-    [onShowResultDialog]
+    [onShowResultDialog],
   );
 
   const fireShot = useCallback(
     (angle: number, power: number, englishX = 0, englishY = 0) => {
-      const cueBall = stateRef.current.balls.find((b) => b.type === BidaBallType.CUE && !b.isPocketed);
+      const cueBall = stateRef.current.balls.find(
+        (b) => b.type === BidaBallType.CUE && !b.isPocketed,
+      );
       if (!cueBall) return;
       const currentTurnPlayer = stateRef.current.currentTurn;
 
-      applyShot(currentTurnPlayer, angle, power, cueBall.x, cueBall.y, englishX, englishY);
-      sendEventRef.current({
-        type: RealtimeEventType.BIDA_SHOT,
-        payload: {
-          player: currentTurnPlayer,
-          cueAngle: angle,
-          power,
-          cueBallX: cueBall.x,
-          cueBallY: cueBall.y,
-          englishX,
-          englishY,
-          timestamp: Date.now(),
-        },
-      }).catch((err) => console.error("Failed to broadcast shot:", err));
+      applyShot(
+        currentTurnPlayer,
+        angle,
+        power,
+        cueBall.x,
+        cueBall.y,
+        englishX,
+        englishY,
+      );
+      sendEventRef
+        .current({
+          type: RealtimeEventType.BIDA_SHOT,
+          payload: {
+            player: currentTurnPlayer,
+            cueAngle: angle,
+            power,
+            cueBallX: cueBall.x,
+            cueBallY: cueBall.y,
+            englishX,
+            englishY,
+            timestamp: Date.now(),
+          },
+        })
+        .catch((err) => console.error("Failed to broadcast shot:", err));
     },
-    [applyShot]
+    [applyShot],
   );
 
   return {
@@ -276,7 +363,11 @@ export function useBidaGame({
       setTurnState(BidaTurnState.AIMING);
       // Ensure cue ball is unpocketed and active if it was accidentally marked pocketed
       setBalls((prev) =>
-        prev.map((b) => (b.type === BidaBallType.CUE && b.isPocketed ? { ...b, isPocketed: false } : b))
+        prev.map((b) =>
+          b.type === BidaBallType.CUE && b.isPocketed
+            ? { ...b, isPocketed: false }
+            : b,
+        ),
       );
     },
     resetGame,
@@ -285,7 +376,11 @@ export function useBidaGame({
     fireShot,
     placeCueBall: (x: number, y: number) => {
       setBalls((prev) =>
-        prev.map((b) => (b.type === BidaBallType.CUE ? { ...b, x, y, vx: 0, vy: 0, isPocketed: false } : b))
+        prev.map((b) =>
+          b.type === BidaBallType.CUE
+            ? { ...b, x, y, vx: 0, vy: 0, isPocketed: false }
+            : b,
+        ),
       );
       setTurnState(BidaTurnState.AIMING);
       if (simulationRef.current) {

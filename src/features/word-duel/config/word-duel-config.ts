@@ -7,6 +7,7 @@ export const DEFAULT_WORD_DUEL_CONFIG: WordDuelConfig = {
   defaultRoomCode: "WORD1",
   turnTimeLimitSeconds: 15, // 15 seconds per turn
   warningThresholdSeconds: 5,
+  timeoutDefeat: false, // Default no instant defeat, can be toggled by Host
   minPlayers: 2,
   maxPlayers: 2,
   timeOptions: [10, 15, 20, 30] as const,

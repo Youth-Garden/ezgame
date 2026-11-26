@@ -34,8 +34,8 @@ export function PageTransition({
       return variant === "fade"
         ? "animate-out fade-out duration-150 pointer-events-none"
         : variant === "scale"
-        ? "animate-stage-scale-out"
-        : "";
+          ? "animate-stage-scale-out"
+          : "";
     }
     // Once entered, remove entry animation class so re-renders inside page never re-trigger transition
     if (hasEntered) {
@@ -44,8 +44,8 @@ export function PageTransition({
     return variant === "scale"
       ? "animate-stage-scale"
       : variant === "fade"
-      ? "animate-in fade-in duration-200"
-      : "";
+        ? "animate-in fade-in duration-200"
+        : "";
   }, [isPageExiting, hasEntered, variant]);
 
   return (

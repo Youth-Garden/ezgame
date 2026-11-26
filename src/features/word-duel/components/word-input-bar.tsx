@@ -56,11 +56,16 @@ export function WordInputBar({
   const placeholderText = !isOpponentOnline
     ? t("waitingForOpponentToJoin")
     : isMyTurn
-    ? t("enterWordStartingWith", { letter: expectedLetter ? expectedLetter.toUpperCase() : "" })
-    : t("opponentTyping");
+      ? t("enterWordStartingWith", {
+          letter: expectedLetter ? expectedLetter.toUpperCase() : "",
+        })
+      : t("opponentTyping");
 
   return (
-    <form onSubmit={handleSubmit} className="w-full flex flex-col gap-2 select-none pt-2">
+    <form
+      onSubmit={handleSubmit}
+      className="w-full flex flex-col gap-2 select-none pt-2"
+    >
       <div className="flex items-center gap-2">
         <Input
           type="text"
@@ -70,7 +75,7 @@ export function WordInputBar({
           disabled={disabled || !isMyTurn}
           inputSize="lg"
           maxLength={15}
-          className="uppercase font-bold tracking-wider !bg-card !text-foreground placeholder:!text-muted-foreground/60 !border-none !shadow-none ring-0 outline-none"
+          className="uppercase font-bold tracking-wider !bg-card !text-foreground placeholder:!text-muted-foreground/60 !border-none !shadow-none ring-0 outline-none pr-24 sm:pr-28 text-xs sm:text-sm"
           rightElement={
             <div className="flex items-center gap-1.5">
               <Button
@@ -88,9 +93,9 @@ export function WordInputBar({
                 variant="default"
                 size="sm"
                 disabled={disabled || !isMyTurn || !inputVal.trim()}
-                className="gap-1.5 font-bold h-8 px-3"
+                className="gap-1 font-bold h-8 px-2.5 sm:px-3 text-xs"
               >
-                <span>{t("send")}</span>
+                <span className="hidden xs:inline">{t("send")}</span>
                 <Icons name="arrow-right" size={14} />
               </Button>
             </div>
@@ -102,7 +107,10 @@ export function WordInputBar({
       {showVirtualKeyboard && (
         <div className="w-full p-2 rounded-xl bg-card border-none shadow-none flex flex-col items-center gap-1.5 animate-in fade-in slide-in-from-bottom-2 duration-150">
           {KEYBOARD_ROWS.map((row, rowIndex) => (
-            <div key={rowIndex} className="flex items-center justify-center gap-1 w-full">
+            <div
+              key={rowIndex}
+              className="flex items-center justify-center gap-1 w-full"
+            >
               {row.map((char) => (
                 <button
                   key={char}

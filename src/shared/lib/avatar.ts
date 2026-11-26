@@ -63,7 +63,7 @@ export function getAvatarUrl(
   style: AvatarStyle = "bottts-neutral",
   seed: string,
   options: Record<string, string | number> = {},
-  format: "svg" | "png" = "svg"
+  format: "svg" | "png" = "svg",
 ): string {
   const base = `https://api.dicebear.com/9.x/${style}/${format}`;
   const params = new URLSearchParams({ seed });

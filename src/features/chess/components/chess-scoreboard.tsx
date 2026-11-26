@@ -8,7 +8,9 @@ import { type BaseGameScoreboardProps } from "@/shared/types/scoreboard";
 import { ChessPieceColor, ChessPieceType } from "../types";
 import { PIECE_SYMBOLS } from "../utils/chess-display";
 
-export interface ChessScoreboardProps extends BaseGameScoreboardProps<PlayerRole.X | PlayerRole.O> {
+export interface ChessScoreboardProps extends BaseGameScoreboardProps<
+  PlayerRole.X | PlayerRole.O
+> {
   isInCheckColor: ChessPieceColor | null;
   capturedWhite: ChessPieceType[]; // Pieces captured from White
   capturedBlack: ChessPieceType[]; // Pieces captured from Black
@@ -85,7 +87,12 @@ export function ChessScoreboard({
         size="sm"
         timer={
           !isGameFinished
-            ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 45 }
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 45,
+              }
             : undefined
         }
         badge={
@@ -141,7 +148,12 @@ export function ChessScoreboard({
         size="sm"
         timer={
           !isGameFinished
-            ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 45 }
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 45,
+              }
             : undefined
         }
         badge={

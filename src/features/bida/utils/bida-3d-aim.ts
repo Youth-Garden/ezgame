@@ -19,8 +19,12 @@ function calculateTargetTrajectory(
   startY: number,
   dirX: number,
   dirY: number,
-  maxLen: number
-): { points: Array<{ x: number; y: number }>; isPocket: boolean; isCushion: boolean } {
+  maxLen: number,
+): {
+  points: Array<{ x: number; y: number }>;
+  isPocket: boolean;
+  isCushion: boolean;
+} {
   const points: Array<{ x: number; y: number }> = [{ x: startX, y: startY }];
 
   const minX = CUSHION_WIDTH + BALL_RADIUS;
@@ -122,23 +126,21 @@ function calculateTargetTrajectory(
   return { points, isPocket: false, isCushion: false };
 }
 
-export function updateAimAndCue(
-  aimContext: {
-    cueBall: BidaBall;
-    cueAngle: number;
-    power: number;
-    englishX: number; // Spin -1 to 1 (left to right)
-    englishY: number; // Spin -1 to 1 (draw to follow)
-    balls: BidaBall[];
-    myGroup?: BidaBallType | null;
-    aimLineMesh: THREE.Line;
-    ghostBallMesh: THREE.Mesh;
-    targetGuideLine: THREE.Line;
-    cueBallGuideLine: THREE.Line;
-    foulMarkerMesh?: THREE.Mesh;
-    cueMesh: THREE.Group;
-  }
-) {
+export function updateAimAndCue(aimContext: {
+  cueBall: BidaBall;
+  cueAngle: number;
+  power: number;
+  englishX: number; // Spin -1 to 1 (left to right)
+  englishY: number; // Spin -1 to 1 (draw to follow)
+  balls: BidaBall[];
+  myGroup?: BidaBallType | null;
+  aimLineMesh: THREE.Line;
+  ghostBallMesh: THREE.Mesh;
+  targetGuideLine: THREE.Line;
+  cueBallGuideLine: THREE.Line;
+  foulMarkerMesh?: THREE.Mesh;
+  cueMesh: THREE.Group;
+}) {
   const {
     cueBall,
     cueAngle,
@@ -188,7 +190,9 @@ export function updateAimAndCue(
       const perpDist = Math.abs(deltaX * -sinA + deltaY * cosA);
       const collisionThreshold = BALL_RADIUS * 2;
       if (perpDist <= collisionThreshold) {
-        const hitDist = distAlongAim - Math.sqrt(Math.max(0, collisionThreshold ** 2 - perpDist ** 2));
+        const hitDist =
+          distAlongAim -
+          Math.sqrt(Math.max(0, collisionThreshold ** 2 - perpDist ** 2));
         if (hitDist > 0 && hitDist < closestHitDist) {
           closestHitDist = hitDist;
           targetBallHit = target;
@@ -201,17 +205,28 @@ export function updateAimAndCue(
     }
   });
 
-  const startVec = new THREE.Vector3(cueBall.x - TABLE_WIDTH / 2, -(cueBall.y - TABLE_HEIGHT / 2), BALL_RADIUS);
+  const startVec = new THREE.Vector3(
+    cueBall.x - TABLE_WIDTH / 2,
+    -(cueBall.y - TABLE_HEIGHT / 2),
+    BALL_RADIUS,
+  );
   const hitX = cueBall.x + cosA * closestHitDist;
   const hitY = cueBall.y + sinA * closestHitDist;
-  const endVec = new THREE.Vector3(hitX - TABLE_WIDTH / 2, -(hitY - TABLE_HEIGHT / 2), BALL_RADIUS);
+  const endVec = new THREE.Vector3(
+    hitX - TABLE_WIDTH / 2,
+    -(hitY - TABLE_HEIGHT / 2),
+    BALL_RADIUS,
+  );
 
   // Check if aiming at an illegal ball (opponent's ball, or 8-ball before clearing)
   let isIllegalTarget = false;
   const target = targetBallHit as BidaBall | null;
   if (target && myGroup) {
-    const myRemainingBalls = balls.filter((b) => b.type === myGroup && !b.isPocketed).length;
-    const legalTargetType = myRemainingBalls === 0 ? BidaBallType.EIGHT_BALL : myGroup;
+    const myRemainingBalls = balls.filter(
+      (b) => b.type === myGroup && !b.isPocketed,
+    ).length;
+    const legalTargetType =
+      myRemainingBalls === 0 ? BidaBallType.EIGHT_BALL : myGroup;
     if (target.type !== legalTargetType) {
       isIllegalTarget = true;
     }
@@ -234,7 +249,11 @@ export function updateAimAndCue(
     const activeGhost: { x: number; y: number } = ghostPos;
     const targetBall: BidaBall = targetBallHit;
 
-    ghostBallMesh.position.set(activeGhost.x - TABLE_WIDTH / 2, -(activeGhost.y - TABLE_HEIGHT / 2), BALL_RADIUS);
+    ghostBallMesh.position.set(
+      activeGhost.x - TABLE_WIDTH / 2,
+      -(activeGhost.y - TABLE_HEIGHT / 2),
+      BALL_RADIUS,
+    );
     const ghostMaterial = ghostBallMesh.material as THREE.MeshBasicMaterial;
     if (ghostMaterial) {
       ghostMaterial.color.setHex(isIllegalTarget ? 0xf43f5e : 0xffffff);
@@ -248,7 +267,11 @@ export function updateAimAndCue(
         // Place the small icon on the aim line right in front of the target ball
         const iconOffsetDist = BALL_RADIUS + 9;
         const iconX = targetBall.x - cosA * iconOffsetDist - TABLE_WIDTH / 2;
-        const iconY = -(targetBall.y - sinA * iconOffsetDist - TABLE_HEIGHT / 2);
+        const iconY = -(
+          targetBall.y -
+          sinA * iconOffsetDist -
+          TABLE_HEIGHT / 2
+        );
         foulMarkerMesh.position.set(iconX, iconY, BALL_RADIUS + 1);
         foulMarkerMesh.visible = true;
       } else {
@@ -272,11 +295,16 @@ export function updateAimAndCue(
         targetBall.y,
         dirX,
         dirY,
-        maxTargetLineLen
+        maxTargetLineLen,
       );
 
       const targetThreePoints = trajectory.points.map(
-        (p) => new THREE.Vector3(p.x - TABLE_WIDTH / 2, -(p.y - TABLE_HEIGHT / 2), BALL_RADIUS)
+        (p) =>
+          new THREE.Vector3(
+            p.x - TABLE_WIDTH / 2,
+            -(p.y - TABLE_HEIGHT / 2),
+            BALL_RADIUS,
+          ),
       );
 
       const targetMat = targetGuideLine.material as THREE.LineDashedMaterial;
@@ -305,11 +333,21 @@ export function updateAimAndCue(
       const englishMod = englishX * 0.25;
       const cueDeflectLen = 70 * (1 + englishY * 0.3);
 
-      const cStart = new THREE.Vector3(activeGhost.x - TABLE_WIDTH / 2, -(activeGhost.y - TABLE_HEIGHT / 2), BALL_RADIUS);
+      const cStart = new THREE.Vector3(
+        activeGhost.x - TABLE_WIDTH / 2,
+        -(activeGhost.y - TABLE_HEIGHT / 2),
+        BALL_RADIUS,
+      );
       const cEnd = new THREE.Vector3(
-        activeGhost.x + (tangentX * sign + dirX * englishMod) * cueDeflectLen - TABLE_WIDTH / 2,
-        -(activeGhost.y + (tangentY * sign + dirY * englishMod) * cueDeflectLen - TABLE_HEIGHT / 2),
-        BALL_RADIUS
+        activeGhost.x +
+          (tangentX * sign + dirX * englishMod) * cueDeflectLen -
+          TABLE_WIDTH / 2,
+        -(
+          activeGhost.y +
+          (tangentY * sign + dirY * englishMod) * cueDeflectLen -
+          TABLE_HEIGHT / 2
+        ),
+        BALL_RADIUS,
       );
 
       cueBallGuideLine.geometry.setFromPoints([cStart, cEnd]);
@@ -332,7 +370,7 @@ export function updateAimAndCue(
   cueMesh.position.set(
     startVec.x - Math.cos(cueAngle) * pullOffset + perpCueX,
     startVec.y + Math.sin(cueAngle) * pullOffset - perpCueY,
-    BALL_RADIUS + 4 + englishY * 3
+    BALL_RADIUS + 4 + englishY * 3,
   );
 
   // Rotate cue in 3D: Yaw to match aiming direction, Pitch to elevate butt upward

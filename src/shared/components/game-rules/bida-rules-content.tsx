@@ -21,8 +21,12 @@ export function BidaRulesContent() {
               <BidaBallItem id={7} size="sm" />
             </div>
             <div className="text-[11px]">
-              <strong className="text-foreground block">{tRules("bidaSolids")}</strong>
-              <span className="text-muted-foreground">{tRules("bidaSolidsDesc")}</span>
+              <strong className="text-foreground block">
+                {tRules("bidaSolids")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("bidaSolidsDesc")}
+              </span>
             </div>
           </div>
 
@@ -33,16 +37,24 @@ export function BidaRulesContent() {
               <BidaBallItem id={15} size="sm" />
             </div>
             <div className="text-[11px]">
-              <strong className="text-foreground block">{tRules("bidaStripes")}</strong>
-              <span className="text-muted-foreground">{tRules("bidaStripesDesc")}</span>
+              <strong className="text-foreground block">
+                {tRules("bidaStripes")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("bidaStripesDesc")}
+              </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3 p-2.5 rounded-xl bg-background/60">
             <BidaBallItem id={8} size="sm" className="shrink-0" />
             <div className="text-[11px]">
-              <strong className="text-foreground block">{tRules("bidaEightBall")}</strong>
-              <span className="text-muted-foreground">{tRules("bidaEightBallDesc")}</span>
+              <strong className="text-foreground block">
+                {tRules("bidaEightBall")}
+              </strong>
+              <span className="text-muted-foreground">
+                {tRules("bidaEightBallDesc")}
+              </span>
             </div>
           </div>
         </div>
@@ -55,16 +67,24 @@ export function BidaRulesContent() {
         </div>
         <ul className="space-y-1.5 pl-4 list-disc text-xs text-muted-foreground leading-relaxed">
           <li>
-            <strong className="text-foreground">{tRules("bidaScratch")}</strong> {tRules("bidaScratchDesc")}
+            <strong className="text-foreground">{tRules("bidaScratch")}</strong>{" "}
+            {tRules("bidaScratchDesc")}
           </li>
           <li>
-            <strong className="text-rose-500">{tRules("bidaPremature8")}</strong> {tRules("bidaPremature8Desc")}
+            <strong className="text-rose-500">
+              {tRules("bidaPremature8")}
+            </strong>{" "}
+            {tRules("bidaPremature8Desc")}
           </li>
           <li>
-            <strong className="text-rose-500">{tRules("bidaScratch8")}</strong> {tRules("bidaScratch8Desc")}
+            <strong className="text-rose-500">{tRules("bidaScratch8")}</strong>{" "}
+            {tRules("bidaScratch8Desc")}
           </li>
           <li>
-            <strong className="text-emerald-500">{tRules("bidaVictory")}</strong> {tRules("bidaVictoryDesc")}
+            <strong className="text-emerald-500">
+              {tRules("bidaVictory")}
+            </strong>{" "}
+            {tRules("bidaVictoryDesc")}
           </li>
         </ul>
       </div>

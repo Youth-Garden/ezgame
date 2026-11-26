@@ -32,8 +32,14 @@ export function ChessBoard({
   const isWhite = myColor === ChessPieceColor.WHITE;
 
   // Coordinate display arrays depending on orientation
-  const filesList = useMemo(() => (isWhite ? FILES : [...FILES].reverse()), [isWhite]);
-  const ranksList = useMemo(() => (isWhite ? RANKS : [...RANKS].reverse()), [isWhite]);
+  const filesList = useMemo(
+    () => (isWhite ? FILES : [...FILES].reverse()),
+    [isWhite],
+  );
+  const ranksList = useMemo(
+    () => (isWhite ? RANKS : [...RANKS].reverse()),
+    [isWhite],
+  );
 
   // Transform 8x8 board rows for White or Black perspective
   const displayedBoard = useMemo(() => {
@@ -45,7 +51,10 @@ export function ChessBoard({
     return [...board].reverse().map((row) => [...row].reverse());
   }, [board, isWhite]);
 
-  const validTargetsSet = useMemo(() => new Set(validTargetSquares), [validTargetSquares]);
+  const validTargetsSet = useMemo(
+    () => new Set(validTargetSquares),
+    [validTargetSquares],
+  );
 
   return (
     <div className="w-full flex flex-col items-center select-none">
@@ -75,7 +84,8 @@ export function ChessBoard({
                 const isSelected = selectedSquare === squareName;
                 const isValidTarget = validTargetsSet.has(squareName);
                 const isLastMoveSquare =
-                  lastMove && (lastMove.from === squareName || lastMove.to === squareName);
+                  lastMove &&
+                  (lastMove.from === squareName || lastMove.to === squareName);
                 const isChecked = isCheckSquare === squareName;
 
                 const showFileCoord = rowIndex === 7;

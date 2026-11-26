@@ -1,6 +1,7 @@
 # Refactoring Plan: Modular Game Rules Sub-components and Component Size Enforce
 
 ## 1. Context & Objectives
+
 - **Problem**: `src/shared/components/game-rules-dialog.tsx` reached ~650 lines because it bundles rule descriptions, piece showcases, visual diagrams, and translations for all 7 games (Xiangqi, Caro, Bida, Animal Chess, Chess, Word Duel, Word Grid Clash, Vocab Blitz) inside a single component with inline conditional rendering.
 - **Rules & Constraints**:
   - Enforce the 300-line limit for React components (from declaration to end).
@@ -9,6 +10,7 @@
   - No changes without user review when planning a refactoring phase.
 
 ## 2. Identified Files for Refactoring
+
 1. **`src/shared/components/game-rules-dialog.tsx`** (650 lines -> ~80 lines)
    - Split out game-specific rules into dedicated sub-components under `src/shared/components/game-rules/`:
      - `xiangqi-rules-content.tsx`
@@ -30,6 +32,7 @@
 ## 3. Detailed Step-by-Step Execution Plan
 
 ### Step 1: Game Rules Dialog Decomposition
+
 - Create directory `src/shared/components/game-rules/`.
 - Extract individual rule view components:
   - `XiangqiRulesContent`: Palace rules, piece movement list, flying general, checkmate/stalemate.
@@ -59,15 +62,18 @@
   - Total line count drops from 650 to ~80 lines.
 
 ### Step 2: Room Selection Dialog Decomposition
+
 - Split `src/features/lobby/components/room-selection-dialog.tsx` (460 lines):
   - Extract `RoomCreateTabContent` (room name, password input, max players, game mode switches).
   - Extract `RoomJoinTabContent` (6-digit room code input keypad/grid).
   - Keep `RoomSelectionDialog` as the orchestrator under 150 lines.
 
 ### Step 3: Game Search Dialog Refactoring
+
 - In `src/features/lobby/components/game-search-dialog.tsx` (357 lines):
   - Extract keyboard navigation & list item rendering into `search-results-list.tsx`.
 
 ### Step 4: Verification & Quality Assurance
+
 - Run `bun test` to guarantee 0 regressions across all 50 unit tests.
 - Verify line counts across all affected files to ensure every component is well under 300 lines.

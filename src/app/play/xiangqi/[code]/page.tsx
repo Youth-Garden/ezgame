@@ -1,3 +1,3 @@
-import { XiangqiPlayPage } from '@/features/xiangqi/pages/xiangqi-play-page';
+import { XiangqiPlayPage } from "@/features/xiangqi/pages/xiangqi-play-page";
 
 export default XiangqiPlayPage;

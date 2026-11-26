@@ -43,13 +43,18 @@ export function ServerErrorPage({ error, reset }: ServerErrorPageProps) {
         {/* Action Buttons */}
         <div className="flex items-center gap-3 pt-2">
           {reset && (
-            <Button variant="outline" size="lg" onClick={reset} className="font-bold gap-2">
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={reset}
+              className="font-bold gap-2"
+            >
               <Icons name="refresh" size={16} />
               <span>{t("retry")}</span>
             </Button>
           )}
 
-          <Link href={RouteEnum.LOBBY}>
+          <Link href={RouteEnum.HOME}>
             <Button variant="default" size="lg" className="font-bold gap-2">
               <Icons name="home" size={16} />
               <span>{t("backToLobby")}</span>

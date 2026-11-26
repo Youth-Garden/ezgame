@@ -72,6 +72,13 @@
       "players": "2 Người",
       "tag": "BOARD"
     },
+    "werewolf": {
+      "title": "MA SÓI",
+      "badge": "6-12P",
+      "description": "Đấu trí ban đêm và biểu quyết tìm sói ban ngày.",
+      "players": "6-12 Người",
+      "tag": "SOCIAL"
+    },
     "chess": {
       "title": "CỜ VUA",
       "badge": "8x8",
@@ -108,6 +115,119 @@
       "tag": "ENGLISH"
     }
   },
+  "werewolf": {
+    "phase": {
+      "lobby": "Sảnh chờ",
+      "nightDoctor": "Đêm — Bác Sĩ",
+      "nightWerewolf": "Đêm — Ma Sói",
+      "nightSeer": "Đêm — Tiên Tri",
+      "dayDawn": "Bình minh",
+      "dayVote": "Ngày — Bỏ phiếu",
+      "hunterShot": "Thợ Săn bắn",
+      "gameOver": "Kết thúc"
+    },
+    "role": {
+      "werewolf": {
+        "name": "Ma Sói",
+        "desc": "Loại dân làng vào ban đêm và trà trộn vào ban ngày."
+      },
+      "seer": {
+        "name": "Tiên Tri",
+        "desc": "Mỗi đêm soi một người chơi còn sống để biết phe của họ."
+      },
+      "doctor": {
+        "name": "Bác Sĩ",
+        "desc": "Mỗi đêm bảo vệ một người chơi còn sống khỏi Ma Sói."
+      },
+      "hunter": {
+        "name": "Thợ Săn",
+        "desc": "Khi bị loại, bắn một người chơi còn sống trước khi rời đi."
+      },
+      "villager": {
+        "name": "Dân Làng",
+        "desc": "Ban ngày thảo luận và bỏ phiếu loại Ma Sói."
+      },
+      "spectator": "Khán giả"
+    },
+    "board": {
+      "round": "Vòng {round}",
+      "alive": "Còn sống",
+      "out": "Đã loại",
+      "select": "Chọn",
+      "selected": "Đã chọn",
+      "skip": "Bỏ qua",
+      "confirm": "Xác nhận",
+      "resolveVote": "Chốt phiếu",
+      "doctorPrompt": "Chọn người cần bảo vệ",
+      "werewolfPrompt": "Chọn nạn nhân đêm nay",
+      "seerPrompt": "Chọn người cần soi",
+      "votePrompt": "Bỏ phiếu loại kẻ tình nghi",
+      "hunterPrompt": "Chọn người cần bắn"
+    },
+    "scoreboard": {
+      "role": "Vai",
+      "alive": "Còn sống",
+      "winner": "Thắng: {faction}",
+      "restart": "Chơi lại"
+    },
+    "dialog": {
+      "close": "Đóng"
+    },
+    "play": {
+      "newMatch": "Ván mới",
+      "role": "Vai",
+      "seerCheck": "Soi: {result}",
+      "roomNotFound": "Không tìm thấy phòng {code}.",
+      "roomNotWerewolf": "Phòng {code} không phải phòng Ma Sói.",
+      "roomUnverified": "Không kiểm tra được phòng {code}.",
+      "syncing": "Đang đồng bộ ván chơi...",
+      "spectator": "Bạn vào sau khi ván đã bắt đầu — bạn đang xem với tư cách khán giả."
+    },
+    "win": {
+      "village": "Dân Làng thắng!",
+      "werewolf": "Ma Sói thắng!"
+    },
+    "dawn": {
+      "eliminated": "Đêm qua, {name} đã bị loại.",
+      "safe": "Đêm qua không ai chết."
+    },
+    "hunter": {
+      "shotPrompt": "Thợ Săn trả thù — bắn một người chơi còn sống!",
+      "shotResult": "{shooter} đã bắn {target}."
+    },
+    "lobby": {
+      "waiting": "Đang chờ người chơi...",
+      "playersJoined": "Đã có {count} / {min} người chơi",
+      "startGame": "Bắt đầu",
+      "needMorePlayers": "Cần ít nhất {min} người chơi để bắt đầu",
+      "host": "Chủ phòng",
+      "joining": "Đang kết nối vào phòng...",
+      "offline": "Chưa cấu hình Realtime nên không chơi multiplayer được. Kiểm tra lại Supabase."
+    },
+    "error": {
+      "minPlayers": "Chưa đủ người chơi để bắt đầu.",
+      "invalidActor": "Chưa tới lượt bạn hành động.",
+      "roleMismatch": "Vai của bạn không thể làm vậy lúc này.",
+      "consecutiveProtect": "Bạn không thể bảo vệ cùng một người hai đêm liên tiếp.",
+      "invalidTarget": "Mục tiêu không hợp lệ.",
+      "invalidVote": "Lá phiếu không hợp lệ.",
+      "invalidPhase": "Không thể thực hiện hành động này trong giai đoạn này."
+    },
+    "log": {
+      "nightStart": "Đêm xuống trên ngôi làng.",
+      "werewolfTurn": "Ma Sói chọn nạn nhân.",
+      "seerTurn": "Tiên Tri soi một người chơi.",
+      "nightEliminated": "Sáng ra, {name} đã bị loại.",
+      "nightSafe": "Làng thức dậy an toàn.",
+      "dayVoteStart": "Ban ngày — thảo luận và bỏ phiếu.",
+      "doctorProtected": "Bác Sĩ đã bảo vệ một người.",
+      "werewolfTargeted": "Ma Sói đã chọn mục tiêu.",
+      "seerInspected": "Tiên Tri đã soi một người.",
+      "dayEliminated": "{name} đã bị loại bởi phiếu bầu của làng.",
+      "dayTieNoElimination": "Phiếu bầu hòa — không ai bị loại.",
+      "hunterShot": "Thợ Săn đã bắn {name}."
+    }
+  },
   "modal": {
     "createTab": "Tạo phòng",
     "joinTab": "Vào phòng",
@@ -126,7 +246,16 @@
     "connectErr": "Không thể kết nối đến máy chủ. Vui lòng thử lại.",
     "matchSettings": "Cấu hình trận đấu",
     "turnTimeLimit": "Thời gian mỗi lượt",
+    "timeoutRule": "Quy tắc khi hết giờ",
+    "timeoutDefeatTitle": "Hết giờ xử thua ngay",
+    "timeoutDefeatDesc": "Người chơi hết thời gian suy nghĩ sẽ bị xử thua cuộc",
+    "timeoutPassDesc": "Người chơi hết thời gian suy nghĩ sẽ bị mất lượt",
+    "timeoutDefeatLocked": "Hết giờ xử thua",
     "boardSize": "Kích thước bàn cờ",
+    "ruleWerewolf": "Suy luận xã hội",
+    "playerCount": "Số người chơi",
+    "nightTimeout": "Thời gian hành động đêm",
+    "dayVoteTimeout": "Thời gian bỏ phiếu ngày",
     "ruleStandard": "Quy tắc tiêu chuẩn",
     "rule8Ball": "Bida lỗ 8 bóng",
     "ruleXiangqi": "Cờ tướng 9x10 chuẩn",
@@ -220,6 +349,7 @@
     "gameRules": "Hướng dẫn & Luật chơi",
     "roomActions": "Tùy chọn phòng",
     "fullScreen": "Toàn màn hình",
+    "exitFullScreen": "Thu nhỏ màn hình",
     "clickToCopyCode": "Sao chép mã phòng",
     "offline": "Ngoại tuyến",
     "checkAlert": "⚡ CHIẾU TƯỚNG!",
@@ -294,6 +424,51 @@
     "cancel": "Hủy",
     "menuTitle": "Hồ sơ",
     "editProfile": "Chỉnh sửa hồ sơ",
+    "installApp": "Cài đặt ứng dụng",
+    "pwaGuideTitle": "Cài đặt EzGame",
+    "pwaGotIt": "Đã hiểu",
+    "pwaTabIos": "iOS",
+    "pwaTabAndroid": "Android",
+    "pwaTabDesktop": "Desktop",
+    "pwaIosStep1": "Nhấn nút Chia sẻ trên thanh công cụ Safari",
+    "pwaIosStep2": "Chọn \"Thêm vào Màn hình chính\"",
+    "pwaIosStep3": "Nhấn \"Thêm\" để mở EzGame trực tiếp từ Màn hình chính",
+    "pwaAndroidStep1": "Nhấn nút menu ba chấm ở góc trình duyệt",
+    "pwaAndroidStep2": "Chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào Màn hình chính\"",
+    "pwaAndroidStep3": "Xác nhận cài đặt để chơi EzGame toàn màn hình",
+    "pwaDesktopStep1": "Tìm biểu tượng Cài đặt trên thanh địa chỉ trình duyệt",
+    "pwaDesktopStep2": "Nhấn \"Cài đặt\" trong hộp thoại trình duyệt",
+    "pwaDesktopStep3": "Mở EzGame nhanh chóng từ cửa sổ ứng dụng",
+    "pwaMockupShare": "Chia sẻ",
+    "pwaMockupAddHome": "Thêm vào MH chính",
+    "pwaMockupBrowserMenu": "Menu",
+    "pwaMockupInstallApp": "Cài đặt ứng dụng",
+    "pwaMockupLaunch": "Mở ứng dụng",
+    "pwaGuideStep1": "Nhấn nút Chia sẻ trên trình duyệt",
+    "pwaGuideStep2": "Chọn \"Thêm vào Màn hình chính\"",
+    "pwaGuideStep3": "Trải nghiệm mượt mà không thanh công cụ",
+    "pwaGotIt": "Đã hiểu",
+    "pwaTabIos": "iOS",
+    "pwaTabAndroid": "Android",
+    "pwaTabDesktop": "Máy tính",
+    "pwaIosStep1": "Nhấn nút Chia sẻ trên thanh công cụ Safari",
+    "pwaIosStep2": "Chọn \"Thêm vào Màn hình chính\" rồi bấm Thêm",
+    "pwaIosStep3": "Mở biểu tượng EzGame trên màn hình chính để chơi toàn màn hình",
+    "pwaAndroidStep1": "Nhấn biểu tượng menu ba chấm ở góc trên trình duyệt",
+    "pwaAndroidStep2": "Chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào Màn hình chính\"",
+    "pwaAndroidStep3": "Xác nhận cài đặt và mở ứng dụng trực tiếp từ màn hình chính",
+    "pwaDesktopStep1": "Nhấn biểu tượng Cài đặt trên thanh địa chỉ trình duyệt",
+    "pwaDesktopStep2": "Chọn \"Cài đặt\" trong hộp thoại xác nhận",
+    "pwaDesktopStep3": "Chạy EzGame trong cửa sổ độc lập gọn gàng hơn",
+    "pwaMockupShare": "Chia sẻ",
+    "pwaMockupAddHome": "Màn hình chính",
+    "pwaMockupLaunch": "Mở app",
+    "pwaMockupMenu": "Menu",
+    "pwaMockupInstallApp": "Cài đặt",
+    "pwaMockupAddressBar": "Thanh URL",
+    "pwaMockupInstallConfirm": "Xác nhận",
+    "pwaMockupWindow": "Cửa sổ app",
+    "downloadAvatar": "Tải avatar về máy",
     "quickRandomAvatar": "Đổi nhanh Avatar"
   },
   "rules": {

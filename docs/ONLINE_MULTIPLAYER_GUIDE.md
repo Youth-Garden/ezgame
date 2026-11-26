@@ -8,17 +8,17 @@ The platform follows a **Zero Configuration / No-Auth** design: players do not r
 
 ## Tech Stack
 
-| Layer | Technology |
-| :--- | :--- |
-| Framework | Next.js 16 (App Router) |
-| UI Library | React 19 |
-| Language | TypeScript |
-| Runtime / Package Manager | Bun |
-| Styling | Tailwind CSS v4 |
-| Realtime Backend | Supabase Realtime (Broadcast + Presence) |
-| Database / ORM | Prisma + PostgreSQL |
-| Icons | Lucide React |
-| Confetti | canvas-confetti |
+| Layer                     | Technology                               |
+| :------------------------ | :--------------------------------------- |
+| Framework                 | Next.js 16 (App Router)                  |
+| UI Library                | React 19                                 |
+| Language                  | TypeScript                               |
+| Runtime / Package Manager | Bun                                      |
+| Styling                   | Tailwind CSS v4                          |
+| Realtime Backend          | Supabase Realtime (Broadcast + Presence) |
+| Database / ORM            | Prisma + PostgreSQL                      |
+| Icons                     | Lucide React                             |
+| Confetti                  | canvas-confetti                          |
 
 ## Project Structure
 
@@ -53,17 +53,20 @@ ezgame/
 ## Core Features
 
 ### No-Auth Model
+
 - No registration, no login, no passwords.
 - Rooms are identified by short codes (e.g. `CR-7821`).
 - Minimal data persisted: only room codes and basic metadata.
 
 ### Realtime Gameplay
+
 - Two network modes:
   1. **Local Dev Mode**: Browser `BroadcastChannel` — works between tabs on the same machine without any backend.
   2. **Supabase Realtime**: WebSocket Broadcast & Presence for cross-machine, cross-network play.
 - Opponent online/offline presence indicators.
 
 ### Game: Caro (Gomoku 15x15)
+
 - Standard 15x15 board with row/column coordinates.
 - O(1) win detection across 4 directions (horizontal, vertical, 2 diagonals).
 - Ghost hover preview of the next move.
@@ -74,6 +77,7 @@ ezgame/
 - Web Audio sound effects (piece placement, victory fanfare) — no external audio files.
 
 ### Portal UI System
+
 - Modals/Dialogs rendered through a Portal Stack at the root layout.
 - Dialogs use `PortalProps<T>` interface (`isOpen`, `onDismiss`, `data`).
 - No local `useState(isOpen)` management inside pages.

@@ -26,8 +26,12 @@ export function CaroRulesContent() {
               <CaroPieceMark value={CaroPlayer.X} size="md" />
             </div>
             <div>
-              <strong className="text-xs text-foreground block">{tRules("caroPlayerX")}</strong>
-              <span className="text-[11px] text-muted-foreground">{tRules("caroPlayerXDesc")}</span>
+              <strong className="text-xs text-foreground block">
+                {tRules("caroPlayerX")}
+              </strong>
+              <span className="text-[11px] text-muted-foreground">
+                {tRules("caroPlayerXDesc")}
+              </span>
             </div>
           </div>
 
@@ -42,8 +46,12 @@ export function CaroRulesContent() {
               <CaroPieceMark value={CaroPlayer.O} size="md" />
             </div>
             <div>
-              <strong className="text-xs text-foreground block">{tRules("caroPlayerO")}</strong>
-              <span className="text-[11px] text-muted-foreground">{tRules("caroPlayerODesc")}</span>
+              <strong className="text-xs text-foreground block">
+                {tRules("caroPlayerO")}
+              </strong>
+              <span className="text-[11px] text-muted-foreground">
+                {tRules("caroPlayerODesc")}
+              </span>
             </div>
           </div>
         </div>
@@ -52,7 +60,9 @@ export function CaroRulesContent() {
         <div className="p-3.5 rounded-xl bg-background/60 flex flex-col items-center gap-2">
           <div className="w-full flex items-center justify-between text-[11px] font-bold text-muted-foreground uppercase tracking-wide">
             <span>{tRules("caroWinningShowcase")}</span>
-            <span className="text-emerald-500 font-black">{tRules("caroWinnerLabel")}</span>
+            <span className="text-emerald-500 font-black">
+              {tRules("caroWinnerLabel")}
+            </span>
           </div>
           <div
             className="p-1 rounded-2xl border-4 border-[#C89B6D] shadow-sm flex items-center justify-center overflow-hidden"
@@ -83,13 +93,20 @@ export function CaroRulesContent() {
         </div>
         <ul className="space-y-1.5 pl-4 list-disc text-xs text-muted-foreground leading-relaxed">
           <li>
-            <strong className="text-foreground">{tRules("caroFiveInRow")}</strong> {tRules("caroFiveInRowDesc")}
+            <strong className="text-foreground">
+              {tRules("caroFiveInRow")}
+            </strong>{" "}
+            {tRules("caroFiveInRowDesc")}
           </li>
           <li>
-            <strong className="text-foreground">{tRules("caroBlockBothEnds")}</strong> {tRules("caroBlockBothEndsDesc")}
+            <strong className="text-foreground">
+              {tRules("caroBlockBothEnds")}
+            </strong>{" "}
+            {tRules("caroBlockBothEndsDesc")}
           </li>
           <li>
-            <strong className="text-foreground">{tRules("caroDraw")}</strong> {tRules("caroDrawDesc")}
+            <strong className="text-foreground">{tRules("caroDraw")}</strong>{" "}
+            {tRules("caroDrawDesc")}
           </li>
         </ul>
       </div>

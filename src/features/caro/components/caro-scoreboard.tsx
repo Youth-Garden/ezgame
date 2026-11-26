@@ -8,7 +8,10 @@ import { Badge } from "@/shared/components/ui/badge";
 import { GameScoreboard } from "@/shared/components/game-scoreboard";
 import { CaroPieceMark } from "./caro-piece-mark";
 
-export type CaroScoreboardProps = BaseGameScoreboardProps<CaroPlayer, CaroPlayer>;
+export type CaroScoreboardProps = BaseGameScoreboardProps<
+  CaroPlayer,
+  CaroPlayer
+>;
 
 export function CaroScoreboard({
   currentTurn,
@@ -30,7 +33,8 @@ export function CaroScoreboard({
 
   const isMyTurn = !isGameFinished && currentTurn === myTurnRole;
   const isMeActiveTurn = !isGameFinished && currentTurn === myTurnRole;
-  const isOpponentActiveTurn = !isGameFinished && currentTurn === opponentTurnRole;
+  const isOpponentActiveTurn =
+    !isGameFinished && currentTurn === opponentTurnRole;
 
   const myName = myProfile?.name || t("you");
   const opponentName = opponentProfile?.name || t("opponent");
@@ -45,9 +49,22 @@ export function CaroScoreboard({
         isActiveTurn={isMeActiveTurn}
         activeColor={isMeX ? "primary" : "destructive"}
         size="sm"
-        timer={!isGameFinished ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 30 } : undefined}
+        timer={
+          !isGameFinished
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 30,
+              }
+            : undefined
+        }
         badge={
-          <Badge variant="subtle" size="sm" className="shrink-0 font-black px-2 py-0.5">
+          <Badge
+            variant="subtle"
+            size="sm"
+            className="shrink-0 font-black px-2 py-0.5"
+          >
             <span>{isMeX ? "X" : "O"}</span>
           </Badge>
         }
@@ -59,7 +76,9 @@ export function CaroScoreboard({
         waitingText={t("waitingForOpponent")}
         turnText={
           isGameFinished ? (
-            <span className="text-xs font-bold text-muted-foreground">{t("matchOver", { defaultMessage: "Kết thúc" })}</span>
+            <span className="text-xs font-bold text-muted-foreground">
+              {t("matchOver", { defaultMessage: "Kết thúc" })}
+            </span>
           ) : (
             <Badge
               variant={isMyTurn ? "success" : "secondary"}
@@ -82,9 +101,22 @@ export function CaroScoreboard({
         isActiveTurn={isOpponentActiveTurn}
         activeColor={isMeX ? "destructive" : "primary"}
         size="sm"
-        timer={!isGameFinished ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 30 } : undefined}
+        timer={
+          !isGameFinished
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 30,
+              }
+            : undefined
+        }
         badge={
-          <Badge variant="subtle" size="sm" className="shrink-0 font-black px-2 py-0.5">
+          <Badge
+            variant="subtle"
+            size="sm"
+            className="shrink-0 font-black px-2 py-0.5"
+          >
             <span>{isMeX ? "O" : "X"}</span>
           </Badge>
         }

@@ -4,15 +4,9 @@ import * as React from "react";
 import { cn } from "@/shared/lib/utils";
 import { useRipple } from "@/shared/hooks/use-ripple";
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?:
-    | "default"
-    | "secondary"
-    | "outline"
-    | "ghost"
-    | "subtle"
-    | "destructive";
+    "default" | "secondary" | "outline" | "ghost" | "subtle" | "destructive";
   size?: "default" | "sm" | "lg" | "icon" | "icon-sm";
   enableRipple?: boolean;
 }
@@ -29,7 +23,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       children,
       ...props
     },
-    ref
+    ref,
   ) => {
     const { createRipple, RippleContainer } = useRipple<HTMLButtonElement>();
 
@@ -75,7 +69,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           baseStyles,
           variantStyles[variant],
           sizeStyles[size],
-          className
+          className,
         )}
         {...props}
       >
@@ -83,7 +77,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {enableRipple && <RippleContainer />}
       </button>
     );
-  }
+  },
 );
 
 Button.displayName = "Button";

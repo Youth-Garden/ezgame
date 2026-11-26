@@ -16,6 +16,7 @@ export const GAME_BOARD_MAX_WIDTH: Record<GameType, string> = {
   [GameType.XIANGQI]: "max-w-[540px]",
   [GameType.CHESS]: "max-w-[540px]",
   [GameType.ANIMAL_CHESS]: "max-w-[560px]",
+  [GameType.WEREWOLF]: "max-w-[640px]",
   [GameType.BIDA]: "max-w-[720px]",
   [GameType.TICTACTOE]: "max-w-[420px]",
   [GameType.WORD_DUEL]: "max-w-[540px]",
@@ -27,7 +28,11 @@ export const GAME_BOARD_MAX_WIDTH: Record<GameType, string> = {
  * GameBoard Container (Strategy Pattern Host)
  * Provides standard layout container, responsive centering, and uniform alignment across all game modes.
  */
-export function GameBoard({ gameType, children, className = "" }: GameBoardAdapterProps) {
+export function GameBoard({
+  gameType,
+  children,
+  className = "",
+}: GameBoardAdapterProps) {
   const maxWidthClass = GAME_BOARD_MAX_WIDTH[gameType] || "max-w-[540px]";
 
   return (

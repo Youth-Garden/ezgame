@@ -2,8 +2,18 @@
 
 import { useMemo } from "react";
 import { Icons } from "@/shared/icons";
-import { AnimalBoardState, AnimalColor, TerrainType, type Position } from "../types";
-import { BOARD_COLS, BOARD_ROWS, getTerrainType, isDen } from "../utils/animal-chess-rules";
+import {
+  AnimalBoardState,
+  AnimalColor,
+  TerrainType,
+  type Position,
+} from "../types";
+import {
+  BOARD_COLS,
+  BOARD_ROWS,
+  getTerrainType,
+  isDen,
+} from "../utils/animal-chess-rules";
 import { AnimalPieceView } from "./animal-piece";
 
 interface AnimalChessBoardProps {
@@ -49,11 +59,9 @@ export function AnimalChessBoard({
 
   return (
     <div className="w-full flex flex-col items-center select-none relative">
-      {/* Khung Viền Lá Rừng Dày Dặn Tự Nhiên (Rich Foliage Frame) */}
-      <div
-        className="w-full p-3 sm:p-4 rounded-3xl border-2 border-[#5B8532] shadow-[0_12px_32px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.08),inset_0_2px_6px_rgba(0,0,0,0.25)] flex flex-col items-center relative overflow-hidden bg-[#2D4A1D]"
-      >
-        {/* Lớp nền lá rừng rậm rạp làm viền hoa cỏ bao quanh */}
+      {/* Outer Jungle Frame Container (foliage confined strictly outside 7x9 grid) */}
+      <div className="w-full p-3.5 sm:p-5 rounded-3xl border-2 border-[#5B8532] shadow-[0_12px_32px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.08),inset_0_2px_6px_rgba(0,0,0,0.25)] flex flex-col items-center relative overflow-hidden bg-[#2D4A1D]">
+        {/* Base canopy ground texture */}
         <div
           className="absolute inset-0 pointer-events-none z-0 opacity-40"
           style={{
@@ -63,136 +71,81 @@ export function AnimalChessBoard({
           }}
         />
 
-        {/* Viền Dải Cây Rừng Liền Mạch (Continuous Lush Foliage Borders 4 cạnh) */}
-        {/* Dải Lá Dọc Cạnh Trái */}
-        <div
-          className="absolute -top-2 -bottom-2 -left-1 w-6 sm:w-8 pointer-events-none z-10 opacity-95 drop-shadow-[2px_0_4px_rgba(0,0,0,0.35)]"
-          style={{
-            backgroundImage: "url('/games/animal-chess/board-foliage-left.png')",
-            backgroundSize: "contain",
-            backgroundRepeat: "repeat-y",
-          }}
-        />
-        {/* Dải Lá Dọc Cạnh Phải */}
-        <div
-          className="absolute -top-2 -bottom-2 -right-1 w-6 sm:w-8 pointer-events-none z-10 opacity-95 drop-shadow-[-2px_0_4px_rgba(0,0,0,0.35)]"
-          style={{
-            backgroundImage: "url('/games/animal-chess/board-foliage-right.png')",
-            backgroundSize: "contain",
-            backgroundRepeat: "repeat-y",
-          }}
-        />
-        {/* Dải Lá Ngang Cạnh Trên */}
-        <div
-          className="absolute -top-1 -left-2 -right-2 h-6 sm:h-8 pointer-events-none z-10 opacity-95 drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]"
-          style={{
-            backgroundImage: "url('/games/animal-chess/board-foliage-top.png')",
-            backgroundSize: "contain",
-            backgroundRepeat: "repeat-x",
-          }}
-        />
-        {/* Dải Lá Ngang Cạnh Dưới */}
-        <div
-          className="absolute -bottom-1 -left-2 -right-2 h-6 sm:h-8 pointer-events-none z-10 opacity-95 drop-shadow-[0_-2px_4px_rgba(0,0,0,0.35)]"
-          style={{
-            backgroundImage: "url('/games/animal-chess/board-foliage-bottom.png')",
-            backgroundSize: "contain",
-            backgroundRepeat: "repeat-x",
-          }}
-        />
-
-        {/* Cụm lá cây rừng nhiệt đới phong phú, dày đặc quanh cả 4 góc & các điểm nhấn */}
-        {/* Cụm lá Góc Trên - Trái */}
-        <img
-          src="/games/animal-chess/leaf-cluster-1.png"
-          alt=""
-          className="absolute -top-2.5 -left-2.5 w-32 sm:w-40 h-auto object-contain pointer-events-none z-20 opacity-95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
-        />
-        {/* Cụm lá Cạnh Trên - Giữa */}
-        <img
-          src="/games/animal-chess/leaf-cluster-3.png"
-          alt=""
-          className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-32 sm:w-44 h-auto object-contain pointer-events-none z-20 opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]"
-        />
-        {/* Cụm lá Góc Trên - Phải */}
-        <img
-          src="/games/animal-chess/leaf-cluster-2.png"
-          alt=""
-          className="absolute -top-2.5 -right-2.5 w-32 sm:w-40 h-auto object-contain pointer-events-none z-20 opacity-95 scale-x-[-1] drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
-        />
-
-        {/* Cụm lá Dọc Cạnh Trái (Dày dặn 4 tầng từ trên xuống dưới, nổi trên viền lá) */}
-        <img
-          src="/games/animal-chess/leaf-cluster-2.png"
-          alt=""
-          className="absolute top-[20%] -left-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 -rotate-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
-        />
-        <img
-          src="/games/animal-chess/leaf-cluster-3.png"
-          alt=""
-          className="absolute top-[40%] -left-2 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 -rotate-90 scale-x-[-1] drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
-        />
-        <img
-          src="/games/animal-chess/leaf-cluster-1.png"
-          alt=""
-          className="absolute top-[60%] -left-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 -rotate-90 scale-y-[-1] drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
-        />
-        <img
-          src="/games/animal-chess/leaf-cluster-2.png"
-          alt=""
-          className="absolute top-[80%] -left-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 -rotate-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
-        />
-
-        {/* Cụm lá Dọc Cạnh Phải (Dày dặn 4 tầng từ trên xuống dưới, nổi trên viền lá) */}
-        <img
-          src="/games/animal-chess/leaf-cluster-1.png"
-          alt=""
-          className="absolute top-[20%] -right-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 rotate-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
-        />
-        <img
-          src="/games/animal-chess/leaf-cluster-3.png"
-          alt=""
-          className="absolute top-[40%] -right-2 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 rotate-90 scale-x-[-1] drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
-        />
-        <img
-          src="/games/animal-chess/leaf-cluster-2.png"
-          alt=""
-          className="absolute top-[60%] -right-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 rotate-90 scale-y-[-1] drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
-        />
-        <img
-          src="/games/animal-chess/leaf-cluster-1.png"
-          alt=""
-          className="absolute top-[80%] -right-1.5 -translate-y-1/2 w-24 sm:w-32 h-auto object-contain pointer-events-none z-20 opacity-95 rotate-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
-        />
-
-        {/* Cụm lá Góc Dưới - Trái */}
-        <img
-          src="/games/animal-chess/leaf-cluster-2.png"
-          alt=""
-          className="absolute -bottom-2.5 -left-2.5 w-32 sm:w-40 h-auto object-contain pointer-events-none z-20 opacity-95 rotate-180 drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
-        />
-        {/* Cụm lá Cạnh Dưới - Giữa */}
-        <img
-          src="/games/animal-chess/leaf-cluster-3.png"
-          alt=""
-          className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-32 sm:w-44 h-auto object-contain pointer-events-none z-20 opacity-90 rotate-180 drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]"
-        />
-        {/* Cụm lá Góc Dưới - Phải */}
-        <img
-          src="/games/animal-chess/leaf-cluster-1.png"
-          alt=""
-          className="absolute -bottom-2.5 -right-2.5 w-32 sm:w-40 h-auto object-contain pointer-events-none z-20 opacity-95 scale-x-[-1] rotate-180 drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
-        />
-
-        {/* Lưới Chơi 7x9 Bãi Cỏ (Inner Playing Field) */}
-        <div
-          className="w-full aspect-[7/9] grid grid-cols-7 grid-rows-9 rounded-2xl overflow-hidden border-2 border-[#5B8532] shadow-[inset_0_3px_8px_rgba(0,0,0,0.3)] relative z-10"
+        {/* Decorative Foliage Frame Layer (z-[1], strictly beneath inner z-10 playing grid) */}
+        <div className="absolute inset-0 pointer-events-none z-[1] overflow-hidden">
+          {/* Left Edge Foliage Strip */}
+          <div
+            className="absolute inset-y-0 left-0 w-3.5 sm:w-5 opacity-90"
             style={{
-              backgroundImage: "url('/games/animal-chess/terrain-grass.png')",
-              backgroundSize: "cover",
-              backgroundPosition: "center",
+              backgroundImage:
+                "url('/games/animal-chess/board-foliage-left.png')",
+              backgroundSize: "contain",
+              backgroundRepeat: "repeat-y",
             }}
-          >
+          />
+          {/* Right Edge Foliage Strip */}
+          <div
+            className="absolute inset-y-0 right-0 w-3.5 sm:w-5 opacity-90"
+            style={{
+              backgroundImage:
+                "url('/games/animal-chess/board-foliage-right.png')",
+              backgroundSize: "contain",
+              backgroundRepeat: "repeat-y",
+            }}
+          />
+          {/* Top Edge Foliage Strip */}
+          <div
+            className="absolute inset-x-0 top-0 h-3.5 sm:h-5 opacity-90"
+            style={{
+              backgroundImage:
+                "url('/games/animal-chess/board-foliage-top.png')",
+              backgroundSize: "contain",
+              backgroundRepeat: "repeat-x",
+            }}
+          />
+          {/* Bottom Edge Foliage Strip */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-3.5 sm:h-5 opacity-90"
+            style={{
+              backgroundImage:
+                "url('/games/animal-chess/board-foliage-bottom.png')",
+              backgroundSize: "contain",
+              backgroundRepeat: "repeat-x",
+            }}
+          />
+
+          {/* Compact Corner Leaf Clusters tucked into outer corners */}
+          <img
+            src="/games/animal-chess/leaf-cluster-1.png"
+            alt=""
+            className="absolute -top-4 -left-4 w-16 sm:w-20 h-auto object-contain opacity-90"
+          />
+          <img
+            src="/games/animal-chess/leaf-cluster-2.png"
+            alt=""
+            className="absolute -top-4 -right-4 w-16 sm:w-20 h-auto object-contain opacity-90 scale-x-[-1]"
+          />
+          <img
+            src="/games/animal-chess/leaf-cluster-2.png"
+            alt=""
+            className="absolute -bottom-4 -left-4 w-16 sm:w-20 h-auto object-contain opacity-90 rotate-180"
+          />
+          <img
+            src="/games/animal-chess/leaf-cluster-1.png"
+            alt=""
+            className="absolute -bottom-4 -right-4 w-16 sm:w-20 h-auto object-contain opacity-90 scale-x-[-1] rotate-180"
+          />
+        </div>
+
+        {/* Inner 7x9 Playing Field (z-10 guarantees 100% visibility & access for all cells) */}
+        <div
+          className="w-full aspect-[7/9] grid grid-cols-7 grid-rows-9 rounded-2xl overflow-hidden border-2 border-[#5B8532] shadow-[inset_0_3px_8px_rgba(0,0,0,0.3)] relative z-10 bg-[#3B6224]"
+          style={{
+            backgroundImage: "url('/games/animal-chess/terrain-grass.png')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        >
           {rowIndices.map((actualRow) =>
             colIndices.map((actualCol) => {
               const piece = board[actualRow][actualCol];
@@ -200,12 +153,17 @@ export function AnimalChessBoard({
               const denInfo = isDen(actualRow, actualCol);
 
               const isSelected =
-                selectedPos?.row === actualRow && selectedPos?.col === actualCol;
-              const isValidTarget = validTargetsSet.has(`${actualRow}-${actualCol}`);
+                selectedPos?.row === actualRow &&
+                selectedPos?.col === actualCol;
+              const isValidTarget = validTargetsSet.has(
+                `${actualRow}-${actualCol}`,
+              );
               const isLastMoveCell =
                 lastMove &&
-                ((lastMove.from.row === actualRow && lastMove.from.col === actualCol) ||
-                  (lastMove.to.row === actualRow && lastMove.to.col === actualCol));
+                ((lastMove.from.row === actualRow &&
+                  lastMove.from.col === actualCol) ||
+                  (lastMove.to.row === actualRow &&
+                    lastMove.to.col === actualCol));
 
               // Subtle tactile checker tint overlay to keep grid coordinate readable
               const isCheckerLight = (actualRow + actualCol) % 2 === 0;
@@ -217,7 +175,8 @@ export function AnimalChessBoard({
                   <div
                     className="absolute inset-0 pointer-events-none z-0 border border-sky-300/40 shadow-[inset_0_2px_8px_rgba(2,132,199,0.5)]"
                     style={{
-                      backgroundImage: "url('/games/animal-chess/terrain-river.png')",
+                      backgroundImage:
+                        "url('/games/animal-chess/terrain-river.png')",
                       backgroundSize: "cover",
                       backgroundPosition: "center",
                     }}
@@ -225,11 +184,11 @@ export function AnimalChessBoard({
                 );
               } else if (terrain === TerrainType.TRAP) {
                 terrainOverlay = (
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-0.5 z-0">
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-1 z-0">
                     <img
                       src="/games/animal-chess/terrain-trap.png"
-                      alt="Bẫy"
-                      className="w-[96%] h-[96%] object-contain filter drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)]"
+                      alt=""
+                      className="w-full h-full object-contain filter drop-shadow-[0_3px_5px_rgba(0,0,0,0.3)]"
                     />
                   </div>
                 );
@@ -312,7 +271,7 @@ export function AnimalChessBoard({
                   )}
                 </div>
               );
-            })
+            }),
           )}
         </div>
       </div>

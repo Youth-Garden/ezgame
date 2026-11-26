@@ -1,6 +1,10 @@
 import { useTranslations } from "next-intl";
 import { BidaBall, BidaBallType } from "../types";
-import { PlayerRole, type GameWinner, type PlayerProfile } from "@/shared/types";
+import {
+  PlayerRole,
+  type GameWinner,
+  type PlayerProfile,
+} from "@/shared/types";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Icons } from "@/shared/icons";
@@ -32,7 +36,6 @@ interface BidaScoreboardProps {
   isHost?: boolean;
   onStartGame?: () => void;
 }
-
 
 export function BidaScoreboard({
   currentTurn,
@@ -74,8 +77,10 @@ export function BidaScoreboard({
   const myName = myProfile?.name || t("you");
   const opponentName = opponentProfile?.name || t("opponent");
 
-  const isMyActiveTurn = !isGameFinished && isGameStarted && currentTurn === myRoleKey;
-  const isOpponentActiveTurn = !isGameFinished && isGameStarted && currentTurn === opponentRoleKey;
+  const isMyActiveTurn =
+    !isGameFinished && isGameStarted && currentTurn === myRoleKey;
+  const isOpponentActiveTurn =
+    !isGameFinished && isGameStarted && currentTurn === opponentRoleKey;
 
   return (
     <GameScoreboard.Root>
@@ -86,7 +91,16 @@ export function BidaScoreboard({
         fallbackText={myName.slice(0, 1).toUpperCase()}
         isActiveTurn={isMyActiveTurn}
         activeColor="amber"
-        timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 45 } : undefined}
+        timer={
+          !isGameFinished && isGameStarted
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 45,
+              }
+            : undefined
+        }
         badge={
           myGroup === null ? null : (
             <Badge
@@ -101,9 +115,11 @@ export function BidaScoreboard({
       >
         {myGroup !== null && (
           <div className="flex items-center gap-1 sm:gap-1.5 mt-1.5 px-2 py-1 rounded-full bg-secondary/50 dark:bg-muted/40 shrink-0">
-            {(myGroup === BidaBallType.STRIPES ? stripeBalls : solidBalls).map((b) => (
-              <BidaBallItem key={b.id} id={b.id} ball={b} size="sm" />
-            ))}
+            {(myGroup === BidaBallType.STRIPES ? stripeBalls : solidBalls).map(
+              (b) => (
+                <BidaBallItem key={b.id} id={b.id} ball={b} size="sm" />
+              ),
+            )}
           </div>
         )}
       </GameScoreboard.Left>
@@ -164,22 +180,38 @@ export function BidaScoreboard({
         fallbackText={opponentName.slice(0, 1).toUpperCase()}
         isActiveTurn={isOpponentActiveTurn}
         activeColor="sky"
-        timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 45 } : undefined}
+        timer={
+          !isGameFinished && isGameStarted
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 45,
+              }
+            : undefined
+        }
         badge={
           opponentGroup === null ? null : (
             <Badge
-              variant={opponentGroup === BidaBallType.STRIPES ? "stripes" : "solids"}
+              variant={
+                opponentGroup === BidaBallType.STRIPES ? "stripes" : "solids"
+              }
               size="sm"
               className="shrink-0"
             >
-              {opponentGroup === BidaBallType.STRIPES ? t("stripes") : t("solids")}
+              {opponentGroup === BidaBallType.STRIPES
+                ? t("stripes")
+                : t("solids")}
             </Badge>
           )
         }
       >
         {opponentGroup !== null && (
           <div className="flex items-center gap-1 sm:gap-1.5 mt-1.5 px-2 py-1 rounded-full bg-secondary/50 dark:bg-muted/40 shrink-0">
-            {(opponentGroup === BidaBallType.SOLIDS ? solidBalls : stripeBalls).map((b) => (
+            {(opponentGroup === BidaBallType.SOLIDS
+              ? solidBalls
+              : stripeBalls
+            ).map((b) => (
               <BidaBallItem key={b.id} id={b.id} ball={b} size="sm" />
             ))}
           </div>

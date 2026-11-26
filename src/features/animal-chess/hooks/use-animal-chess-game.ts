@@ -4,8 +4,17 @@ import { useState, useCallback } from "react";
 import { sounds } from "@/shared/lib/sound-effects";
 import { GameWinner, PlayerRole, RealtimeEventType } from "@/shared/types/room";
 import { type UseGameEngineParams } from "@/shared/types/engine";
-import { AnimalBoardState, AnimalColor, AnimalType, type Position } from "../types";
-import { createInitialAnimalBoard, getValidMoves, isDen } from "../utils/animal-chess-rules";
+import {
+  AnimalBoardState,
+  AnimalColor,
+  AnimalType,
+  type Position,
+} from "../types";
+import {
+  createInitialAnimalBoard,
+  getValidMoves,
+  isDen,
+} from "../utils/animal-chess-rules";
 
 export type UseAnimalChessGameProps = UseGameEngineParams<GameWinner>;
 
@@ -15,11 +24,18 @@ export function useAnimalChessGame({
   onShowResultDialog,
   onDismissResultDialog,
 }: UseAnimalChessGameProps) {
-  const [board, setBoard] = useState<AnimalBoardState>(() => createInitialAnimalBoard());
-  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(PlayerRole.X);
+  const [board, setBoard] = useState<AnimalBoardState>(() =>
+    createInitialAnimalBoard(),
+  );
+  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(
+    PlayerRole.X,
+  );
   const [winner, setWinner] = useState<GameWinner | null>(null);
   const [selectedPos, setSelectedPos] = useState<Position | null>(null);
-  const [lastMove, setLastMove] = useState<{ from: Position; to: Position } | null>(null);
+  const [lastMove, setLastMove] = useState<{
+    from: Position;
+    to: Position;
+  } | null>(null);
   const [capturedByBlue, setCapturedByBlue] = useState<AnimalType[]>([]);
   const [capturedByRed, setCapturedByRed] = useState<AnimalType[]>([]);
 
@@ -27,15 +43,23 @@ export function useAnimalChessGame({
   const myColor = myRole === PlayerRole.X ? AnimalColor.BLUE : AnimalColor.RED;
   const isMyTurn = currentTurn === myRole && !winner;
 
-  const validMoves = selectedPos ? getValidMoves(board, selectedPos.row, selectedPos.col) : [];
+  const validMoves = selectedPos
+    ? getValidMoves(board, selectedPos.row, selectedPos.col)
+    : [];
 
   // Check victory condition
   const checkGameOver = useCallback(
-    (nextBoard: AnimalBoardState, toRow: number, toCol: number, movedColor: AnimalColor) => {
+    (
+      nextBoard: AnimalBoardState,
+      toRow: number,
+      toCol: number,
+      movedColor: AnimalColor,
+    ) => {
       // 1. Captured opponent Den!
       const denInfo = isDen(toRow, toCol);
       if (denInfo.isDen && denInfo.owner !== movedColor) {
-        const winningRole = movedColor === AnimalColor.BLUE ? GameWinner.X : GameWinner.O;
+        const winningRole =
+          movedColor === AnimalColor.BLUE ? GameWinner.X : GameWinner.O;
         setWinner(winningRole);
         onShowResultDialog(winningRole);
         sounds.playWinFanfare();
@@ -43,7 +67,8 @@ export function useAnimalChessGame({
       }
 
       // 2. Extinct all opponent animals
-      const opponentColor = movedColor === AnimalColor.BLUE ? AnimalColor.RED : AnimalColor.BLUE;
+      const opponentColor =
+        movedColor === AnimalColor.BLUE ? AnimalColor.RED : AnimalColor.BLUE;
       let hasOpponentPiece = false;
 
       for (const row of nextBoard) {
@@ -57,7 +82,8 @@ export function useAnimalChessGame({
       }
 
       if (!hasOpponentPiece) {
-        const winningRole = movedColor === AnimalColor.BLUE ? GameWinner.X : GameWinner.O;
+        const winningRole =
+          movedColor === AnimalColor.BLUE ? GameWinner.X : GameWinner.O;
         setWinner(winningRole);
         onShowResultDialog(winningRole);
         sounds.playWinFanfare();
@@ -66,7 +92,7 @@ export function useAnimalChessGame({
 
       return false;
     },
-    [onShowResultDialog]
+    [onShowResultDialog],
   );
 
   // Apply move logic
@@ -98,11 +124,17 @@ export function useAnimalChessGame({
         sounds.playPieceDropSound();
       }
 
-      const nextTurn = currentTurn === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+      const nextTurn =
+        currentTurn === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
       setCurrentTurn(nextTurn);
 
       // Check win
-      const isOver = checkGameOver(nextBoard, to.row, to.col, movingPiece.color);
+      const isOver = checkGameOver(
+        nextBoard,
+        to.row,
+        to.col,
+        movingPiece.color,
+      );
 
       // Send realtime event
       if (isLocal) {
@@ -121,7 +153,7 @@ export function useAnimalChessGame({
 
       return true;
     },
-    [board, checkGameOver, currentTurn, myRole, sendEvent]
+    [board, checkGameOver, currentTurn, myRole, sendEvent],
   );
 
   // Cell click interaction
@@ -163,14 +195,15 @@ export function useAnimalChessGame({
         sounds.playClick();
       }
     },
-    [isMyTurn, winner, board, selectedPos, myColor, validMoves, executeMove]
+    [isMyTurn, winner, board, selectedPos, myColor, validMoves, executeMove],
   );
 
   // Pass turn timeout
   const passTurnTimeout = useCallback(
     async (timedOutPlayer: PlayerRole) => {
       if (winner) return;
-      const nextTurn = timedOutPlayer === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+      const nextTurn =
+        timedOutPlayer === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
       setCurrentTurn(nextTurn);
       sounds.playTimerWarning();
 
@@ -185,7 +218,7 @@ export function useAnimalChessGame({
         });
       }
     },
-    [winner, myRole, sendEvent]
+    [winner, myRole, sendEvent],
   );
 
   // Reset game for rematch
@@ -201,7 +234,7 @@ export function useAnimalChessGame({
       onDismissResultDialog?.();
       sounds.playRematchSound();
     },
-    [onDismissResultDialog]
+    [onDismissResultDialog],
   );
 
   return {

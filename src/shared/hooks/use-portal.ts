@@ -11,7 +11,7 @@ export function usePortal<T = unknown>(
     disableCloseByBackdrop?: boolean;
     disableBackdrop?: boolean;
     onDismiss?: () => void;
-  } = {}
+  } = {},
 ): [(data?: T) => void, () => void, boolean] {
   const { onPresent, onDismiss: storeDismiss, portals } = usePortalStore();
   const {
@@ -22,7 +22,7 @@ export function usePortal<T = unknown>(
   } = options;
 
   const [generatedId] = useState(
-    () => key || `portal_${Math.random().toString(36).substring(7)}`
+    () => key || `portal_${Math.random().toString(36).substring(7)}`,
   );
 
   const handleDismiss = useCallback(() => {
@@ -48,7 +48,7 @@ export function usePortal<T = unknown>(
       disableCloseByBackdrop,
       disableBackdrop,
       handleDismiss,
-    ]
+    ],
   );
 
   const isOpen = useMemo(() => {
@@ -70,7 +70,7 @@ export function useClosePortalById() {
 
 export function usePortalWithoutBackdrop<T = unknown>(
   Component: React.ComponentType<PortalProps<T>>,
-  options: { key?: string; disableCloseByBackdrop?: boolean } = {}
+  options: { key?: string; disableCloseByBackdrop?: boolean } = {},
 ) {
   return usePortal(Component, { ...options, disableBackdrop: true });
 }

@@ -5,10 +5,7 @@ import { useTranslations } from "next-intl";
 import { type PortalProps } from "@/shared/types/portal.types";
 import { usePortalStore } from "@/shared/store/portal.store";
 import { sounds } from "@/shared/lib/sound-effects";
-import {
-  Dialog,
-  DialogContent,
-} from "@/shared/components/ui/dialog";
+import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
 import { Avatar } from "@/shared/components/ui/avatar";
 import { SpreadPing } from "@/shared/components/spread-ping";
 
@@ -46,7 +43,7 @@ export function MatchStartVsDialog({
     return () => clearTimeout(timer);
   }, [isOpen, onDismiss, data]);
 
-  if (!isOpen || !data) return null;
+  if (!data) return null;
 
   const isXiangqi = data.gameType === GameType.XIANGQI;
   const isBida = data.gameType === GameType.BIDA;
@@ -56,42 +53,45 @@ export function MatchStartVsDialog({
   const player1RoleLabel = isXiangqi
     ? t("red")
     : isChess
-    ? t("white")
-    : isAnimalChess
-    ? t("blue")
-    : isBida
-    ? `${t("player")} 1`
-    : `${t("player")} X`;
+      ? t("white")
+      : isAnimalChess
+        ? t("blue")
+        : isBida
+          ? `${t("player")} 1`
+          : `${t("player")} X`;
 
   const player2RoleLabel = isXiangqi
     ? t("black")
     : isChess
-    ? t("black")
-    : isAnimalChess
-    ? t("red")
-    : isBida
-    ? `${t("player")} 2`
-    : `${t("player")} O`;
+      ? t("black")
+      : isAnimalChess
+        ? t("red")
+        : isBida
+          ? `${t("player")} 2`
+          : `${t("player")} O`;
 
   const player1RingColor = isXiangqi
     ? "ring-rose-500 text-rose-500"
     : isChess
-    ? "ring-amber-300 text-amber-500 dark:text-amber-300"
-    : isAnimalChess
-    ? "ring-blue-500 text-blue-500"
-    : "ring-primary text-primary";
+      ? "ring-amber-300 text-amber-500 dark:text-amber-300"
+      : isAnimalChess
+        ? "ring-blue-500 text-blue-500"
+        : "ring-primary text-primary";
 
   const player2RingColor = isXiangqi
     ? "ring-slate-700 dark:ring-slate-400 text-slate-700 dark:text-slate-400"
     : isChess
-    ? "ring-stone-700 dark:ring-stone-400 text-stone-700 dark:text-stone-300"
-    : isAnimalChess
-    ? "ring-rose-500 text-rose-500"
-    : "ring-destructive text-destructive";
+      ? "ring-stone-700 dark:ring-stone-400 text-stone-700 dark:text-stone-300"
+      : isAnimalChess
+        ? "ring-rose-500 text-rose-500"
+        : "ring-destructive text-destructive";
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
-      <DialogContent showCloseButton={false} className="sm:max-w-lg text-center">
+      <DialogContent
+        showCloseButton={false}
+        className="sm:max-w-lg text-center"
+      >
         {/* Game Title Header */}
         <span className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-primary mb-6 animate-pulse block">
           {data.gameTitle || t("matchReady")} • {t("gameStarting")}
@@ -105,19 +105,27 @@ export function MatchStartVsDialog({
               size="lg"
               src={data.playerXAvatar}
               fallback={
-                <span className={`text-3xl font-black ${isXiangqi ? "text-rose-500" : isChess ? "text-amber-500" : "text-primary"}`}>
+                <span
+                  className={`text-3xl font-black ${isXiangqi ? "text-rose-500" : isChess ? "text-amber-500" : "text-primary"}`}
+                >
                   {isXiangqi ? "R" : isChess ? "♔" : isBida ? "1" : "X"}
                 </span>
               }
               className={`w-20 h-20 sm:w-24 sm:h-24 rounded-3xl ring-4 shadow-2xl bg-neutral-900 ${
-                isXiangqi ? "ring-rose-500" : isChess ? "ring-amber-300" : "ring-primary"
+                isXiangqi
+                  ? "ring-rose-500"
+                  : isChess
+                    ? "ring-amber-300"
+                    : "ring-primary"
               }`}
             />
             <div className="flex flex-col items-center">
               <span className="text-sm sm:text-base font-black text-foreground truncate max-w-[120px]">
                 {data.playerXName}
               </span>
-              <span className={`text-[11px] font-bold uppercase ${player1RingColor}`}>
+              <span
+                className={`text-[11px] font-bold uppercase ${player1RingColor}`}
+              >
                 {player1RoleLabel}
               </span>
             </div>
@@ -138,19 +146,27 @@ export function MatchStartVsDialog({
               size="lg"
               src={data.playerOAvatar}
               fallback={
-                <span className={`text-3xl font-black ${isXiangqi ? "text-slate-400" : isChess ? "text-stone-300" : "text-destructive"}`}>
+                <span
+                  className={`text-3xl font-black ${isXiangqi ? "text-slate-400" : isChess ? "text-stone-300" : "text-destructive"}`}
+                >
                   {isXiangqi ? "B" : isChess ? "♚" : isBida ? "2" : "O"}
                 </span>
               }
               className={`w-20 h-20 sm:w-24 sm:h-24 rounded-3xl ring-4 shadow-2xl bg-neutral-900 ${
-                isXiangqi ? "ring-slate-600 dark:ring-slate-400" : isChess ? "ring-stone-600" : "ring-destructive"
+                isXiangqi
+                  ? "ring-slate-600 dark:ring-slate-400"
+                  : isChess
+                    ? "ring-stone-600"
+                    : "ring-destructive"
               }`}
             />
             <div className="flex flex-col items-center">
               <span className="text-sm sm:text-base font-black text-foreground truncate max-w-[120px]">
                 {data.playerOName}
               </span>
-              <span className={`text-[11px] font-bold uppercase ${player2RingColor}`}>
+              <span
+                className={`text-[11px] font-bold uppercase ${player2RingColor}`}
+              >
                 {player2RoleLabel}
               </span>
             </div>

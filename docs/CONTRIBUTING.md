@@ -32,6 +32,7 @@ Commit messages must not include decorative emojis or icons.
 ## 4. Pull Request Requirements
 
 Before opening a PR:
+
 1. Ensure all unused imports have been removed.
 2. Verify zero TypeScript errors via `bunx tsc --noEmit`.
 3. Add unit tests for any new deterministic game rules.

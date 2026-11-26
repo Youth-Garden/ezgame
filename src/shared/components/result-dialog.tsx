@@ -1,25 +1,25 @@
-'use client';
+"use client";
 
-import { Button } from '@/shared/components/ui/button';
-import { SpreadPing } from '@/shared/components/spread-ping';
+import { Button } from "@/shared/components/ui/button";
+import { SpreadPing } from "@/shared/components/spread-ping";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/shared/components/ui/dialog';
-import { cn } from '@/shared/lib/utils';
-import { RouteEnum } from '@/shared/constants/routes';
-import { Icons } from '@/shared/icons';
-import { sounds } from '@/shared/lib/sound-effects';
-import type { PortalProps } from '@/shared/types/portal.types';
-import { GameWinner, PlayerRole } from '@/shared/types/room';
-import { useAppStore } from '@/shared/store/app.store';
-import confetti from 'canvas-confetti';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+} from "@/shared/components/ui/dialog";
+import { cn } from "@/shared/lib/utils";
+import { RouteEnum } from "@/shared/constants/routes";
+import { Icons } from "@/shared/icons";
+import { sounds } from "@/shared/lib/sound-effects";
+import type { PortalProps } from "@/shared/types/portal.types";
+import { GameWinner, PlayerRole } from "@/shared/types/room";
+import { useAppStore } from "@/shared/store/app.store";
+import confetti from "canvas-confetti";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 
 export interface ResultDialogData {
   winner: GameWinner | null;
@@ -38,7 +38,7 @@ export function ResultDialog({
 }: PortalProps<ResultDialogData>) {
   const router = useRouter();
   const setIsPageExiting = useAppStore((state) => state.setIsPageExiting);
-  const tResult = useTranslations('result');
+  const tResult = useTranslations("result");
   const winner = data?.winner ?? null;
   const myRole = data?.myRole ?? PlayerRole.X;
   const reason = data?.reason ?? "normal";
@@ -85,9 +85,13 @@ export function ResultDialog({
             <div
               className={cn(
                 "absolute w-36 h-36 rounded-full blur-2xl pointer-events-none transition-all duration-500",
-                isMeWinner && "bg-gradient-to-tr from-amber-500/35 via-yellow-400/25 to-transparent",
-                isDraw && "bg-gradient-to-tr from-slate-400/30 via-slate-300/20 to-transparent",
-                !isMeWinner && !isDraw && "bg-gradient-to-tr from-rose-600/35 via-pink-500/25 to-transparent"
+                isMeWinner &&
+                  "bg-gradient-to-tr from-amber-500/35 via-yellow-400/25 to-transparent",
+                isDraw &&
+                  "bg-gradient-to-tr from-slate-400/30 via-slate-300/20 to-transparent",
+                !isMeWinner &&
+                  !isDraw &&
+                  "bg-gradient-to-tr from-rose-600/35 via-pink-500/25 to-transparent",
               )}
             />
 
@@ -112,10 +116,14 @@ export function ResultDialog({
                 "bg-gradient-to-b from-slate-200 via-slate-400 to-slate-500 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(148,163,184,0.4)]",
               !isMeWinner &&
                 !isDraw &&
-                "bg-gradient-to-b from-rose-300 via-rose-500 to-rose-600 bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(244,63,94,0.45)]"
+                "bg-gradient-to-b from-rose-300 via-rose-500 to-rose-600 bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(244,63,94,0.45)]",
             )}
           >
-            {isMeWinner ? tResult("victory") : isDraw ? tResult("draw") : tResult("defeat")}
+            {isMeWinner
+              ? tResult("victory")
+              : isDraw
+                ? tResult("draw")
+                : tResult("defeat")}
           </DialogTitle>
         </DialogHeader>
 
@@ -164,7 +172,7 @@ export function ResultDialog({
               onDismiss?.();
               setIsPageExiting(true);
               setTimeout(() => {
-                router.push(RouteEnum.LOBBY);
+                router.push(RouteEnum.HOME);
               }, 200);
             }}
             className="w-full h-11 sm:h-12 text-sm sm:text-base font-semibold gap-2"

@@ -1,9 +1,11 @@
 # Component Modularization and Line Count Policy
 
 ## Overview
+
 To maintain readability, testability, and adherence to clean architecture in EzGame, any React component that exceeds **300 lines** (from declaration to end) must be decomposed into dedicated sub-components and custom hooks.
 
 ## Guidelines
+
 1. **Dialog Shell Separation**:
    - Dialog shells should only manage open/close lifecycle, header/footer styling, and responsive layout.
    - Distinct tabs or domain-specific views must be placed in a sub-folder matching the dialog name (e.g. `src/shared/components/game-rules/` for `GameRulesDialog`).

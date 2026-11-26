@@ -15,7 +15,9 @@ const TabsContext = React.createContext<TabsContextValue | null>(null);
 function useTabsContext() {
   const context = React.useContext(TabsContext);
   if (!context) {
-    throw new Error("Tabs compound components must be rendered inside <Tabs />");
+    throw new Error(
+      "Tabs compound components must be rendered inside <Tabs />",
+    );
   }
   return context;
 }
@@ -36,8 +38,12 @@ export function Tabs({
   children,
   ...props
 }: TabsProps) {
-  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue ?? "");
-  const triggersMapRef = React.useRef<Map<string, HTMLButtonElement>>(new Map());
+  const [uncontrolledValue, setUncontrolledValue] = React.useState(
+    defaultValue ?? "",
+  );
+  const triggersMapRef = React.useRef<Map<string, HTMLButtonElement>>(
+    new Map(),
+  );
 
   const isControlled = controlledValue !== undefined;
   const currentValue = isControlled ? controlledValue : uncontrolledValue;
@@ -49,7 +55,7 @@ export function Tabs({
       }
       onValueChange?.(newValue);
     },
-    [isControlled, onValueChange]
+    [isControlled, onValueChange],
   );
 
   const registerTrigger = React.useCallback(
@@ -60,7 +66,7 @@ export function Tabs({
         triggersMapRef.current.delete(val);
       }
     },
-    []
+    [],
   );
 
   return (
@@ -78,7 +84,7 @@ export function Tabs({
         className={cn(
           "flex flex-col gap-2",
           orientation === "vertical" && "flex-row",
-          className
+          className,
         )}
         {...props}
       >
@@ -114,7 +120,7 @@ export function TabsList({
     if (!list) return;
 
     const activeTrigger = list.querySelector<HTMLButtonElement>(
-      `[data-slot="tabs-trigger"][data-state="active"]`
+      `[data-slot="tabs-trigger"][data-state="active"]`,
     );
 
     if (activeTrigger) {
@@ -139,7 +145,7 @@ export function TabsList({
         "relative inline-flex w-full items-center justify-center rounded-xl p-1 bg-secondary text-muted-foreground select-none",
         variant === "line" && "bg-transparent gap-1 rounded-none",
         orientation === "vertical" && "flex-col w-auto",
-        className
+        className,
       )}
       {...props}
     >
@@ -151,7 +157,9 @@ export function TabsList({
           style={{
             transform: `translate3d(${indicatorStyle.left}px, ${indicatorStyle.top}px, 0)`,
             width: indicatorStyle.width ? `${indicatorStyle.width}px` : "auto",
-            height: indicatorStyle.height ? `${indicatorStyle.height}px` : "auto",
+            height: indicatorStyle.height
+              ? `${indicatorStyle.height}px`
+              : "auto",
             opacity: indicatorStyle.opacity,
             left: 0,
             top: 0,
@@ -164,8 +172,7 @@ export function TabsList({
   );
 }
 
-export interface TabsTriggerProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface TabsTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   value: string;
 }
 
@@ -176,7 +183,11 @@ export function TabsTrigger({
   onClick,
   ...props
 }: TabsTriggerProps) {
-  const { value: selectedValue, onValueChange, registerTrigger } = useTabsContext();
+  const {
+    value: selectedValue,
+    onValueChange,
+    registerTrigger,
+  } = useTabsContext();
   const isActive = selectedValue === value;
   const triggerRef = React.useRef<HTMLButtonElement>(null);
 
@@ -202,7 +213,7 @@ export function TabsTrigger({
         isActive
           ? "text-foreground font-bold"
           : "text-muted-foreground hover:text-foreground",
-        className
+        className,
       )}
       {...props}
     >
@@ -229,7 +240,10 @@ export function TabsContent({
       role="tabpanel"
       data-slot="tabs-content"
       data-state={selectedValue === value ? "active" : "inactive"}
-      className={cn("flex-1 outline-none animate-in fade-in-50 duration-150", className)}
+      className={cn(
+        "flex-1 outline-none animate-in fade-in-50 duration-150",
+        className,
+      )}
       {...props}
     >
       {children}

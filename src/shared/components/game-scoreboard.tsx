@@ -20,7 +20,7 @@ function ScoreboardRoot({ children, className }: ScoreboardRootProps) {
   return (
     <Card
       variant="solid"
-      className={`w-full grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-3 px-2 sm:px-3 py-1.5 sm:py-2 rounded-2xl shadow-none border-none select-none overflow-hidden min-h-[50px] sm:min-h-[58px] ${
+      className={`w-full grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-3 px-2 sm:px-3 pt-1 pb-1.5 sm:py-2 rounded-2xl shadow-none border-none select-none overflow-hidden min-h-[46px] sm:min-h-[58px] ${
         className || ""
       }`}
     >
@@ -67,7 +67,7 @@ function ScoreboardLeft({
   const displayName = name || t("you");
 
   return (
-    <div className="flex items-center justify-start min-w-0 overflow-hidden">
+    <div className="flex items-center justify-start min-w-0 flex-1 overflow-hidden">
       <PlayerAvatar
         name={displayName}
         avatarUrl={avatarUrl}
@@ -105,7 +105,7 @@ function ScoreboardRight({
   const displayName = name || t("opponent");
 
   return (
-    <div className="flex items-center justify-end min-w-0 overflow-hidden">
+    <div className="flex items-center justify-end min-w-0 flex-1 overflow-hidden">
       <PlayerAvatar
         name={displayName}
         avatarUrl={avatarUrl}
@@ -153,9 +153,16 @@ function ScoreboardCenter({
       {children ? (
         children
       ) : isWaiting ? (
-        <Badge variant="warning" size="sm" className="truncate max-w-[150px] sm:max-w-none text-xs font-normal normal-case inline-flex items-center gap-1.5 py-0.5 px-2.5">
+        <Badge
+          variant="warning"
+          size="sm"
+          className="shrink-0 truncate max-w-[110px] sm:max-w-none text-xs font-normal normal-case inline-flex items-center gap-1.5 py-0.5 px-2 sm:px-2.5"
+        >
           <SpreadPing variant="amber" size="xs" />
-          <span>{waitingText || t("waitingForOpponent")}</span>
+          <span className="sm:hidden truncate">{t("waiting")}</span>
+          <span className="hidden sm:inline">
+            {waitingText || t("waitingForOpponent")}
+          </span>
         </Badge>
       ) : (
         <div className="flex items-center justify-center animate-in fade-in duration-200">

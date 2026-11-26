@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { cookieUtils } from '@/shared/utils/cookie';
+import { cookieUtils } from "@/shared/utils/cookie";
 import {
   createContext,
   ReactNode,
@@ -8,11 +8,11 @@ import {
   useContext,
   useEffect,
   useState,
-} from 'react';
+} from "react";
 
-export type ThemeMode = 'dark' | 'light';
+export type ThemeMode = "dark" | "light";
 
-export const THEME_COOKIE_KEY = 'theme';
+export const THEME_COOKIE_KEY = "theme";
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -24,14 +24,14 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'dark',
+  theme: "light",
   setTheme: () => {},
   toggleTheme: () => {},
 });
 
 export function ThemeProvider({
   children,
-  initialTheme = 'dark',
+  initialTheme = "light",
 }: {
   children: ReactNode;
   initialTheme?: ThemeMode;
@@ -42,13 +42,13 @@ export function ThemeProvider({
   useEffect(() => {
     try {
       const stored = cookieUtils.get(THEME_COOKIE_KEY) as ThemeMode | null;
-      if (stored && (stored === 'dark' || stored === 'light')) {
+      if (stored && (stored === "dark" || stored === "light")) {
         setThemeState(stored);
         const root = document.documentElement;
-        if (stored === 'dark') {
-          root.classList.add('dark');
+        if (stored === "dark") {
+          root.classList.add("dark");
         } else {
-          root.classList.remove('dark');
+          root.classList.remove("dark");
         }
       }
     } catch {
@@ -65,10 +65,10 @@ export function ThemeProvider({
         try {
           cookieUtils.set(THEME_COOKIE_KEY, newTheme);
           const root = document.documentElement;
-          if (newTheme === 'dark') {
-            root.classList.add('dark');
+          if (newTheme === "dark") {
+            root.classList.add("dark");
           } else {
-            root.classList.remove('dark');
+            root.classList.remove("dark");
           }
         } catch {
           // Ignore
@@ -84,7 +84,7 @@ export function ThemeProvider({
       };
 
       if (
-        typeof document !== 'undefined' &&
+        typeof document !== "undefined" &&
         doc.startViewTransition &&
         clickCoordinates
       ) {
@@ -110,8 +110,8 @@ export function ThemeProvider({
             },
             {
               duration: 500,
-              easing: 'ease-in-out',
-              pseudoElement: '::view-transition-new(root)',
+              easing: "ease-in-out",
+              pseudoElement: "::view-transition-new(root)",
             },
           );
         });
@@ -125,7 +125,7 @@ export function ThemeProvider({
 
   const toggleTheme = useCallback(
     (event?: React.MouseEvent) => {
-      const nextTheme = theme === 'dark' ? 'light' : 'dark';
+      const nextTheme = theme === "dark" ? "light" : "dark";
       const coords = event
         ? { clientX: event.clientX, clientY: event.clientY }
         : undefined;

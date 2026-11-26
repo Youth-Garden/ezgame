@@ -18,10 +18,7 @@ export interface BasePiece<TColor = string, TType = string> {
 /**
  * Standard move action contract across board games.
  */
-export interface BaseBoardMove<
-  TPos = BoardPosition,
-  TPiece = BasePiece
-> {
+export interface BaseBoardMove<TPos = BoardPosition, TPiece = BasePiece> {
   from: TPos;
   to: TPos;
   piece: TPiece;
@@ -34,7 +31,7 @@ export interface BaseBoardMove<
 export interface BaseGameBoardProps<
   TBoard,
   TPos = BoardPosition,
-  TMove = BaseBoardMove<TPos>
+  TMove = BaseBoardMove<TPos>,
 > {
   board: TBoard;
   lastMove?: TMove | null;

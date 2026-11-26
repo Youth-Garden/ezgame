@@ -2,7 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { Button } from "@/shared/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
 import { type PortalProps } from "@/shared/types/portal.types";
 import { ChessPieceColor, ChessPieceType } from "../types";
 import { ChessPieceView } from "./chess-piece";
@@ -19,7 +25,7 @@ export function PawnPromotionDialog({
 }: PortalProps<PawnPromotionDialogData>) {
   const t = useTranslations("game");
 
-  if (!isOpen || !data) return null;
+  if (!data) return null;
 
   const choices: Array<{ type: ChessPieceType; label: string }> = [
     { type: ChessPieceType.QUEEN, label: t("queen") },
@@ -35,7 +41,10 @@ export function PawnPromotionDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
-      <DialogContent showCloseButton={false} className="sm:max-w-md text-center">
+      <DialogContent
+        showCloseButton={false}
+        className="sm:max-w-md text-center"
+      >
         <DialogHeader>
           <DialogTitle className="text-xl font-black text-foreground">
             {t("promotePawnTitle")}

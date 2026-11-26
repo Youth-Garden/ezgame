@@ -62,7 +62,8 @@ export function XiangqiScoreboard({
   const isGameFinished = Boolean(winner);
   const isReadyToStart = isOpponentOnline && !isGameStarted && !isGameFinished;
   const isMyTurn = !isGameFinished && isGameStarted && currentTurn === myColor;
-  const isOpponentTurn = !isGameFinished && isGameStarted && currentTurn === opponentColor;
+  const isOpponentTurn =
+    !isGameFinished && isGameStarted && currentTurn === opponentColor;
 
   const myCapturedPieces = isMeRed ? capturedByRed : capturedByBlack;
   const opponentCapturedPieces = isMeRed ? capturedByBlack : capturedByRed;
@@ -76,7 +77,16 @@ export function XiangqiScoreboard({
         fallbackText={isMeRed ? "R" : "B"}
         isActiveTurn={isMyTurn}
         activeColor={isMeRed ? "amber" : "sky"}
-        timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 45 } : undefined}
+        timer={
+          !isGameFinished && isGameStarted
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 45,
+              }
+            : undefined
+        }
         badge={
           <Badge
             variant="subtle"
@@ -151,7 +161,16 @@ export function XiangqiScoreboard({
         fallbackText={isMeRed ? "B" : "R"}
         isActiveTurn={isOpponentTurn}
         activeColor={isMeRed ? "sky" : "amber"}
-        timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 45 } : undefined}
+        timer={
+          !isGameFinished && isGameStarted
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 45,
+              }
+            : undefined
+        }
         badge={
           <Badge
             variant="subtle"

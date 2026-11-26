@@ -12,6 +12,7 @@ export const DEFAULT_WORD_GRID_CONFIG: WordGridGameConfig = {
   defaultRoomCode: "GRID1",
   turnTimeLimitSeconds: 20,
   warningThresholdSeconds: 5,
+  timeoutDefeat: false, // Default pass turn, can be toggled by Host
   minPlayers: 2,
   maxPlayers: 2,
   timeOptions: [15, 20, 30, 45] as const,

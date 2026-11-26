@@ -6,16 +6,40 @@ import { GameWinner, PlayerRole } from "@/shared/types";
 function createMockBalls(): BidaBall[] {
   const balls: BidaBall[] = [];
   // Cue ball
-  balls.push({ id: 0, x: 200, y: 300, isPocketed: false, type: BidaBallType.CUE_BALL });
+  balls.push({
+    id: 0,
+    x: 200,
+    y: 300,
+    isPocketed: false,
+    type: BidaBallType.CUE_BALL,
+  });
   // Solids 1-7
   for (let i = 1; i <= 7; i++) {
-    balls.push({ id: i, x: 400 + i * 20, y: 300, isPocketed: false, type: BidaBallType.SOLIDS });
+    balls.push({
+      id: i,
+      x: 400 + i * 20,
+      y: 300,
+      isPocketed: false,
+      type: BidaBallType.SOLIDS,
+    });
   }
   // 8-ball
-  balls.push({ id: 8, x: 600, y: 300, isPocketed: false, type: BidaBallType.EIGHT_BALL });
+  balls.push({
+    id: 8,
+    x: 600,
+    y: 300,
+    isPocketed: false,
+    type: BidaBallType.EIGHT_BALL,
+  });
   // Stripes 9-15
   for (let i = 9; i <= 15; i++) {
-    balls.push({ id: i, x: 700 + (i - 8) * 20, y: 300, isPocketed: false, type: BidaBallType.STRIPES });
+    balls.push({
+      id: i,
+      x: 700 + (i - 8) * 20,
+      y: 300,
+      isPocketed: false,
+      type: BidaBallType.STRIPES,
+    });
   }
   return balls;
 }
@@ -26,7 +50,10 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
     const result = evaluate8BallShot({
       isBreakShot: false,
       activePlayer: PlayerRole.X,
-      assignedGroups: { [PlayerRole.X]: BidaBallType.SOLIDS, [PlayerRole.O]: BidaBallType.STRIPES },
+      assignedGroups: {
+        [PlayerRole.X]: BidaBallType.SOLIDS,
+        [PlayerRole.O]: BidaBallType.STRIPES,
+      },
       currentBalls: balls,
       stepResult: {
         pocketedIds: [0], // Cue ball scratched
@@ -69,7 +96,10 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
     const result = evaluate8BallShot({
       isBreakShot: false,
       activePlayer: PlayerRole.X,
-      assignedGroups: { [PlayerRole.X]: BidaBallType.SOLIDS, [PlayerRole.O]: BidaBallType.STRIPES },
+      assignedGroups: {
+        [PlayerRole.X]: BidaBallType.SOLIDS,
+        [PlayerRole.O]: BidaBallType.STRIPES,
+      },
       currentBalls: balls,
       stepResult: {
         pocketedIds: [8], // 8-ball made early
@@ -96,7 +126,10 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
     const result = evaluate8BallShot({
       isBreakShot: false,
       activePlayer: PlayerRole.X,
-      assignedGroups: { [PlayerRole.X]: BidaBallType.SOLIDS, [PlayerRole.O]: BidaBallType.STRIPES },
+      assignedGroups: {
+        [PlayerRole.X]: BidaBallType.SOLIDS,
+        [PlayerRole.O]: BidaBallType.STRIPES,
+      },
       currentBalls: balls,
       stepResult: {
         pocketedIds: [8], // 8-ball made legally

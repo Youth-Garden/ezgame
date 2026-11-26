@@ -15,7 +15,7 @@ export function getSupabaseClient(): SupabaseClient {
           eventsPerSecond: 40,
         },
       },
-    }
+    },
   );
 
   return supabaseInstance;
@@ -29,7 +29,7 @@ export function isSupabaseConfigured(): boolean {
     key &&
     !url.includes("example.supabase.co") &&
     !url.includes("placeholder") &&
-    !key.includes("dummy_key")
+    !key.includes("dummy_key"),
   );
 }
 

@@ -57,7 +57,8 @@ export function createPoolBallTexture(id: number): THREE.CanvasTexture {
       ctx.stroke();
 
       ctx.fillStyle = "#0a0a0c";
-      ctx.font = "900 35px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.font =
+        "900 35px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(String(id), cx, 128);
@@ -91,7 +92,8 @@ export function createPoolBallTexture(id: number): THREE.CanvasTexture {
       ctx.stroke();
 
       ctx.fillStyle = "#0a0a0c";
-      ctx.font = "900 37px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.font =
+        "900 37px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(String(id), cx, 128);

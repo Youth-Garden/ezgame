@@ -7,12 +7,21 @@ import { usePortal } from "@/shared/components/portal";
 import { GameType } from "@/shared/types/room";
 import { GameCard } from "../components/game-card";
 import { RoomSelectionDialog } from "../components/room-selection-dialog";
-import { SearchDialog, type SearchDialogData } from "../components/search-dialog";
+import {
+  SearchDialog,
+  type SearchDialogData,
+} from "../components/search-dialog";
 import type { GameMetadata, GameRoomModalData } from "../types";
-import { GAME_CATALOG_CONFIGS, SUPPORTED_LANGUAGES } from "../constants/lobby-config";
+import {
+  GAME_CATALOG_CONFIGS,
+  SUPPORTED_LANGUAGES,
+} from "../constants/lobby-config";
 import { Icons } from "@/shared/icons";
 import { Button } from "@/shared/components/ui/button";
-import { useSyncLocale, useSyncTheme } from "@/shared/components/providers/updater/hooks";
+import {
+  useSyncLocale,
+  useSyncTheme,
+} from "@/shared/components/providers/updater/hooks";
 import { UserProfileMenu } from "../components/user-profile-menu";
 import { dialogRouteDispatcher } from "@/shared/lib/dialog-route-dispatcher";
 import { DialogRouteType } from "@/shared/types/dialog-route.types";
@@ -23,7 +32,9 @@ export function LobbyPage() {
   const tSearch = useTranslations("search");
 
   const { currentLocale, changeLocale } = useSyncLocale();
-  const currentLang = SUPPORTED_LANGUAGES.find((item) => item.code === currentLocale) || SUPPORTED_LANGUAGES[1];
+  const currentLang =
+    SUPPORTED_LANGUAGES.find((item) => item.code === currentLocale) ||
+    SUPPORTED_LANGUAGES[1];
   const { theme, toggleTheme } = useSyncTheme();
 
   const [isLangOpen, setIsLangOpen] = useState(false);
@@ -54,21 +65,25 @@ export function LobbyPage() {
         playingCount: item.defaultPlayingCount,
         isBeta: item.isBeta,
       })),
-    [tGames]
+    [tGames],
   );
 
-  const handleGameSelect = useCallback((game: GameMetadata) => {
-    if (!game.isAvailable) return;
-    dialogRouteDispatcher.pushUrl({
-      dialogType: DialogRouteType.ROOM,
-      gameId: game.id,
-      tab: "create",
-    });
-    presentRoomModal({
-      gameType: game.id,
-      gameTitle: game.title,
-    });
-  }, [presentRoomModal]);
+  const handleGameSelect = useCallback(
+    (game: GameMetadata, tab: "create" | "join" = "create") => {
+      if (!game.isAvailable) return;
+      dialogRouteDispatcher.pushUrl({
+        dialogType: DialogRouteType.ROOM,
+        gameId: game.id,
+        tab,
+      });
+      presentRoomModal({
+        gameType: game.id,
+        gameTitle: game.title,
+        initialTab: tab,
+      });
+    },
+    [presentRoomModal],
+  );
 
   const handleOpenSearch = useCallback(() => {
     dialogRouteDispatcher.pushUrl({
@@ -94,9 +109,9 @@ export function LobbyPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleOpenSearch]);
 
-  // Register SEARCH dialog handler for URL query dispatch (?dialog=search)
+  // Register SEARCH & ROOM dialog handler for URL query dispatch (?dialog=search, ?dialog=room)
   useEffect(() => {
-    const unregister = dialogRouteDispatcher.register(
+    const unregisterSearch = dialogRouteDispatcher.register(
       DialogRouteType.SEARCH,
       () => {
         presentSearchModal({
@@ -105,15 +120,36 @@ export function LobbyPage() {
             handleGameSelect(selected);
           },
         });
-      }
+      },
     );
-    return () => unregister();
-  }, [games, handleGameSelect, presentSearchModal]);
+
+    const unregisterRoom = dialogRouteDispatcher.register(
+      DialogRouteType.ROOM,
+      (context) => {
+        if (!context.gameId) return;
+        const targetGame = games.find(
+          (g) => g.id.toLowerCase() === context.gameId?.toLowerCase(),
+        );
+        if (targetGame && targetGame.isAvailable) {
+          presentRoomModal({
+            gameType: targetGame.id,
+            gameTitle: targetGame.title,
+            initialTab: context.tab || "create",
+          });
+        }
+      },
+    );
+
+    return () => {
+      unregisterSearch();
+      unregisterRoom();
+    };
+  }, [games, handleGameSelect, presentRoomModal, presentSearchModal]);
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-background text-foreground font-sans selection:bg-muted">
       {/* Top Header */}
-      <header className="w-full bg-background/80 backdrop-blur-md sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-border/40">
+      <header className="w-full bg-background/80 backdrop-blur-md sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3.5">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg overflow-hidden flex items-center justify-center shrink-0">
@@ -210,7 +246,11 @@ export function LobbyPage() {
               size="icon-sm"
               onClick={(e) => toggleTheme(e)}
               aria-label="Toggle Theme"
-              title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              title={
+                theme === "dark"
+                  ? "Switch to Light Mode"
+                  : "Switch to Dark Mode"
+              }
             >
               {theme === "dark" ? (
                 <Icons name="sun" size={15} className="text-foreground" />

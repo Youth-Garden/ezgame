@@ -29,7 +29,9 @@ import {
   AnimalChessPebbles2,
 } from "./svgs";
 
-export type IconComponent = ComponentType<SVGProps<SVGSVGElement> & { size?: number | string }>;
+export type IconComponent = ComponentType<
+  SVGProps<SVGSVGElement> & { size?: number | string }
+>;
 
 export const iconRegistry: Record<string, IconComponent> = {
   // Custom Arrows
@@ -37,8 +39,8 @@ export const iconRegistry: Record<string, IconComponent> = {
   "chevron-down": ArrowDownIcon,
 
   // Brand Logo
-  "logo": EzGameLogo,
-  "ezgame": EzGameLogo,
+  logo: EzGameLogo,
+  ezgame: EzGameLogo,
 
   // 3D Game Result Illustrations
   "victory-3d": VictoryIcon3D,
@@ -52,9 +54,9 @@ export const iconRegistry: Record<string, IconComponent> = {
   "flag-jp": FlagJpIcon,
 
   // Social & Messaging Brands
-  "messenger": MessengerIcon,
-  "telegram": TelegramIcon,
-  "whatsapp": WhatsAppIcon,
+  messenger: MessengerIcon,
+  telegram: TelegramIcon,
+  whatsapp: WhatsAppIcon,
 
   // Caro Piece Vectors
   "caro-x": CaroXIcon,
@@ -107,6 +109,7 @@ export const iconRegistry: Record<string, IconComponent> = {
   refresh: LucideIcons.RefreshCw,
   user: LucideIcons.User,
   edit: LucideIcons.Pencil,
+  download: LucideIcons.Download,
   settings: LucideIcons.SlidersHorizontal,
   timer: LucideIcons.Timer,
   grid: LucideIcons.Grid,

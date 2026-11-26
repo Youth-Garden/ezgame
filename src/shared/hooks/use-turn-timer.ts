@@ -50,7 +50,11 @@ export function useTurnTimer({
       setTimeLeft(remainingSec);
 
       // Play tick sound once per second when entering warning zone
-      if (remainingSec <= warningThresholdSeconds && remainingSec > 0 && remainingSec !== lastTickSoundSecRef.current) {
+      if (
+        remainingSec <= warningThresholdSeconds &&
+        remainingSec > 0 &&
+        remainingSec !== lastTickSoundSecRef.current
+      ) {
         lastTickSoundSecRef.current = remainingSec;
         sounds.playTimerTickSound();
       }

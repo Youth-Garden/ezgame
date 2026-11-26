@@ -17,22 +17,22 @@ The application uses CSS Custom Properties mapped to Tailwind tokens. Always ref
 
 ### A. Surfaces and Backgrounds
 
-| Semantic Class | CSS Variable | Light Mode | Dark Mode | Purpose |
-|---|---|---|---|---|
-| `bg-background` | `--background` | `hsl(0 0% 100%)` | `hsl(240 10% 3.9%)` | Overall page background (Layout Canvas) |
-| `bg-card` | `--card` | `hsl(0 0% 100%)` | `hsl(240 10% 6%)` | Game card, Scoreboard, Board, Dialog surfaces |
-| `bg-popover` | `--popover` | `#ffffff` | `#18181d` | Floating Modal, Dialog, Dropdown menu |
-| `bg-muted` | `--muted` | `hsl(240 4.8% 95.9%)` | `hsl(240 3.7% 15.9%)` | Pill indicators, Badges, secondary buttons, tab tracks |
-| `bg-secondary` | `--secondary` | `hsl(240 4.8% 95.9%)` | `hsl(240 3.7% 15.9%)` | Hover state, secondary tab containers |
+| Semantic Class  | CSS Variable   | Light Mode            | Dark Mode             | Purpose                                                |
+| --------------- | -------------- | --------------------- | --------------------- | ------------------------------------------------------ |
+| `bg-background` | `--background` | `hsl(0 0% 100%)`      | `hsl(240 10% 3.9%)`   | Overall page background (Layout Canvas)                |
+| `bg-card`       | `--card`       | `hsl(0 0% 100%)`      | `hsl(240 10% 6%)`     | Game card, Scoreboard, Board, Dialog surfaces          |
+| `bg-popover`    | `--popover`    | `#ffffff`             | `#18181d`             | Floating Modal, Dialog, Dropdown menu                  |
+| `bg-muted`      | `--muted`      | `hsl(240 4.8% 95.9%)` | `hsl(240 3.7% 15.9%)` | Pill indicators, Badges, secondary buttons, tab tracks |
+| `bg-secondary`  | `--secondary`  | `hsl(240 4.8% 95.9%)` | `hsl(240 3.7% 15.9%)` | Hover state, secondary tab containers                  |
 
 ### B. Typography and Foreground Colors
 
-| Semantic Class | CSS Variable | Light Mode | Dark Mode | Purpose |
-|---|---|---|---|---|
-| `text-foreground` | `--foreground` | `hsl(240 10% 3.9%)` | `hsl(0 0% 98%)` | Main headings H1/H2, Player names (High Contrast) |
-| `text-muted-foreground` | `--muted-foreground` | `#475569` | `#94a3b8` | Secondary metadata, footer, small annotations |
-| `text-primary` | `--primary` | `hsl(221.2 83.2% 53.3%)` | `hsl(217.2 91.2% 59.8%)` | Primary interaction, Player X, Highlights |
-| `text-destructive` | `--destructive` | `hsl(0 84.2% 60.2%)` | `hsl(0 62.8% 30.6%)` | Surrender button, error alerts, Player O |
+| Semantic Class          | CSS Variable         | Light Mode               | Dark Mode                | Purpose                                           |
+| ----------------------- | -------------------- | ------------------------ | ------------------------ | ------------------------------------------------- |
+| `text-foreground`       | `--foreground`       | `hsl(240 10% 3.9%)`      | `hsl(0 0% 98%)`          | Main headings H1/H2, Player names (High Contrast) |
+| `text-muted-foreground` | `--muted-foreground` | `#475569`                | `#94a3b8`                | Secondary metadata, footer, small annotations     |
+| `text-primary`          | `--primary`          | `hsl(221.2 83.2% 53.3%)` | `hsl(217.2 91.2% 59.8%)` | Primary interaction, Player X, Highlights         |
+| `text-destructive`      | `--destructive`      | `hsl(0 84.2% 60.2%)`     | `hsl(0 62.8% 30.6%)`     | Surrender button, error alerts, Player O          |
 
 ---
 
@@ -42,24 +42,24 @@ All instances of `<Button>` must use standard variants. Never override classes m
 
 ### Supported Variants
 
-| Variant | Purpose |
-|---|---|
-| `default` | High-emphasis primary action (e.g. "Create Room", "Start Game") |
-| `secondary` | Neutral action button (e.g. view toggle, audio switch) |
-| `outline` | Bordered action with transparent background (e.g. "Back to Lobby") |
-| `ghost` | Transparent action button for navigation headers |
-| `subtle` | Low-contrast background for pending states |
+| Variant       | Purpose                                                                 |
+| ------------- | ----------------------------------------------------------------------- |
+| `default`     | High-emphasis primary action (e.g. "Create Room", "Start Game")         |
+| `secondary`   | Neutral action button (e.g. view toggle, audio switch)                  |
+| `outline`     | Bordered action with transparent background (e.g. "Back to Lobby")      |
+| `ghost`       | Transparent action button for navigation headers                        |
+| `subtle`      | Low-contrast background for pending states                              |
 | `destructive` | Irreversible or loss-inducing actions (e.g. "Surrender", "Leave Match") |
 
 ### Supported Sizes
 
-| Size | Dimensions | Usage |
-|---|---|---|
-| `default` | Height 40px (`h-10 px-4 py-2`) | Standard actions |
-| `sm` | Height 36px (`h-9 px-3`) | Compact controls |
-| `lg` | Height 44px (`h-11 px-8`) | Hero actions |
-| `icon` | 40x40px (`h-10 w-10`) | Icon-only buttons |
-| `icon-sm` | 32x32px (`h-8 w-8`) | Small icon buttons in action bars |
+| Size      | Dimensions                     | Usage                             |
+| --------- | ------------------------------ | --------------------------------- |
+| `default` | Height 40px (`h-10 px-4 py-2`) | Standard actions                  |
+| `sm`      | Height 36px (`h-9 px-3`)       | Compact controls                  |
+| `lg`      | Height 44px (`h-11 px-8`)      | Hero actions                      |
+| `icon`    | 40x40px (`h-10 w-10`)          | Icon-only buttons                 |
+| `icon-sm` | 32x32px (`h-8 w-8`)            | Small icon buttons in action bars |
 
 ---
 
@@ -84,6 +84,7 @@ All instances of `<Button>` must use standard variants. Never override classes m
 ### C. Portal Stack Display Mechanism
 
 All Modals, Dialogs, and Action Sheets must be invoked via the Portal Stack (`@/shared/components/portal`):
+
 - Do not maintain local `useState(isOpen)` inside pages or deeply nested components.
 - Components must implement `PortalProps<TData>` (`isOpen`, `onDismiss`, `data`).
 - Modal mounting takes place in the singleton `<PortalRenderer />` declared at the root layout (`src/app/layout.tsx`).
@@ -134,6 +135,7 @@ presentDialog({ ...data });
 All board games sharing organic or traditional materials must adhere to centralized assets and seamless projection rules:
 
 ### A. Shared Wood Texture (`/textures/wood-birch.png`)
+
 - **Central Location**: `@/public/textures/wood-birch.png` (512x512 PNG, seamless wood grain).
 - **Games Utilizing**: Caro (`CaroBoard`), Xiangqi (`XiangqiBoard`), Animal Chess (`AnimalChessBoard`).
 - **Rendering Rules**:
@@ -141,6 +143,6 @@ All board games sharing organic or traditional materials must adhere to centrali
   - Outer raised frames apply a subtle 3D highlight (`inset_0_2px_4px_rgba(255,255,255,0.7)`) and bottom lip shadow (`inset_0_-2px_4px_rgba(150,90,40,0.2)`) to ensure the board feels physically carved and continuous from top to bottom.
 
 ### B. Thematic Foliage & Terrain Accents (Animal Chess)
+
 - **Foliage Clusters**: Dispersed organic leaf clusters (`leaf-cluster-1.png`, `leaf-cluster-2.png`, `leaf-cluster-3.png`) placed strategically around corners, river crossings, and inner trims instead of rigid fence borders.
 - **Terrain Tiles**: Standard 512x512 transparent PNG assets (`terrain-grass.png`, `terrain-river.png`, `terrain-stone.png`, `terrain-den-blue.png`, `terrain-den-red.png`, `terrain-trap.png`).
-

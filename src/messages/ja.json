@@ -72,6 +72,13 @@
       "players": "2人プレイ",
       "tag": "BOARD"
     },
+    "werewolf": {
+      "title": "人狼",
+      "badge": "6-12P",
+      "description": "夜の心理戦と昼の追放投票で勝利を目指すゲーム。",
+      "players": "6-12人プレイ",
+      "tag": "SOCIAL"
+    },
     "chess": {
       "title": "チェス",
       "badge": "8x8",
@@ -108,6 +115,119 @@
       "tag": "ENGLISH"
     }
   },
+  "werewolf": {
+    "phase": {
+      "lobby": "ロビー",
+      "nightDoctor": "夜 — 医者",
+      "nightWerewolf": "夜 — 人狼",
+      "nightSeer": "夜 — 占い師",
+      "dayDawn": "夜明け",
+      "dayVote": "昼 — 投票",
+      "hunterShot": "狩人の銃撃",
+      "gameOver": "ゲーム終了"
+    },
+    "role": {
+      "werewolf": {
+        "name": "人狼",
+        "desc": "夜に村人を襲い、昼は村人に紛れる。"
+      },
+      "seer": {
+        "name": "占い師",
+        "desc": "毎晩、生きているプレイヤー1人を占って陣営を知る。"
+      },
+      "doctor": {
+        "name": "医者",
+        "desc": "毎晩、生きているプレイヤー1人を人狼の襲撃から守る。"
+      },
+      "hunter": {
+        "name": "狩人",
+        "desc": "脱落したとき、生きているプレイヤー1人を撃つ。"
+      },
+      "villager": {
+        "name": "村人",
+        "desc": "昼に話し合い、投票で人狼を追放する。"
+      },
+      "spectator": "観戦者"
+    },
+    "board": {
+      "round": "ラウンド {round}",
+      "alive": "生存",
+      "out": "脱落",
+      "select": "選択",
+      "selected": "選択中",
+      "skip": "スキップ",
+      "confirm": "確定",
+      "resolveVote": "投票を確定",
+      "doctorPrompt": "守る相手を選んでください",
+      "werewolfPrompt": "今夜の犠牲者を選んでください",
+      "seerPrompt": "占う相手を選んでください",
+      "votePrompt": "追放する容疑者に投票してください",
+      "hunterPrompt": "撃つ相手を選んでください"
+    },
+    "scoreboard": {
+      "role": "役職",
+      "alive": "生存",
+      "winner": "勝利: {faction}",
+      "restart": "もう一度"
+    },
+    "dialog": {
+      "close": "閉じる"
+    },
+    "play": {
+      "newMatch": "新しい対戦",
+      "role": "役職",
+      "seerCheck": "占い結果: {result}",
+      "roomNotFound": "ルーム {code} が見つかりません。",
+      "roomNotWerewolf": "ルーム {code} は人狼のルームではありません。",
+      "roomUnverified": "ルーム {code} を確認できませんでした。",
+      "syncing": "ゲームを同期中...",
+      "spectator": "ゲーム開始後に参加しました — 観戦者として見ています。"
+    },
+    "win": {
+      "village": "村人の勝利!",
+      "werewolf": "人狼の勝利!"
+    },
+    "dawn": {
+      "eliminated": "昨夜、{name} が脱落しました。",
+      "safe": "昨夜、誰も死にませんでした。"
+    },
+    "hunter": {
+      "shotPrompt": "狩人の復讐 — 生きているプレイヤー1人を撃て!",
+      "shotResult": "{shooter} が {target} を撃った。"
+    },
+    "lobby": {
+      "waiting": "プレイヤーを待っています...",
+      "playersJoined": "{count} / {min} 人が参加",
+      "startGame": "ゲーム開始",
+      "needMorePlayers": "開始には最低 {min} 人が必要です",
+      "host": "ホスト",
+      "joining": "ルームに接続中...",
+      "offline": "リアルタイムが設定されていないため、マルチプレイを開始できません。Supabaseの設定を確認してください。"
+    },
+    "error": {
+      "minPlayers": "開始に必要な人数が足りません。",
+      "invalidActor": "あなたの行動する番ではありません。",
+      "roleMismatch": "あなたの役職では今その行動はできません。",
+      "consecutiveProtect": "同じプレイヤーを2晩連続で守ることはできません。",
+      "invalidTarget": "その対象は無効です。",
+      "invalidVote": "その投票は無効です。",
+      "invalidPhase": "このフェーズではその行動はできません。"
+    },
+    "log": {
+      "nightStart": "村に夜が訪れた。",
+      "werewolfTurn": "人狼たちが犠牲者を選ぶ。",
+      "seerTurn": "占い師がプレイヤーを占う。",
+      "nightEliminated": "朝、{name} が脱落しているのが見つかった。",
+      "nightSafe": "村は無事に朝を迎えた。",
+      "dayVoteStart": "昼 — 話し合って投票しよう。",
+      "doctorProtected": "医者が誰かを守った。",
+      "werewolfTargeted": "人狼たちが誰かを狙った。",
+      "seerInspected": "占い師が誰かを占った。",
+      "dayEliminated": "{name} が村の投票で追放された。",
+      "dayTieNoElimination": "投票が同数 — 誰も追放されなかった。",
+      "hunterShot": "狩人が {name} を撃った。"
+    }
+  },
   "modal": {
     "createTab": "ルーム作成",
     "joinTab": "ルーム参加",
@@ -126,7 +246,16 @@
     "connectErr": "サーバーに接続できませんでした。再試行してください。",
     "matchSettings": "対戦設定",
     "turnTimeLimit": "ターン制限時間",
+    "timeoutRule": "時間切れルール",
+    "timeoutDefeatTitle": "時間切れで敗北",
+    "timeoutDefeatDesc": "持ち時間が切れたプレイヤーは即座に敗北となります",
+    "timeoutPassDesc": "持ち時間が切れたプレイヤーは手番をパスします",
+    "timeoutDefeatLocked": "時間切れで敗北",
     "boardSize": "盤面サイズ",
+    "ruleWerewolf": "人狼推理",
+    "playerCount": "人数",
+    "nightTimeout": "夜の行動時間",
+    "dayVoteTimeout": "昼の投票時間",
     "ruleStandard": "標準ルール",
     "rule8Ball": "エイトボール",
     "ruleXiangqi": "9x10 伝統盤面",
@@ -220,6 +349,7 @@
     "gameRules": "ルールとガイド",
     "roomActions": "ルームアクション",
     "fullScreen": "全画面表示",
+    "exitFullScreen": "全画面を終了",
     "clickToCopyCode": "ルームコードをコピー",
     "offline": "オフライン",
     "checkAlert": "⚡ 王手!",
@@ -294,6 +424,51 @@
     "cancel": "キャンセル",
     "menuTitle": "プロフィール",
     "editProfile": "プロフィール編集",
+    "installApp": "アプリをインストール",
+    "pwaGuideTitle": "EzGameをインストール",
+    "pwaGotIt": "了解",
+    "pwaTabIos": "iOS",
+    "pwaTabAndroid": "Android",
+    "pwaTabDesktop": "Desktop",
+    "pwaIosStep1": "Safariの共有ボタンをタップ",
+    "pwaIosStep2": "「ホーム画面に追加」を選択",
+    "pwaIosStep3": "「追加」をタップしてホーム画面からEzGameを起動",
+    "pwaAndroidStep1": "ブラウザのメニューボタンをタップ",
+    "pwaAndroidStep2": "「アプリをインストール」または「ホーム画面に追加」を選択",
+    "pwaAndroidStep3": "インストールを確認して全画面でEzGameを起動",
+    "pwaDesktopStep1": "ブラウザのアドレスバーにあるインストールアイコンを確認",
+    "pwaDesktopStep2": "ブラウザのプロンプトで「インストール」をクリック",
+    "pwaDesktopStep3": "アプリウィンドウからいつでもEzGameを起動",
+    "pwaMockupShare": "共有",
+    "pwaMockupAddHome": "ホーム画面に追加",
+    "pwaMockupBrowserMenu": "メニュー",
+    "pwaMockupInstallApp": "アプリをインストール",
+    "pwaMockupLaunch": "起動",
+    "pwaGuideStep1": "ブラウザの共有ボタンをタップ",
+    "pwaGuideStep2": "「ホーム画面に追加」を選択",
+    "pwaGuideStep3": "全画面で快適に対戦プレイ",
+    "pwaGotIt": "了解",
+    "pwaTabIos": "iOS",
+    "pwaTabAndroid": "Android",
+    "pwaTabDesktop": "PC",
+    "pwaIosStep1": "Safariのツールバーにある共有ボタンをタップします",
+    "pwaIosStep2": "「ホーム画面に追加」を選び、追加をタップします",
+    "pwaIosStep3": "ホーム画面のアイコンから全画面でEzGameを起動します",
+    "pwaAndroidStep1": "ブラウザ上部のメニューアイコンをタップします",
+    "pwaAndroidStep2": "「アプリをインストール」または「ホーム画面に追加」を選択します",
+    "pwaAndroidStep3": "インストールを確認し、ホーム画面から起動します",
+    "pwaDesktopStep1": "ブラウザのアドレスバーにあるインストールアイコンをクリックします",
+    "pwaDesktopStep2": "確認ダイアログで「インストール」をクリックします",
+    "pwaDesktopStep3": "専用ウィンドウで快適にEzGameをプレイできます",
+    "pwaMockupShare": "共有",
+    "pwaMockupAddHome": "ホーム追加",
+    "pwaMockupLaunch": "起動",
+    "pwaMockupMenu": "メニュー",
+    "pwaMockupInstallApp": "インストール",
+    "pwaMockupAddressBar": "アドレス欄",
+    "pwaMockupInstallConfirm": "確認",
+    "pwaMockupWindow": "アプリ窓",
+    "downloadAvatar": "アバターを保存",
     "quickRandomAvatar": "アバターをランダム変更"
   },
   "rules": {

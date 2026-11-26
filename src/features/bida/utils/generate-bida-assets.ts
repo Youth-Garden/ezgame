@@ -59,12 +59,12 @@ function generateHighResBallSvg(config: (typeof BALL_CONFIG)[0]) {
            <circle cx="82" cy="52" r="5" fill="#dc2626"/>
            <circle cx="62" cy="78" r="5" fill="#dc2626"/>`
         : isStripe
-        ? `<!-- Striped Ball: White Top & Bottom Poles + Color Waist Band (identical to 3D model) -->
+          ? `<!-- Striped Ball: White Top & Bottom Poles + Color Waist Band (identical to 3D model) -->
            <circle cx="64" cy="64" r="60" fill="url(#white-sphere)"/>
            <rect x="0" y="32" width="128" height="64" fill="${config.color}"/>
            <!-- Spherical depth shading over entire ball -->
            <circle cx="64" cy="64" r="60" fill="url(#sphere-${config.id})" opacity="0.32"/>`
-        : `<!-- Solid Ball -->
+          : `<!-- Solid Ball -->
            <circle cx="64" cy="64" r="60" fill="url(#sphere-${config.id})"/>`
     }
 
@@ -75,12 +75,12 @@ function generateHighResBallSvg(config: (typeof BALL_CONFIG)[0]) {
            <!-- Crisp Number -->
            <text x="64" y="73" 
                  font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" 
-                 font-size="${config.id >= 10 ? '25' : '30'}" 
+                 font-size="${config.id >= 10 ? "25" : "30"}" 
                  font-weight="900" 
                  fill="#0a0a0c" 
                  text-anchor="middle">${config.id}</text>
-           ${config.id === 6 || config.id === 9 ? `<line x1="53" y1="78" x2="75" y2="78" stroke="#0a0a0c" stroke-width="2.5" stroke-linecap="round"/>` : ''}`
-        : ''
+           ${config.id === 6 || config.id === 9 ? `<line x1="53" y1="78" x2="75" y2="78" stroke="#0a0a0c" stroke-width="2.5" stroke-linecap="round"/>` : ""}`
+        : ""
     }
 
     <!-- High-gloss Top-down Specular Reflection (matching Three.js overhead keylight) -->
@@ -99,4 +99,6 @@ BALL_CONFIG.forEach((cfg) => {
   fs.writeFileSync(path.join(outDir, `ball-${cfg.id}.svg`), svg, "utf-8");
 });
 
-console.log("Updated to Extra-Large Bold Numbers (font-size 36-42, disc radius 30)!");
+console.log(
+  "Updated to Extra-Large Bold Numbers (font-size 36-42, disc radius 30)!",
+);

@@ -63,8 +63,8 @@ export function XiangqiPieceComponent({
     size === "xs"
       ? "shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
       : isRed
-      ? "shadow-[0_4px_0_#943E08,0_6px_8px_rgba(0,0,0,0.45),inset_0_2px_3px_rgba(255,255,255,0.95),inset_0_-3px_5px_rgba(148,62,8,0.5)]"
-      : "shadow-[0_4px_0_#2B3847,0_6px_8px_rgba(0,0,0,0.5),inset_0_2px_3px_rgba(255,255,255,0.95),inset_0_-3px_5px_rgba(30,41,59,0.5)]";
+        ? "shadow-[0_4px_0_#943E08,0_6px_8px_rgba(0,0,0,0.45),inset_0_2px_3px_rgba(255,255,255,0.95),inset_0_-3px_5px_rgba(148,62,8,0.5)]"
+        : "shadow-[0_4px_0_#2B3847,0_6px_8px_rgba(0,0,0,0.5),inset_0_2px_3px_rgba(255,255,255,0.95),inset_0_-3px_5px_rgba(30,41,59,0.5)]";
 
   const interactiveStyles = interactive
     ? `cursor-pointer transition-all duration-150 ${

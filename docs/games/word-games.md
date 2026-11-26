@@ -1,6 +1,7 @@
 # Word Games (Word Duel, Word Grid Clash, Vocab Blitz) Technical Specification
 
 ## 1. Word Duel (Nối Từ Tiếng Anh)
+
 - **Engine**: Trie-based English Dictionary validation with over 50,000 words (`src/shared/lib/word-trie.ts`).
 - **Core Rules**:
   - Minimum word length: 4 letters.
@@ -12,6 +13,7 @@
 ---
 
 ## 2. Word Grid Clash (Chiếm Ô Chữ 5x5)
+
 - **Board Grid**: 5x5 random letter grid generated with English vowel/consonant distribution.
 - **Path Selection**: Players swipe or click contiguous letters in any of the 8 directions (orthogonal + diagonal).
 - **Minimum Word Length**: 3 letters.
@@ -21,6 +23,7 @@
 ---
 
 ## 3. Vocab Blitz (Từ Vựng Tốc Độ)
+
 - **Format**: 8-round competitive multiple-choice vocabulary quiz.
 - **Timer**: 10 seconds per round.
 - **Scoring**: Points awarded for correct answers scaled by response speed.

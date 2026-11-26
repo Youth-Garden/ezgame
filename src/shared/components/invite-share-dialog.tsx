@@ -1,24 +1,24 @@
-'use client';
+"use client";
 
-import { Button } from '@/shared/components/ui/button';
-import { Card } from '@/shared/components/ui/card';
+import { Button } from "@/shared/components/ui/button";
+import { Card } from "@/shared/components/ui/card";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/shared/components/ui/dialog';
-import { Input } from '@/shared/components/ui/input';
+} from "@/shared/components/ui/dialog";
+import { Input } from "@/shared/components/ui/input";
 import {
   SocialShareEnum,
   formatSocialShareUrl,
-} from '@/shared/constants/social-share';
-import { Icons } from '@/shared/icons';
-import { type PortalProps } from '@/shared/types/portal.types';
-import { useCopyToClipboard } from '@uidotdev/usehooks';
-import { useTranslations } from 'next-intl';
-import { QRCodeSVG } from 'qrcode.react';
-import { useState } from 'react';
+} from "@/shared/constants/social-share";
+import { Icons } from "@/shared/icons";
+import { type PortalProps } from "@/shared/types/portal.types";
+import { useCopyToClipboard } from "@uidotdev/usehooks";
+import { useTranslations } from "next-intl";
+import { QRCodeSVG } from "qrcode.react";
+import { useState } from "react";
 
 export interface InviteShareDialogData {
   roomCode: string;
@@ -31,15 +31,15 @@ export function InviteShareDialog({
   onDismiss,
   data,
 }: PortalProps<InviteShareDialogData>) {
-  const tNav = useTranslations('nav');
-  const tCommon = useTranslations('common');
+  const tNav = useTranslations("nav");
+  const tCommon = useTranslations("common");
   const [, copyToClipboard] = useCopyToClipboard();
   const [copied, setCopied] = useState(false);
 
-  if (!isOpen || !data) return null;
+  if (!data) return null;
 
-  const { roomCode, inviteUrl, gameTitle = 'EzGame' } = data;
-  const shareText = tNav('shareText', { game: gameTitle, code: roomCode });
+  const { roomCode, inviteUrl, gameTitle = "EzGame" } = data;
+  const shareText = tNav("shareText", { game: gameTitle, code: roomCode });
 
   const handleCopyLink = async () => {
     try {
@@ -52,7 +52,7 @@ export function InviteShareDialog({
   };
 
   const handleNativeShare = async () => {
-    if (typeof navigator !== 'undefined' && navigator.share) {
+    if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
           title: `EzGame - ${gameTitle}`,
@@ -71,7 +71,7 @@ export function InviteShareDialog({
     const url = formatSocialShareUrl(SocialShareEnum.MESSENGER, {
       url: inviteUrl,
     });
-    window.open(url, '_blank', 'width=600,height=500');
+    window.open(url, "_blank", "width=600,height=500");
   };
 
   const handleShareTelegram = () => {
@@ -79,7 +79,7 @@ export function InviteShareDialog({
       url: inviteUrl,
       text: shareText,
     });
-    window.open(url, '_blank', 'width=600,height=500');
+    window.open(url, "_blank", "width=600,height=500");
   };
 
   const handleShareWhatsApp = () => {
@@ -87,19 +87,19 @@ export function InviteShareDialog({
       url: inviteUrl,
       text: shareText,
     });
-    window.open(url, '_blank', 'width=600,height=500');
+    window.open(url, "_blank", "width=600,height=500");
   };
 
   const isNativeShareSupported =
-    typeof navigator !== 'undefined' && Boolean(navigator.share);
+    typeof navigator !== "undefined" && Boolean(navigator.share);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
       <DialogContent className="sm:w-[440px] sm:max-w-[440px] p-6 sm:p-7 select-none">
         <DialogHeader className="flex flex-col items-center text-center pb-2">
           <DialogTitle className="text-xl font-bold tracking-tight">
-            {tNav('inviteFriendTitle', {
-              defaultMessage: 'Mời bạn bè vào phòng',
+            {tNav("inviteFriendTitle", {
+              defaultMessage: "Mời bạn bè vào phòng",
             })}
           </DialogTitle>
         </DialogHeader>
@@ -131,7 +131,7 @@ export function InviteShareDialog({
               />
             </Card>
             <span className="text-[12px] text-muted-foreground font-semibold text-center tracking-wide">
-              {tNav('scanQrPrompt')}
+              {tNav("scanQrPrompt")}
             </span>
           </div>
 
@@ -145,7 +145,7 @@ export function InviteShareDialog({
               title={inviteUrl}
               rightElement={
                 <Button
-                  variant={copied ? 'default' : 'secondary'}
+                  variant={copied ? "default" : "secondary"}
                   size="sm"
                   onClick={handleCopyLink}
                   className="h-8 text-xs font-medium gap-1.5 px-3 shrink-0"
@@ -153,12 +153,12 @@ export function InviteShareDialog({
                   {copied ? (
                     <>
                       <Icons name="check" size={13} className="text-white" />
-                      <span>{tCommon('copied')}</span>
+                      <span>{tCommon("copied")}</span>
                     </>
                   ) : (
                     <>
                       <Icons name="copy" size={13} />
-                      <span>{tCommon('copy')}</span>
+                      <span>{tCommon("copy")}</span>
                     </>
                   )}
                 </Button>
@@ -171,7 +171,7 @@ export function InviteShareDialog({
             <div className="flex items-center gap-2">
               <div className="h-px bg-border/40 flex-1" />
               <span className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                {tNav('quickShareVia')}
+                {tNav("quickShareVia")}
               </span>
               <div className="h-px bg-border/40 flex-1" />
             </div>
@@ -182,16 +182,16 @@ export function InviteShareDialog({
                 variant="subtle"
                 onClick={handleNativeShare}
                 className="flex-col h-auto py-2.5 px-1.5 gap-1.5 font-normal rounded-2xl"
-                title={tCommon('systemShare')}
+                title={tCommon("systemShare")}
               >
                 <div className="w-10 h-10 rounded-xl bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-xs hover:scale-105 transition-transform">
                   <Icons
-                    name={isNativeShareSupported ? 'share' : 'copy'}
+                    name={isNativeShareSupported ? "share" : "copy"}
                     size={18}
                   />
                 </div>
                 <span className="text-[11px] font-medium text-foreground">
-                  {isNativeShareSupported ? tCommon('share') : tCommon('copy')}
+                  {isNativeShareSupported ? tCommon("share") : tCommon("copy")}
                 </span>
               </Button>
 

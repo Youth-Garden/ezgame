@@ -10,7 +10,9 @@ export function cn(...inputs: ClassValue[]) {
  * Generates an unambiguous 6-character alphanumeric code (excluding 0, 1, I, O).
  * Supports an optional uniqueness validator to guarantee zero collision in active sets.
  */
-export function generateRoomCode(isExistingCode?: (code: string) => boolean): string {
+export function generateRoomCode(
+  isExistingCode?: (code: string) => boolean,
+): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const MAX_ATTEMPTS = 50;
 

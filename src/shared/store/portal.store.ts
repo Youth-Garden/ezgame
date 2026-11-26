@@ -23,7 +23,7 @@ export const usePortalStore = create<LayoutState>()((set, get) => ({
   onPresent: (instance) => {
     const { portals } = get();
     const existingIndex = portals.findIndex(
-      (portal) => portal.id === instance.id
+      (portal) => portal.id === instance.id,
     );
 
     if (existingIndex > -1) {
@@ -48,7 +48,7 @@ export const usePortalStore = create<LayoutState>()((set, get) => ({
 
     set({
       portals: portals.map((portal) =>
-        portal.id === targetId ? { ...portal, isOpen: false } : portal
+        portal.id === targetId ? { ...portal, isOpen: false } : portal,
       ),
     });
 

@@ -21,6 +21,7 @@ import type { PortalProps } from "@/shared/types/portal.types";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
@@ -32,9 +33,10 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
   const [name, setDraftName] = useState(profile.name);
   const [style, setDraftStyle] = useState<AvatarStyle>(profile.avatarStyle);
   const [seed, setDraftSeed] = useState(profile.avatarSeed);
-  const nameInputRef = useAutoFocus<HTMLInputElement>(Boolean(isOpen), { delayMs: 50, selectText: true });
-
-  if (!isOpen) return null;
+  const nameInputRef = useAutoFocus<HTMLInputElement>(Boolean(isOpen), {
+    delayMs: 50,
+    selectText: true,
+  });
 
   const previewAvatarUrl = getAvatarUrl(style, seed);
 
@@ -57,35 +59,42 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader className="mb-4 text-center items-center">
+      <DialogContent sheetType="fullScreen" className="sm:max-w-md">
+        <DialogHeader className="mb-2 sm:mb-4 text-center items-center">
           <div className="flex items-center gap-2">
-            <DialogTitle className="text-xl font-bold text-foreground tracking-tight">
+            <DialogTitle className="text-base sm:text-xl font-bold text-foreground tracking-tight">
               {t("title")}
             </DialogTitle>
-            <Badge variant="subtle" size="sm" className="text-[11px] px-2 py-0.5">
+            <Badge
+              variant="subtle"
+              size="sm"
+              className="text-[11px] px-2 py-0.5"
+            >
               {profile.isGuest ? t("guest") : "Member"}
             </Badge>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">
             {profile.isGuest ? t("guestDesc") : ""}
           </p>
         </DialogHeader>
 
-        <div className="space-y-4 max-h-[75vh] overflow-y-auto px-0.5 py-1">
-          {/* Avatar Preview Card: Rộng rãi, avatar lớn và thông tin rõ nét */}
-          <Card variant="subtle" className="flex items-center gap-4 p-4">
+        <div className="flex-1 space-y-2.5 sm:space-y-4 overflow-y-auto px-0.5 py-1">
+          {/* Avatar Preview Card */}
+          <Card
+            variant="subtle"
+            className="flex items-center p-2 sm:p-2.5 gap-2.5 rounded-2xl"
+          >
             <Avatar
               size="lg"
               src={previewAvatarUrl}
               fallback={name?.[0] || "P"}
-              className="w-20 h-20 rounded-2xl bg-background shrink-0"
+              className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-background shrink-0"
             />
             <div className="flex flex-col min-w-0 flex-1">
-              <span className="text-base font-bold text-foreground truncate">
+              <span className="text-sm font-bold text-foreground truncate">
                 {name || profile.name}
               </span>
-              <span className="text-xs text-muted-foreground font-mono mt-0.5 truncate">
+              <span className="text-[11px] sm:text-xs text-muted-foreground font-mono mt-0.5 truncate">
                 {t("playerId")}: {profile.id}
               </span>
             </div>
@@ -113,12 +122,12 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
             }
           />
 
-          {/* Avatar Style Grid: Lưới 3 hoặc 4 cột tỉ lệ hình vuông aspect-square hoàn hảo */}
+          {/* Avatar Style Grid */}
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-foreground tracking-tight select-none">
               {t("avatarStyle")}
             </span>
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3">
               {AvatarStyles.map((itemStyle) => {
                 const isSelected = style === itemStyle;
                 const sampleUrl = getAvatarUrl(itemStyle, seed);
@@ -127,15 +136,15 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
                     key={itemStyle}
                     variant={isSelected ? "primary" : "subtle"}
                     onClick={() => setDraftStyle(itemStyle)}
-                    className="relative flex flex-col items-center justify-center p-2 sm:p-2.5 aspect-square rounded-2xl transition-all cursor-pointer select-none"
+                    className="relative flex flex-col items-center justify-center p-1.5 sm:p-2.5 aspect-square rounded-xl sm:rounded-2xl transition-all cursor-pointer select-none"
                   >
                     <Avatar
                       size="lg"
                       src={sampleUrl}
                       fallback={itemStyle[0]}
-                      className="w-11 h-11 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-background/80 shadow-xs mb-1.5 sm:mb-2 pointer-events-none shrink-0"
+                      className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-background/80 shadow-xs mb-1 sm:mb-1.5 pointer-events-none shrink-0"
                     />
-                    <span className="text-[10px] sm:text-[11px] font-medium leading-tight truncate w-full text-center capitalize pointer-events-none px-1">
+                    <span className="text-[9px] sm:text-[11px] font-medium leading-tight truncate w-full text-center capitalize pointer-events-none px-1">
                       {itemStyle.replace("-", " ")}
                     </span>
                   </Card>
@@ -165,17 +174,17 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
           />
         </div>
 
-        {/* Modal Actions */}
-        <div className="mt-5 pt-3 flex items-center justify-end">
+        {/* Modal Actions (Fixed at bottom) */}
+        <DialogFooter className="mt-4">
           <Button
             variant="default"
             size="default"
             onClick={handleSave}
-            className="px-6 font-medium"
+            className="w-full sm:w-auto px-6 font-medium"
           >
             {t("save")}
           </Button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

@@ -30,7 +30,9 @@ export function WordDuelRulesContent() {
             </div>
             <span className="text-primary font-bold text-sm">→</span>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary text-foreground text-xs font-bold font-mono">
-              <span className="text-amber-400 font-black underline decoration-2">R</span>
+              <span className="text-amber-400 font-black underline decoration-2">
+                R
+              </span>
               <span>OCKET</span>
             </div>
           </div>
@@ -47,7 +49,9 @@ export function WordDuelRulesContent() {
         </div>
         <ul className="space-y-2 pl-4 list-disc text-xs text-muted-foreground leading-relaxed">
           <li>
-            <strong className="text-foreground">{tRules("wordDuelRule1")}</strong>{" "}
+            <strong className="text-foreground">
+              {tRules("wordDuelRule1")}
+            </strong>{" "}
             {tRules("wordDuelRule1Desc")}
           </li>
           <li>
@@ -59,11 +63,15 @@ export function WordDuelRulesContent() {
             {tRules("wordDuelRule3Desc")}
           </li>
           <li>
-            <strong className="text-amber-500">{tRules("wordDuelRule4")}</strong>{" "}
+            <strong className="text-amber-500">
+              {tRules("wordDuelRule4")}
+            </strong>{" "}
             {tRules("wordDuelRule4Desc")}
           </li>
           <li>
-            <strong className="text-emerald-500">{tRules("wordDuelRule5")}</strong>{" "}
+            <strong className="text-emerald-500">
+              {tRules("wordDuelRule5")}
+            </strong>{" "}
             {tRules("wordDuelRule5Desc")}
           </li>
         </ul>

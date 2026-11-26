@@ -10,12 +10,25 @@ import { Avatar } from "@/shared/components/ui/avatar";
 import { usePlayerProfile } from "@/shared/hooks/use-player-profile";
 import { usePortal } from "@/shared/components/portal";
 import { ProfileDialog } from "./profile-dialog";
+import {
+  PwaInstallDialog,
+  type PwaInstallDialogData,
+} from "@/shared/components/pwa-install-dialog";
+import { usePwaInstall } from "@/shared/hooks/use-pwa-install";
 import { dialogRouteDispatcher } from "@/shared/lib/dialog-route-dispatcher";
 import { DialogRouteType } from "@/shared/types/dialog-route.types";
 
 export function UserProfileMenu() {
   const t = useTranslations("profile");
   const { profile } = usePlayerProfile();
+  const {
+    isInstalled,
+    isIos,
+    isSafari,
+    isAndroid,
+    recommendedPlatform,
+    promptInstall,
+  } = usePwaInstall();
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const menuRef = useClickAway<HTMLDivElement>(() => {
@@ -25,6 +38,8 @@ export function UserProfileMenu() {
   const [presentProfileModal] = usePortal<void>(ProfileDialog, {
     onDismiss: () => dialogRouteDispatcher.clearUrl(),
   });
+  const [presentPwaGuideModal] =
+    usePortal<PwaInstallDialogData>(PwaInstallDialog);
 
   useEffect(() => {
     setMounted(true);
@@ -36,6 +51,14 @@ export function UserProfileMenu() {
       dialogType: DialogRouteType.PROFILE,
     });
     presentProfileModal();
+  };
+
+  const handleInstallClick = async () => {
+    setIsOpen(false);
+    const outcome = await promptInstall();
+    if (outcome === "manual") {
+      presentPwaGuideModal({ isIos, isSafari, isAndroid, recommendedPlatform });
+    }
   };
 
   const displayName = mounted ? profile.name : "Player";
@@ -85,7 +108,9 @@ export function UserProfileMenu() {
           <Avatar
             size="sm"
             src={displayAvatar}
-            fallback={<Icons name="user" size={14} className="text-foreground" />}
+            fallback={
+              <Icons name="user" size={14} className="text-foreground" />
+            }
             className="w-8 h-8 rounded-full bg-background"
           />
           <div className="flex flex-col min-w-0 flex-1">
@@ -93,7 +118,11 @@ export function UserProfileMenu() {
               <span className="text-xs font-bold text-foreground truncate">
                 {displayName}
               </span>
-              <Badge variant="subtle" size="sm" className="text-[9px] px-1.5 py-0 h-4">
+              <Badge
+                variant="subtle"
+                size="sm"
+                className="text-[9px] px-1.5 py-0 h-4"
+              >
                 {displayIsGuest ? t("guest") : "PRO"}
               </Badge>
             </div>
@@ -103,8 +132,8 @@ export function UserProfileMenu() {
           </div>
         </div>
 
-        {/* Menu Option */}
-        <div className="pt-0.5">
+        {/* Menu Options */}
+        <div className="pt-0.5 flex flex-col gap-0.5">
           <button
             type="button"
             onClick={handleOpenEdit}
@@ -113,6 +142,20 @@ export function UserProfileMenu() {
             <Icons name="edit" size={14} className="text-muted-foreground" />
             <span className="font-medium">{t("editProfile")}</span>
           </button>
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              className="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs text-left rounded-xl text-foreground hover:bg-muted/60 transition-colors cursor-pointer select-none"
+            >
+              <Icons
+                name="download"
+                size={14}
+                className="text-muted-foreground"
+              />
+              <span className="font-medium">{t("installApp")}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

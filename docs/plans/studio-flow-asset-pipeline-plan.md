@@ -1,11 +1,13 @@
 # Feature Specification: Automated Asset Generation via Studio Flow Pipeline
 
 ## 1. Overview and Business Objectives
+
 - Purpose: Integrate EzGame development workflows with the local Studio Flow automation service (http://localhost:8000). This enables instant generation of high-fidelity game covers, board textures, badges, and transparent UI icons without manual mockups or browser automation.
 - Target Audience: EzGame core development team, subagents, and automated asset generation workflows.
 - Estimated Scope: Medium (Architecture, utility client, asset pipeline script, and subagent tool integration).
 
 ## 2. Resource and Prerequisite Checklist
+
 - External Services: Local Studio Flow FastAPI Server (http://localhost:8000), BiRefNet SOTA transparent cutout service, Gemini CDP raw image generator.
 - Endpoints Utilized:
   - POST /api/workflow/execute (Trigger asynchronous image generation job)
@@ -39,6 +41,7 @@ flowchart TD
 ```
 
 ### 3.1 Pipeline Execution Modes
+
 1. Mode 1: Transparent Game Asset / Piece (transparent_url)
    - Removes all background elements via BiRefNet.
    - Retains pure alpha channel for UI tokens, chess pieces, and decorative leaves.
@@ -49,10 +52,12 @@ flowchart TD
    - Seamless textures for boards and canvas backgrounds without framing overlays.
 
 ### 3.2 Failure and Security Boundaries
+
 - Strict No-Mock Rule: If Studio Flow is offline or an image generation fails, the system must not create crude placeholder geometry or synthetic mock canvases. It must immediately halt and notify the user.
 - Local Storage Isolation: Generated images must be downloaded directly into designated public/ directories and verified before updating React component references.
 
 ## 4. Architectural Breakdown
+
 - Automation Script / Helper: scripts/studio-image-gen.ts (or scripts/studio-image-gen.py)
   - Handles HTTP POST request with typed configuration.
   - Implements exponential or fixed polling loop with maximum timeout lockout.

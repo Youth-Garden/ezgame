@@ -9,12 +9,15 @@ interface InteractiveListContextValue {
   onHoverItem: (index: number) => void;
 }
 
-const InteractiveListContext = React.createContext<InteractiveListContextValue | null>(null);
+const InteractiveListContext =
+  React.createContext<InteractiveListContextValue | null>(null);
 
 function useInteractiveListContext() {
   const context = React.useContext(InteractiveListContext);
   if (!context) {
-    throw new Error("InteractiveList compound components must be rendered inside <InteractiveList />");
+    throw new Error(
+      "InteractiveList compound components must be rendered inside <InteractiveList />",
+    );
   }
   return context;
 }
@@ -52,20 +55,23 @@ export function InteractiveListRoot({
   // Currently active index for indicator (hover takes precedence, then selected keyboard index)
   const activeIndex = hoverIndex !== null ? hoverIndex : selectedIndex;
 
-  const registerItem = React.useCallback((index: number, element: HTMLElement | null) => {
-    if (element) {
-      itemsMapRef.current.set(index, element);
-    } else {
-      itemsMapRef.current.delete(index);
-    }
-  }, []);
+  const registerItem = React.useCallback(
+    (index: number, element: HTMLElement | null) => {
+      if (element) {
+        itemsMapRef.current.set(index, element);
+      } else {
+        itemsMapRef.current.delete(index);
+      }
+    },
+    [],
+  );
 
   const onHoverItem = React.useCallback(
     (index: number) => {
       setHoverIndex(index);
       onSelectIndex?.(index);
     },
-    [onSelectIndex]
+    [onSelectIndex],
   );
 
   // Update floating highlight indicator position
@@ -121,7 +127,7 @@ export function InteractiveListRoot({
             // Disable spring transition on touch screens to prevent sticky hover
             "@media(hover:none):transition-none",
             pillVariantClasses[pillVariant],
-            indicatorClassName
+            indicatorClassName,
           )}
           style={{
             transform: `translate3d(0, ${indicatorRect.top}px, 0)`,
@@ -154,7 +160,8 @@ export function InteractiveListItem({
   onClick,
   ...props
 }: InteractiveListItemProps) {
-  const { activeIndex, registerItem, onHoverItem } = useInteractiveListContext();
+  const { activeIndex, registerItem, onHoverItem } =
+    useInteractiveListContext();
   const itemRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -184,7 +191,7 @@ export function InteractiveListItem({
       className={cn(
         "relative transition-colors duration-150 select-none",
         disabled && "opacity-50 cursor-not-allowed pointer-events-none",
-        className
+        className,
       )}
       {...props}
     >

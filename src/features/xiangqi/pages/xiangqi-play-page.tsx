@@ -2,11 +2,15 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
-import { RoomHeader } from "@/shared/components/room-header";
-import { PageTransition } from "@/shared/components/page-transition";
-import { GameBoard } from "@/shared/components/game-board";
+import { GameStage } from "@/shared/components/game-stage";
 import { GameActionBar } from "@/shared/components/game-action-bar";
-import { GameType, GameWinner, PlayerRole, RealtimeEventType, type RealtimeEvent } from "@/shared/types/room";
+import {
+  GameType,
+  GameWinner,
+  PlayerRole,
+  RealtimeEventType,
+  type RealtimeEvent,
+} from "@/shared/types/room";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
 import { DEFAULT_XIANGQI_CONFIG } from "../config/xiangqi-config";
@@ -104,13 +108,21 @@ export function XiangqiPlayPage() {
       } else if (event.type === RealtimeEventType.GAME_RESET) {
         resetGame();
       } else if (event.type === RealtimeEventType.PLAYER_SURRENDER) {
-        const surrenderingPlayer = (event.payload as { player: PlayerRole })?.player;
+        const surrenderingPlayer = (event.payload as { player: PlayerRole })
+          ?.player;
         const gameWinner: GameWinner =
           surrenderingPlayer === PlayerRole.X ? GameWinner.O : GameWinner.X;
         setGameWinner(gameWinner);
         showResultDialog(gameWinner);
       } else if (event.type === RealtimeEventType.GAME_TIMEOUT_PASS_TURN) {
         passTurnTimeout();
+      } else if (event.type === RealtimeEventType.GAME_TIMEOUT_DEFEAT) {
+        const payload = event.payload as {
+          loser: PlayerRole;
+          winner: GameWinner;
+        };
+        setGameWinner(payload.winner);
+        showResultDialog(payload.winner);
       }
     },
     [
@@ -120,7 +132,7 @@ export function XiangqiPlayPage() {
       resetGame,
       setGameWinner,
       showResultDialog,
-    ]
+    ],
   );
 
   const isMyTurn = myColor !== null && currentTurn === myColor;
@@ -133,80 +145,84 @@ export function XiangqiPlayPage() {
     timeLimitSeconds: DEFAULT_XIANGQI_CONFIG.turnTimeLimitSeconds,
     onTimeOut: async () => {
       if (isMyTurn) {
-        passTurnTimeout();
-        const nextRole = myRole === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
-        await sendEvent({
-          type: RealtimeEventType.GAME_TIMEOUT_PASS_TURN,
-          payload: {
-            player: myRole,
-            nextTurn: nextRole,
-            timestamp: Date.now(),
-          },
-        });
+        if (DEFAULT_XIANGQI_CONFIG.timeoutDefeat) {
+          const gameWinner: GameWinner =
+            myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+          setGameWinner(gameWinner);
+          showResultDialog(gameWinner);
+          await sendEvent({
+            type: RealtimeEventType.GAME_TIMEOUT_DEFEAT,
+            payload: {
+              loser: myRole,
+              winner: gameWinner,
+              timestamp: Date.now(),
+            },
+          });
+        } else {
+          passTurnTimeout();
+          const nextRole =
+            myRole === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+          await sendEvent({
+            type: RealtimeEventType.GAME_TIMEOUT_PASS_TURN,
+            payload: {
+              player: myRole,
+              nextTurn: nextRole,
+              timestamp: Date.now(),
+            },
+          });
+        }
       }
     },
   });
 
   return (
-    <PageTransition variant="scale" className="min-h-screen bg-background text-foreground flex flex-col font-game">
-      {/* Header with players and room code */}
-      <RoomHeader
-        roomCode={roomCode}
-        gameTitle={tGames("xiangqi.title")}
-        gameType={GameType.XIANGQI}
-        isOpponentOnline={isOpponentOnline}
-        isGameActive={isOpponentOnline && !winner}
-        onSurrender={promptSurrender}
-      />
-
-      {/* Main Play Area */}
-      <main className="flex-1 flex flex-col items-center justify-start p-2 sm:p-4 max-w-[1440px] mx-auto w-full gap-2.5 sm:gap-3">
-        {/* Game Stage Content Container: Aligned uniformly with standard game board width */}
-        <div className="w-full max-w-[540px] flex flex-col items-center gap-2.5 sm:gap-3">
-          {/* Game Action Bar - Fixed height (h-8) avoids layout shifts */}
+    <GameStage
+      gameType={GameType.XIANGQI}
+      gameTitle={tGames("xiangqi.title")}
+      roomCode={roomCode}
+      isOpponentOnline={isOpponentOnline}
+      isGameActive={isOpponentOnline && !winner}
+      onSurrender={promptSurrender}
+      mainClassName="max-w-[1440px] mx-auto"
+      hud={
+        <>
           <GameActionBar
             canSurrender={Boolean(isOpponentOnline && !winner)}
             onSurrender={promptSurrender}
             maxWidthClass="w-full"
+            className="hidden sm:flex mb-2"
           />
-
-          {/* Live Scoreboard */}
-          <div className="w-full">
-            <XiangqiScoreboard
-              currentTurn={currentTurn}
-              myRole={myRole}
-              myColor={myColor}
-              winner={winner}
-              myProfile={myProfile}
-              opponentProfile={opponentProfile}
-              isOpponentOnline={isOpponentOnline}
-              timeLeft={timeLeft}
-              timeFraction={timeFraction}
-              isTimerWarning={isWarning}
-              isInCheckColor={isInCheckColor}
-              capturedByRed={capturedByRed}
-              capturedByBlack={capturedByBlack}
-              isGameStarted={isGameStarted}
-              isHost={isHost}
-              onStartGame={startGame}
-            />
-          </div>
-
-          {/* Strategy Game Board */}
-          <GameBoard gameType={GameType.XIANGQI}>
-            <XiangqiBoard
-              board={board}
-              selectedPos={selectedPos}
-              validMoves={validMoves}
-              lastMove={lastMove}
-              myColor={myColor}
-              isInCheckColor={isInCheckColor}
-              canInteract={canInteract}
-              onSelectPosition={handleSelectPosition}
-            />
-          </GameBoard>
-        </div>
-      </main>
-    </PageTransition>
+          <XiangqiScoreboard
+            currentTurn={currentTurn}
+            myRole={myRole}
+            myColor={myColor}
+            winner={winner}
+            myProfile={myProfile}
+            opponentProfile={opponentProfile}
+            isOpponentOnline={isOpponentOnline}
+            timeLeft={timeLeft}
+            timeFraction={timeFraction}
+            isTimerWarning={isWarning}
+            isInCheckColor={isInCheckColor}
+            capturedByRed={capturedByRed}
+            capturedByBlack={capturedByBlack}
+            isGameStarted={isGameStarted}
+            isHost={isHost}
+            onStartGame={startGame}
+          />
+        </>
+      }
+    >
+      <XiangqiBoard
+        board={board}
+        selectedPos={selectedPos}
+        validMoves={validMoves}
+        lastMove={lastMove}
+        myColor={myColor}
+        isInCheckColor={isInCheckColor}
+        canInteract={canInteract}
+        onSelectPosition={handleSelectPosition}
+      />
+    </GameStage>
   );
 }

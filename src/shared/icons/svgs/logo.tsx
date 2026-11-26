@@ -5,7 +5,8 @@ export function EzGameLogo({
   size = 32,
   className = "",
 }: SVGProps<SVGSVGElement> & { size?: number | string }) {
-  const numericSize = typeof size === "number" ? size : parseInt(String(size), 10) || 32;
+  const numericSize =
+    typeof size === "number" ? size : parseInt(String(size), 10) || 32;
 
   return (
     <Image

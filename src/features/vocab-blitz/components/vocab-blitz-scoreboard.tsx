@@ -4,10 +4,15 @@ import { useTranslations } from "next-intl";
 import { PlayerRole, GameWinner } from "@/shared/types/room";
 import { GameScoreboard } from "@/shared/components/game-scoreboard";
 import { Badge } from "@/shared/components/ui/badge";
-import { BaseGameScoreboardProps, OpponentProfile } from "@/shared/types/scoreboard";
+import {
+  BaseGameScoreboardProps,
+  OpponentProfile,
+} from "@/shared/types/scoreboard";
 
-interface VocabBlitzScoreboardProps
-  extends BaseGameScoreboardProps<PlayerRole.X | PlayerRole.O, GameWinner> {
+interface VocabBlitzScoreboardProps extends BaseGameScoreboardProps<
+  PlayerRole.X | PlayerRole.O,
+  GameWinner
+> {
   scores: Record<PlayerRole.X | PlayerRole.O, number>;
   roundIndex: number;
   totalRounds: number;
@@ -44,11 +49,25 @@ export function VocabBlitzScoreboard({
         name={myName}
         avatarUrl={myProfile?.avatarUrl}
         fallbackText={myName.slice(0, 1).toUpperCase()}
+        size="sm"
         isActiveTurn={!isGameFinished && isGameStarted}
         activeColor="amber"
-        timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 10 } : undefined}
+        timer={
+          !isGameFinished && isGameStarted
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 10,
+              }
+            : undefined
+        }
         badge={
-          <Badge variant="subtle" size="sm" className="font-mono text-xs font-bold px-2">
+          <Badge
+            variant="subtle"
+            size="sm"
+            className="font-mono text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5"
+          >
             {scores[myRoleKey] ?? 0} pts
           </Badge>
         }
@@ -70,11 +89,25 @@ export function VocabBlitzScoreboard({
         name={opponentName}
         avatarUrl={opponentProfile?.avatarUrl}
         fallbackText={opponentName.slice(0, 1).toUpperCase()}
+        size="sm"
         isActiveTurn={!isGameFinished && isGameStarted}
         activeColor="sky"
-        timer={!isGameFinished && isGameStarted ? { timeLeft, timeFraction, isWarning: isTimerWarning, totalTime: 10 } : undefined}
+        timer={
+          !isGameFinished && isGameStarted
+            ? {
+                timeLeft,
+                timeFraction,
+                isWarning: isTimerWarning,
+                totalTime: 10,
+              }
+            : undefined
+        }
         badge={
-          <Badge variant="subtle" size="sm" className="font-mono text-xs font-bold px-2">
+          <Badge
+            variant="subtle"
+            size="sm"
+            className="font-mono text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5"
+          >
             {scores[opponentRoleKey] ?? 0} pts
           </Badge>
         }
