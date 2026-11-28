@@ -1,27 +1,28 @@
-'use client';
+"use client";
 
-import { PwaGuideImageViewer } from '@/shared/components/pwa-guide-image-viewer';
-import { Button } from '@/shared/components/ui/button';
-import { Card } from '@/shared/components/ui/card';
+import { PwaGuideImageViewer } from "@/shared/components/pwa-guide-image-viewer";
+import { Button } from "@/shared/components/ui/button";
+import { Card } from "@/shared/components/ui/card";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/shared/components/ui/dialog';
+} from "@/shared/components/ui/dialog";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from '@/shared/components/ui/tabs';
-import { usePortal } from '@/shared/hooks/use-portal';
-import type { InstallPlatformTab } from '@/shared/hooks/use-pwa-install';
-import type { PortalProps } from '@/shared/types/portal.types';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { useEffect, useState } from 'react';
+} from "@/shared/components/ui/tabs";
+import { getPlatformSteps } from "@/shared/constants/pwa-install-guide";
+import { usePortal } from "@/shared/hooks/use-portal";
+import type { InstallPlatformTab } from "@/shared/hooks/use-pwa-install";
+import type { PortalProps } from "@/shared/types/portal.types";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useEffect, useState } from "react";
 
 export interface PwaInstallDialogData {
   isIos?: boolean;
@@ -30,26 +31,18 @@ export interface PwaInstallDialogData {
   recommendedPlatform?: InstallPlatformTab;
 }
 
-interface GuideStep {
-  stepNumber: string;
-  text: string;
-  imageSrc: string;
-  width: number;
-  height: number;
-}
-
 export function PwaInstallDialog({
   isOpen,
   onDismiss,
   data,
 }: PortalProps<PwaInstallDialogData>) {
-  const t = useTranslations('profile');
+  const t = useTranslations("profile");
 
   const resolveInitialTab = (): InstallPlatformTab => {
     if (data?.recommendedPlatform) return data.recommendedPlatform;
-    if (data?.isIos) return 'ios';
-    if (data?.isAndroid) return 'android';
-    return 'desktop';
+    if (data?.isIos) return "ios";
+    if (data?.isAndroid) return "android";
+    return "desktop";
   };
 
   const [activeTab, setActiveTab] =
@@ -59,7 +52,7 @@ export function PwaInstallDialog({
   // shared backdrop dims the guide below it, and Esc / backdrop click close
   // only the viewer (PortalRenderer always dismisses the top-most portal).
   const [presentViewer, , isViewerOpen] = usePortal(PwaGuideImageViewer, {
-    key: 'pwa-guide-image-viewer',
+    key: "pwa-guide-image-viewer",
   });
 
   useEffect(() => {
@@ -68,81 +61,7 @@ export function PwaInstallDialog({
     }
   }, [isOpen, data?.recommendedPlatform, data?.isIos, data?.isAndroid]);
 
-  // Real pixel size of each guide image, so thumbnails and the viewer keep
-  // the right aspect (measured 2026-11-27: desktop images are landscape
-  // 1920x1280, mobile ones portrait — ios 1152x2048, 1152x2048, 1008x2128;
-  // android 1280x1920, 1152x2048, 1120x2240).
-  const platformSteps: Record<InstallPlatformTab, GuideStep[]> = {
-    ios: [
-      {
-        stepNumber: '1',
-        text: t('pwaIosStep1'),
-        imageSrc: '/images/pwa-guide/ios-step1.png',
-        width: 1152,
-        height: 2048,
-      },
-      {
-        stepNumber: '2',
-        text: t('pwaIosStep2'),
-        imageSrc: '/images/pwa-guide/ios-step2.png',
-        width: 1152,
-        height: 2048,
-      },
-      {
-        stepNumber: '3',
-        text: t('pwaIosStep3'),
-        imageSrc: '/images/pwa-guide/ios-step3.png',
-        width: 1008,
-        height: 2128,
-      },
-    ],
-    android: [
-      {
-        stepNumber: '1',
-        text: t('pwaAndroidStep1'),
-        imageSrc: '/images/pwa-guide/android-step1.png',
-        width: 1280,
-        height: 1920,
-      },
-      {
-        stepNumber: '2',
-        text: t('pwaAndroidStep2'),
-        imageSrc: '/images/pwa-guide/android-step2.png',
-        width: 1152,
-        height: 2048,
-      },
-      {
-        stepNumber: '3',
-        text: t('pwaAndroidStep3'),
-        imageSrc: '/images/pwa-guide/android-step3.png',
-        width: 1120,
-        height: 2240,
-      },
-    ],
-    desktop: [
-      {
-        stepNumber: '1',
-        text: t('pwaDesktopStep1'),
-        imageSrc: '/images/pwa-guide/desktop-step1.png',
-        width: 1920,
-        height: 1280,
-      },
-      {
-        stepNumber: '2',
-        text: t('pwaDesktopStep2'),
-        imageSrc: '/images/pwa-guide/desktop-step2.png',
-        width: 1920,
-        height: 1280,
-      },
-      {
-        stepNumber: '3',
-        text: t('pwaDesktopStep3'),
-        imageSrc: '/images/pwa-guide/desktop-step3.png',
-        width: 1920,
-        height: 1280,
-      },
-    ],
-  };
+  const platformSteps = getPlatformSteps(t);
 
   return (
     <Dialog
@@ -159,7 +78,7 @@ export function PwaInstallDialog({
       >
         <DialogHeader className="items-center text-center pb-2 shrink-0">
           <DialogTitle className="text-lg font-bold tracking-tight">
-            {t('pwaGuideTitle')}
+            {t("pwaGuideTitle")}
           </DialogTitle>
         </DialogHeader>
 
@@ -169,12 +88,12 @@ export function PwaInstallDialog({
           className="w-full flex-1 min-h-0 flex flex-col pt-1"
         >
           <TabsList className="grid w-full grid-cols-3 rounded-xl shrink-0">
-            <TabsTrigger value="ios">{t('pwaTabIos')}</TabsTrigger>
-            <TabsTrigger value="android">{t('pwaTabAndroid')}</TabsTrigger>
-            <TabsTrigger value="desktop">{t('pwaTabDesktop')}</TabsTrigger>
+            <TabsTrigger value="ios">{t("pwaTabIos")}</TabsTrigger>
+            <TabsTrigger value="android">{t("pwaTabAndroid")}</TabsTrigger>
+            <TabsTrigger value="desktop">{t("pwaTabDesktop")}</TabsTrigger>
           </TabsList>
 
-          {(['ios', 'android', 'desktop'] as InstallPlatformTab[]).map(
+          {(["ios", "android", "desktop"] as InstallPlatformTab[]).map(
             (platform) => (
               <TabsContent
                 key={platform}
@@ -243,7 +162,7 @@ export function PwaInstallDialog({
             onClick={() => onDismiss?.()}
             className="w-full sm:w-auto font-semibold"
           >
-            {t('pwaGotIt')}
+            {t("pwaGotIt")}
           </Button>
         </DialogFooter>
       </DialogContent>
