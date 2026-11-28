@@ -16,7 +16,7 @@ export function NotFoundPage() {
 
       <main className="relative z-10 max-w-md w-full flex flex-col items-center text-center gap-6">
         {/* Number 404 */}
-        <span className="text-8xl sm:text-9xl font-black tracking-normal px-4 py-1 inline-block text-transparent bg-clip-text bg-gradient-to-b from-foreground via-foreground/70 to-foreground/20 drop-shadow-2xl select-none">
+        <span className="text-8xl sm:text-9xl font-black tracking-tight px-4 py-1 inline-block text-transparent bg-clip-text bg-gradient-to-b from-foreground via-foreground/70 to-foreground/20 drop-shadow-2xl select-none">
           404
         </span>
 

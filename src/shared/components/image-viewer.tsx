@@ -136,12 +136,14 @@ export function ImageViewer({
     }`;
 
   const counter = images.length > 0 && (
-    <div className="flex shrink-0 items-center gap-2 rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-      <span className="font-mono">
+    <div className="flex min-w-0 items-center gap-2 rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+      <span className="shrink-0 font-mono">
         {index + 1} / {images.length}
       </span>
       {current?.alt && (
-        <span className="max-w-[70vw] truncate">{current.alt}</span>
+        <span className="min-w-0 max-w-[45vw] truncate sm:max-w-[70vw]">
+          {current.alt}
+        </span>
       )}
     </div>
   );
@@ -182,7 +184,7 @@ export function ImageViewer({
 
             {current && (
               <div
-                className="relative h-[75vh] max-h-full max-w-full transition-[width,height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                className="relative h-auto max-h-full w-full max-w-full transition-[width,height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:h-[75vh] sm:w-auto"
                 style={{ aspectRatio: `${current.width} / ${current.height}` }}
               >
                 {/* Reserved-space placeholder while the image loads. */}
