@@ -70,10 +70,8 @@ export function BidaSpinDialog({
         showCloseButton={true}
         className="sm:max-w-sm flex flex-col items-center gap-5"
       >
-        <DialogHeader className="w-full text-center sm:text-center items-center justify-center">
-          <DialogTitle className="text-sm font-bold uppercase tracking-wider text-foreground text-center w-full">
-            {t("cueBallSpin")}
-          </DialogTitle>
+        <DialogHeader>
+          <DialogTitle>{t("cueBallSpin")}</DialogTitle>
         </DialogHeader>
 
         {/* 8-Ball Pool Style Realistic Cue Ball */}

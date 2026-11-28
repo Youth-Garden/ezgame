@@ -14,15 +14,15 @@ import {
   type TouchEvent,
 } from "react";
 
-export interface PwaGuideImage {
+export interface ImageViewerImage {
   src: string;
   alt: string;
   width: number;
   height: number;
 }
 
-export interface PwaGuideImageViewerData {
-  images: PwaGuideImage[];
+export interface ImageViewerData {
+  images: ImageViewerImage[];
   initialIndex: number;
   // Legacy single-image shape (kept working: treated as a one-item list).
   imageSrc?: string;
@@ -30,27 +30,20 @@ export interface PwaGuideImageViewerData {
   height?: number;
 }
 
-// Gallery viewer for the PWA install guide. Rendered as its own portal
-// stacked on top of the guide, so the shared backdrop dims the guide below
-// it. Uses the shared Dialog, so it inherits the modal open/close animation.
-// No card background: the DialogContent is transparent, only the image shows.
-// Prev/next arrows sit OUTSIDE the image (flanking it on desktop, in the
-// control row under it on mobile) so they never cover the artwork; keyboard
-// (Left/Right) and swipe move between the steps; the thumbnail strip below
-// jumps to any step. On desktop the dialog spans almost the full viewport
-// width and the stage row uses justify-between, so the prev/next arrows sit
-// at the screen edges with the image centered between them; the image area
-// reserves the current image's aspect ratio, so nothing jumps while images
-// load — the image just fades in. Clicking the empty area
-// around the image closes the viewer, like the backdrop — the fixed box is
-// much wider than a portrait image, so without this the user would have to
-// click far outside the box to dismiss.
-export function PwaGuideImageViewer({
+// Shared image gallery viewer dialog — any feature opens it through a
+// portal with a list of images and an initial index (the PWA install guide
+// is one consumer). Rendered as its own portal, so the shared backdrop dims
+// the page below it; the DialogContent is transparent, only the image shows.
+// Arrows sit outside the image so they never cover the artwork; keyboard,
+// swipe and thumbnails move between the images, wrapping around at the ends.
+// The stage reserves the current image's aspect ratio so nothing jumps while
+// loading, and clicking the empty area around the image closes the viewer.
+export function ImageViewer({
   isOpen,
   onDismiss,
   data,
-}: PortalProps<PwaGuideImageViewerData>) {
-  const images = useMemo<PwaGuideImage[]>(() => {
+}: PortalProps<ImageViewerData>) {
+  const images = useMemo<ImageViewerImage[]>(() => {
     if (data?.images?.length) return data.images;
     if (data?.imageSrc) {
       return [
@@ -89,12 +82,14 @@ export function PwaGuideImageViewer({
   }, [index, data]);
 
   const current = images[index];
-  const canPrev = index > 0;
-  const canNext = index < images.length - 1;
+  const canNavigate = images.length > 1;
 
-  const goPrev = useCallback(() => setIndex((i) => Math.max(i - 1, 0)), []);
+  const goPrev = useCallback(
+    () => setIndex((i) => (i - 1 + images.length) % images.length),
+    [images.length],
+  );
   const goNext = useCallback(
-    () => setIndex((i) => Math.min(i + 1, images.length - 1)),
+    () => setIndex((i) => (i + 1) % images.length),
     [images.length],
   );
 
@@ -178,9 +173,9 @@ export function PwaGuideImageViewer({
             <button
               type="button"
               onClick={goPrev}
-              disabled={!canPrev}
+              disabled={!canNavigate}
               aria-label="Ảnh trước"
-              className={`${arrowClass(canPrev)} hidden sm:flex`}
+              className={`${arrowClass(canNavigate)} hidden sm:flex`}
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -221,9 +216,9 @@ export function PwaGuideImageViewer({
             <button
               type="button"
               onClick={goNext}
-              disabled={!canNext}
+              disabled={!canNavigate}
               aria-label="Ảnh sau"
-              className={`${arrowClass(canNext)} hidden sm:flex`}
+              className={`${arrowClass(canNavigate)} hidden sm:flex`}
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -235,9 +230,9 @@ export function PwaGuideImageViewer({
             <button
               type="button"
               onClick={goPrev}
-              disabled={!canPrev}
+              disabled={!canNavigate}
               aria-label="Ảnh trước"
-              className={`${arrowClass(canPrev)} sm:hidden`}
+              className={`${arrowClass(canNavigate)} sm:hidden`}
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -245,9 +240,9 @@ export function PwaGuideImageViewer({
             <button
               type="button"
               onClick={goNext}
-              disabled={!canNext}
+              disabled={!canNavigate}
               aria-label="Ảnh sau"
-              className={`${arrowClass(canNext)} sm:hidden`}
+              className={`${arrowClass(canNavigate)} sm:hidden`}
             >
               <ChevronRight className="h-5 w-5" />
             </button>

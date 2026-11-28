@@ -6,6 +6,7 @@ import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { GameType } from "@/shared/types/room";
@@ -66,13 +67,13 @@ export function GameRulesDialog({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
       <DialogContent
         showCloseButton={true}
-        className="sm:max-w-xl h-[88dvh] sm:h-auto max-h-[88dvh] p-0 overflow-hidden flex flex-col"
+        className="sm:min-w-[36rem] sm:max-w-2xl h-auto max-h-[88dvh] sm:max-h-[85dvh] p-0 overflow-hidden flex flex-col"
       >
         {/* Fixed Header */}
-        <div className="shrink-0 px-6 pt-5 pb-3 border-b border-border/40 relative pr-12">
-          <DialogTitle className="text-base sm:text-lg font-black tracking-tight text-center">
-            {gameTitle}
-          </DialogTitle>
+        <div className="shrink-0 px-6 pt-6 pb-3 border-b border-border/40">
+          <DialogHeader>
+            <DialogTitle>{gameTitle}</DialogTitle>
+          </DialogHeader>
         </div>
 
         {/* Scrollable Body */}

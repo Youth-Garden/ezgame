@@ -7,16 +7,9 @@ import { Icons } from "@/shared/icons";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Avatar } from "@/shared/components/ui/avatar";
-import { Separator } from "@/shared/components/ui/separator";
-import { Switch } from "@/shared/components/ui/switch";
 import { usePlayerProfile } from "@/shared/hooks/use-player-profile";
-import {
-  useSyncLocale,
-  useSyncTheme,
-} from "@/shared/components/providers/updater/hooks";
 import { usePortal } from "@/shared/components/portal";
 import { ProfileDialog } from "./profile-dialog";
-import { SUPPORTED_LANGUAGES } from "../constants/lobby-config";
 import {
   PwaInstallDialog,
   type PwaInstallDialogData,
@@ -28,11 +21,6 @@ import { DialogRouteType } from "@/shared/types/dialog-route.types";
 export function UserProfileMenu() {
   const t = useTranslations("profile");
   const { profile } = usePlayerProfile();
-  const { currentLocale, changeLocale } = useSyncLocale();
-  const { theme, setTheme } = useSyncTheme();
-  const currentLang =
-    SUPPORTED_LANGUAGES.find((item) => item.code === currentLocale) ||
-    SUPPORTED_LANGUAGES[1];
   const {
     isInstalled,
     isIos,
@@ -42,7 +30,6 @@ export function UserProfileMenu() {
     promptInstall,
   } = usePwaInstall();
   const [isOpen, setIsOpen] = useState(false);
-  const [isLangOpen, setIsLangOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const menuRef = useClickAway<HTMLDivElement>(() => {
     setIsOpen(false);
@@ -57,12 +44,6 @@ export function UserProfileMenu() {
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  // Collapse the language list whenever the profile menu closes, so it
-  // always starts collapsed the next time the menu opens.
-  useEffect(() => {
-    if (!isOpen) setIsLangOpen(false);
-  }, [isOpen]);
 
   const handleOpenEdit = () => {
     setIsOpen(false);
@@ -175,92 +156,6 @@ export function UserProfileMenu() {
               <span className="font-medium">{t("installApp")}</span>
             </button>
           )}
-        </div>
-
-        {/* Mobile-only settings: language + theme live here on small
-            screens, since the header hides those controls below sm. */}
-        <div className="sm:hidden flex flex-col gap-1">
-          <Separator className="my-1" />
-          <div className="px-2.5 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-text-secondary">
-            {t("language")}
-          </div>
-          {/* Language list opens as a floating overlay on top of the
-              profile menu, instead of stretching the menu taller. */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setIsLangOpen((prev) => !prev)}
-              aria-expanded={isLangOpen}
-              className="w-full flex items-center justify-between px-2.5 py-2 text-xs text-left rounded-xl text-foreground hover:bg-muted/60 transition-colors cursor-pointer select-none"
-            >
-              <span className="flex items-center gap-2.5">
-                <span className="rounded-xs overflow-hidden flex items-center justify-center">
-                  <Icons name={currentLang.flagIcon} size={16} />
-                </span>
-                <span className="text-[12px] font-medium">
-                  {currentLang.label}
-                </span>
-              </span>
-              <Icons
-                name="chevron-down"
-                size={12}
-                className={`text-muted-foreground transition-transform duration-200 ${
-                  isLangOpen ? "rotate-180" : "rotate-0"
-                }`}
-              />
-            </button>
-            <div
-              className={`absolute inset-x-0 top-full mt-1 z-20 flex flex-col gap-0.5 rounded-xl border border-border bg-popover p-1 shadow-lg transition-all duration-150 ease-out origin-top ${
-                isLangOpen
-                  ? "max-h-44 overflow-y-auto opacity-100 scale-100"
-                  : "max-h-0 overflow-hidden opacity-0 pointer-events-none scale-95"
-              }`}
-            >
-              {SUPPORTED_LANGUAGES.map((item) => {
-                const isSelected = currentLocale === item.code;
-                return (
-                  <button
-                    key={item.code}
-                    type="button"
-                    onClick={() => {
-                      changeLocale(item.code);
-                      setIsOpen(false);
-                    }}
-                    className={`w-full flex items-center px-2.5 py-2 text-xs text-left transition-all cursor-pointer rounded-xl select-none ${
-                      isSelected
-                        ? "bg-secondary text-foreground font-bold"
-                        : "text-text-secondary hover:bg-secondary/60 hover:text-foreground"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <span className="rounded-xs overflow-hidden flex items-center justify-center">
-                        <Icons name={item.flagIcon} size={16} />
-                      </span>
-                      <span className="text-[12px]">{item.label}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <Separator className="my-1" />
-          <div className="flex items-center justify-between gap-2 px-2.5 py-2">
-            <span className="flex items-center gap-2.5 text-xs font-medium text-foreground">
-              <Icons
-                name={theme === "dark" ? "sun" : "moon"}
-                size={14}
-                className="text-muted-foreground"
-              />
-              {t("darkMode")}
-            </span>
-            <Switch
-              size="sm"
-              checked={theme === "dark"}
-              onCheckedChange={(checked) =>
-                setTheme(checked ? "dark" : "light")
-              }
-            />
-          </div>
         </div>
       </div>
     </div>

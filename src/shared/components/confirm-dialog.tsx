@@ -63,10 +63,8 @@ export function ConfirmDialog({
           <Icons name={icon3D} size={72} />
         </div>
 
-        <DialogHeader className="items-center text-center">
-          <DialogTitle className="text-lg font-bold text-foreground tracking-tight">
-            {title}
-          </DialogTitle>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="text-xs text-text-secondary mt-1.5 max-w-[280px] leading-relaxed font-medium">
             {description}
           </DialogDescription>

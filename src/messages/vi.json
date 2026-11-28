@@ -11,7 +11,15 @@
     "whatP1": "EzGame là nền tảng game trực tuyến thời gian thực, nơi bạn chơi các game cờ và game từ ngữ kinh điển cùng bạn bè, ngay trên trình duyệt.",
     "whatP2": "Không cần đăng ký. Tạo phòng hoặc nhập mã để chơi ngay với bạn bè — chung một màn hình, hai tab trên cùng một máy, hay hai máy ở xa nhau.",
     "gamesTitle": "Trò chơi",
-    "gamesSubtitle": "Chín trò chơi để chơi cùng bạn bè.",
+    "gamesSubtitle": "Chín trò chơi, bốn cách chơi.",
+    "catStrategyTitle": "Cờ chiến thuật",
+    "catStrategyDesc": "Đấu trí tay đôi giữa hai người chơi. Dễ bắt đầu, khó thành thạo — dành cho người thích những ván cờ chậm rãi, tính toán.",
+    "catBoardTitle": "Board game",
+    "catBoardDesc": "Những bàn cờ quen thuộc, chơi trực tiếp — đấu trí trên bàn cờ thú, hoặc dọn bàn trong một ván bida.",
+    "catWordTitle": "Game từ ngữ",
+    "catWordDesc": "Đấu từ vựng nhanh, vui và nhẹ nhàng — đấu tay đôi, ghép chữ, hay chạy đua với đồng hồ cùng bạn bè.",
+    "catPartyTitle": "Tiệc tùng & suy luận",
+    "catPartyDesc": "Một phòng, sáu đến mười hai người chơi. Nói dối, suy luận và sống sót qua đêm trong Werewolf — càng đông càng vui.",
     "browseGames": "Xem các trò chơi",
     "howTitle": "Cách chơi",
     "howStep1Title": "Chọn trò chơi",
@@ -141,6 +149,7 @@
       "nightDoctor": "Đêm — Bác Sĩ",
       "nightWerewolf": "Đêm — Ma Sói",
       "nightSeer": "Đêm — Tiên Tri",
+      "nightWitch": "Đêm — Phù Thủy",
       "dayDawn": "Bình minh",
       "dayVote": "Ngày — Bỏ phiếu",
       "hunterShot": "Thợ Săn bắn",
@@ -167,6 +176,19 @@
         "name": "Dân Làng",
         "desc": "Ban ngày thảo luận và bỏ phiếu loại Ma Sói."
       },
+      "witch": {
+        "name": "Phù Thủy",
+        "desc": "Mỗi ván một lần cứu nạn nhân của Sói bằng bình cứu, và một lần loại bất kỳ ai bằng bình độc."
+      },
+      "lycan": {
+        "name": "Người Lai Sói",
+        "desc": "Dân làng vô tội nhưng khi bị Tiên Tri soi sẽ hiện ra là Sói."
+      },
+      "minion": {
+        "name": "Tay Sai",
+        "desc": "Phục vụ bầy Sói, biết Sói là ai và thắng cùng Sói. Tiên Tri soi ra là Dân.",
+        "pack": "Bầy Sói của bạn"
+      },
       "spectator": "Khán giả"
     },
     "board": {
@@ -182,7 +204,12 @@
       "werewolfPrompt": "Chọn nạn nhân đêm nay",
       "seerPrompt": "Chọn người cần soi",
       "votePrompt": "Bỏ phiếu loại kẻ tình nghi",
-      "hunterPrompt": "Chọn người cần bắn"
+      "hunterPrompt": "Chọn người cần bắn",
+      "witchPrompt": "Cứu nạn nhân hoặc đầu độc một người — hoặc bỏ qua",
+      "witchVictim": "Sói đã tấn công {name}.",
+      "witchNoVictim": "Đêm nay Sói không tấn công ai.",
+      "heal": "Cứu",
+      "poison": "Đầu độc"
     },
     "scoreboard": {
       "role": "Vai",
@@ -222,7 +249,11 @@
       "needMorePlayers": "Cần ít nhất {min} người chơi để bắt đầu",
       "host": "Chủ phòng",
       "joining": "Đang kết nối vào phòng...",
-      "offline": "Chưa cấu hình Realtime nên không chơi multiplayer được. Kiểm tra lại Supabase."
+      "offline": "Chưa cấu hình Realtime nên không chơi multiplayer được. Kiểm tra lại Supabase.",
+      "addBot": "Thêm bot",
+      "removeBot": "Xóa bot",
+      "botCount": "{count} bot",
+      "testRoomNote": "Phòng test — đã bật bot. Bot chỉ chơi trong phiên test này, không vào game thật."
     },
     "error": {
       "minPlayers": "Chưa đủ người chơi để bắt đầu.",
@@ -231,7 +262,9 @@
       "consecutiveProtect": "Bạn không thể bảo vệ cùng một người hai đêm liên tiếp.",
       "invalidTarget": "Mục tiêu không hợp lệ.",
       "invalidVote": "Lá phiếu không hợp lệ.",
-      "invalidPhase": "Không thể thực hiện hành động này trong giai đoạn này."
+      "invalidPhase": "Không thể thực hiện hành động này trong giai đoạn này.",
+      "witchPotionUsed": "Bình này đã dùng rồi.",
+      "botsNotAllowed": "Phòng này không cho phép bot. Mở phòng với ?test=1 để test cùng bot."
     },
     "log": {
       "nightStart": "Đêm xuống trên ngôi làng.",
@@ -245,7 +278,10 @@
       "seerInspected": "Tiên Tri đã soi một người.",
       "dayEliminated": "{name} đã bị loại bởi phiếu bầu của làng.",
       "dayTieNoElimination": "Phiếu bầu hòa — không ai bị loại.",
-      "hunterShot": "Thợ Săn đã bắn {name}."
+      "hunterShot": "Thợ Săn đã bắn {name}.",
+      "witchTurn": "Phù Thủy quyết định.",
+      "witchHealed": "Phù Thủy đã cứu một người.",
+      "witchPoisoned": "Phù Thủy đã đầu độc một người."
     }
   },
   "modal": {
@@ -370,6 +406,8 @@
     "roomActions": "Tùy chọn phòng",
     "fullScreen": "Toàn màn hình",
     "exitFullScreen": "Thu nhỏ màn hình",
+    "soundOn": "Âm thanh bật",
+    "soundOff": "Âm thanh tắt",
     "clickToCopyCode": "Sao chép mã phòng",
     "offline": "Ngoại tuyến",
     "checkAlert": "⚡ CHIẾU TƯỚNG!",
@@ -539,19 +577,36 @@
     "caroDrawDesc": "Khi tất cả các ô trên bàn cờ đã được lấp đầy mà chưa bên nào đạt 5 quân liên tiếp -> Trận đấu kết thúc với kết quả Hòa.",
     "werewolfDesc": "Các vai trò, hành động ban đêm và điều kiện thắng",
     "werewolfRoles": "Vai trò & Phe",
+    "werewolfFactionVillage": "Làng",
+    "werewolfFactionWerewolf": "Sói",
     "werewolfRoleWerewolf": "Ma Sói",
-    "werewolfRoleWerewolfDesc": "Phe Sói. Mỗi đêm bỏ phiếu chọn nạn nhân。",
+    "werewolfRoleWerewolfDesc": "Mỗi đêm bỏ phiếu chọn nạn nhân。",
     "werewolfRoleSeer": "Tiên Tri",
-    "werewolfRoleSeerDesc": "Phe Làng. Mỗi đêm soi một người chơi。",
+    "werewolfRoleSeerDesc": "Mỗi đêm soi một người chơi。",
     "werewolfRoleDoctor": "Bác Sĩ",
-    "werewolfRoleDoctorDesc": "Phe Làng. Mỗi đêm bảo vệ một người chơi。",
+    "werewolfRoleDoctorDesc": "Mỗi đêm bảo vệ một người chơi。",
     "werewolfRoleHunter": "Thợ Săn",
-    "werewolfRoleHunterDesc": "Phe Làng. Khi bị loại sẽ bắn một người chơi。",
+    "werewolfRoleHunterDesc": "Khi bị loại sẽ bắn một người chơi。",
     "werewolfRoleVillager": "Dân Làng",
-    "werewolfRoleVillagerDesc": "Phe Làng. Không có hành động đêm; bỏ phiếu vào ban ngày。",
+    "werewolfRoleVillagerDesc": "Không có hành động đêm; bỏ phiếu vào ban ngày。",
+    "werewolfRoleWitch": "Phù Thủy",
+    "werewolfRoleWitchDesc": "Mỗi đêm biết Ma Sói đã tấn công ai, rồi có thể cứu nạn nhân bằng thuốc giải hoặc loại bất kỳ người chơi nào bằng thuốc độc — mỗi loại thuốc chỉ dùng được một lần trong cả game。Nếu Bác Sĩ và Phù Thủy cùng cứu một mục tiêu thì người đó sống; thuốc độc bỏ qua sự bảo vệ của Bác Sĩ, và Thợ Săn bị đầu độc vẫn được bắn。",
+    "werewolfRoleLycan": "Người Lai Sói",
+    "werewolfRoleLycanDesc": "Dân làng không có hành động ban đêm。Tiên Tri soi Người Lai Sói sẽ thấy Ma Sói, nên kết quả soi họ không tự nó chứng minh được gì — làng vẫn phải tự suy luận xem đó là Người Lai Sói hay Sói thật。",
+    "werewolfRoleMinion": "Tay Sai",
+    "werewolfRoleMinionDesc": "Biết Ma Sói là ai, nhưng Ma Sói không biết Tay Sai。Tiên Tri soi Tay Sai sẽ thấy Dân Làng。Tay Sai được tính là một con Sói khi đếm phe, nên chỉ còn một Sói và một Tay Sai thì phe Sói vẫn thắng。",
     "werewolfHowToPlay": "Một vòng chơi diễn ra thế nào",
     "werewolfNight": "Ban đêm:",
-    "werewolfNightDesc": "Bác Sĩ bảo vệ, Ma Sói chọn nạn nhân, Tiên Tri soi một người。",
+    "werewolfNightDesc": "Bác Sĩ bảo vệ, Ma Sói chọn nạn nhân, Tiên Tri soi một người, rồi Phù Thủy hành động cuối cùng。",
+    "werewolfNightOrder": "Thứ tự ban đêm:",
+    "werewolfNightOrderDesc": "Bác Sĩ → Ma Sói → Tiên Tri → Phù Thủy。Phù Thủy hành động cuối cùng, sau khi Ma Sói đã chọn nạn nhân。",
+    "werewolfActLabel": "Hành động",
+    "werewolfActNight": "Ban đêm",
+    "werewolfActDay": "Ban ngày",
+    "werewolfActNone": "Không có hành động ban đêm",
+    "werewolfWakeLabel": "Thức dậy",
+    "werewolfWakeOrder": "Thứ {order} trong đêm",
+    "werewolfWakeNone": "Không thức dậy",
     "werewolfDawn": "Bình minh:",
     "werewolfDawnDesc": "Làng biết ai đã chết đêm qua — hoặc không ai chết。",
     "werewolfDayVote": "Bỏ phiếu ngày:",
@@ -563,8 +618,12 @@
     "werewolfVillageWinsDesc": "Tất cả Ma Sói đều bị loại。",
     "werewolfWolvesWin": "Ma Sói thắng:",
     "werewolfWolvesWinDesc": "Số Ma Sói bằng hoặc hơn số dân làng còn sống。",
+    "werewolfMinionCounts": "Tay Sai:",
+    "werewolfMinionCountsDesc": "Được tính là Ma Sói khi đếm phe — chỉ còn một Sói và một Tay Sai thì phe Sói vẫn thắng。",
+    "werewolfLycanSeer": "Người Lai Sói:",
+    "werewolfLycanSeerDesc": "Tiên Tri soi Người Lai Sói sẽ thấy Ma Sói, dù Người Lai Sói thuộc phe Làng。",
     "werewolfPlayers": "6–12 người chơi:",
-    "werewolfPlayersDesc": "1 Sói khi 4–6 người, 2 Sói khi 7–9, 3 Sói khi 10–12. Thợ Săn tham gia từ 6 người trở lên。",
+    "werewolfPlayersDesc": "1 Sói khi 4–6 người, 2 Sói khi 7–9, 3 Sói khi 10–12. Thợ Săn tham gia từ 6 người trở lên, Phù Thủy từ 7, Người Lai Sói từ 8, Tay Sai từ 9.",
     "bidaBallGroups": "Các Nhóm Bi Trên Bàn",
     "bidaSolids": "Bi Trơn số 1 đến 7",
     "bidaSolidsDesc": "Bi một màu đặc, số từ 1 đến 7.",

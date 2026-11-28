@@ -1,33 +1,33 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Card } from "@/shared/components/ui/card";
-import { Badge } from "@/shared/components/ui/badge";
-import { Icons } from "@/shared/icons";
-import { Avatar } from "@/shared/components/ui/avatar";
-import { usePlayerProfile } from "@/shared/hooks/use-player-profile";
-import { useAutoFocus } from "@/shared/hooks/use-auto-focus";
-import {
-  AvatarStyles,
-  type AvatarStyle,
-  generateRandomName,
-  generateRandomSeed,
-  getAvatarUrl,
-} from "@/shared/lib/avatar";
-import type { PortalProps } from "@/shared/types/portal.types";
+import { Avatar } from '@/shared/components/ui/avatar';
+import { Badge } from '@/shared/components/ui/badge';
+import { Button } from '@/shared/components/ui/button';
+import { Card } from '@/shared/components/ui/card';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
+} from '@/shared/components/ui/dialog';
+import { Input } from '@/shared/components/ui/input';
+import { useAutoFocus } from '@/shared/hooks/use-auto-focus';
+import { usePlayerProfile } from '@/shared/hooks/use-player-profile';
+import { Icons } from '@/shared/icons';
+import {
+  AvatarStyles,
+  generateRandomName,
+  generateRandomSeed,
+  getAvatarUrl,
+  type AvatarStyle,
+} from '@/shared/lib/avatar';
+import type { PortalProps } from '@/shared/types/portal.types';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
-  const t = useTranslations("profile");
+  const t = useTranslations('profile');
   const { profile, updateProfile } = usePlayerProfile();
 
   const [name, setDraftName] = useState(profile.name);
@@ -59,22 +59,20 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
-      <DialogContent sheetType="fullScreen" className="sm:max-w-md">
-        <DialogHeader className="mb-2 sm:mb-4 text-center items-center">
+      <DialogContent sheetType="auto" className="sm:max-w-md">
+        <DialogHeader>
           <div className="flex items-center gap-2">
-            <DialogTitle className="text-base sm:text-xl font-bold text-foreground tracking-tight">
-              {t("title")}
-            </DialogTitle>
+            <DialogTitle>{t('title')}</DialogTitle>
             <Badge
               variant="subtle"
               size="sm"
               className="text-[11px] px-2 py-0.5"
             >
-              {profile.isGuest ? t("guest") : "Member"}
+              {profile.isGuest ? t('guest') : 'Member'}
             </Badge>
           </div>
           <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">
-            {profile.isGuest ? t("guestDesc") : ""}
+            {profile.isGuest ? t('guestDesc') : ''}
           </p>
         </DialogHeader>
 
@@ -87,7 +85,7 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
             <Avatar
               size="lg"
               src={previewAvatarUrl}
-              fallback={name?.[0] || "P"}
+              fallback={name?.[0] || 'P'}
               className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-background shrink-0"
             />
             <div className="flex flex-col min-w-0 flex-1">
@@ -95,7 +93,7 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
                 {name || profile.name}
               </span>
               <span className="text-[11px] sm:text-xs text-muted-foreground font-mono mt-0.5 truncate">
-                {t("playerId")}: {profile.id}
+                {t('playerId')}: {profile.id}
               </span>
             </div>
           </Card>
@@ -103,10 +101,10 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
           {/* Nickname Input - Nền secondary, bo góc rounded-2xl đồng bộ Card */}
           <Input
             ref={nameInputRef}
-            label={t("nickname")}
+            label={t('nickname')}
             value={name}
             onChange={(event) => setDraftName(event.target.value)}
-            placeholder={t("nicknamePlaceholder")}
+            placeholder={t('nicknamePlaceholder')}
             maxLength={24}
             className="text-xs sm:text-sm"
             rightElement={
@@ -114,8 +112,8 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
                 variant="ghost"
                 size="icon-sm"
                 onClick={handleRandomizeName}
-                title={t("randomName")}
-                aria-label={t("randomName")}
+                title={t('randomName')}
+                aria-label={t('randomName')}
               >
                 <Icons name="dices" size={16} />
               </Button>
@@ -125,7 +123,7 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
           {/* Avatar Style Grid */}
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-foreground tracking-tight select-none">
-              {t("avatarStyle")}
+              {t('avatarStyle')}
             </span>
             <div className="grid grid-cols-4 gap-2 sm:gap-3">
               {AvatarStyles.map((itemStyle) => {
@@ -134,7 +132,7 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
                 return (
                   <Card
                     key={itemStyle}
-                    variant={isSelected ? "primary" : "subtle"}
+                    variant={isSelected ? 'primary' : 'subtle'}
                     onClick={() => setDraftStyle(itemStyle)}
                     className="relative flex flex-col items-center justify-center p-1.5 sm:p-2.5 aspect-square rounded-xl sm:rounded-2xl transition-all cursor-pointer select-none"
                   >
@@ -145,7 +143,7 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
                       className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-background/80 shadow-xs mb-1 sm:mb-1.5 pointer-events-none shrink-0"
                     />
                     <span className="text-[9px] sm:text-[11px] font-medium leading-tight truncate w-full text-center capitalize pointer-events-none px-1">
-                      {itemStyle.replace("-", " ")}
+                      {itemStyle.replace('-', ' ')}
                     </span>
                   </Card>
                 );
@@ -155,18 +153,18 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
 
           {/* Avatar Seed Input - Nền secondary, bo góc rounded-2xl đồng bộ Card */}
           <Input
-            label={t("avatarSeed")}
+            label={t('avatarSeed')}
             value={seed}
             onChange={(event) => setDraftSeed(event.target.value)}
-            placeholder={t("avatarSeedPlaceholder")}
+            placeholder={t('avatarSeedPlaceholder')}
             className="font-mono text-xs sm:text-sm"
             rightElement={
               <Button
                 variant="ghost"
                 size="icon-sm"
                 onClick={handleRandomizeSeed}
-                title={t("randomSeed")}
-                aria-label={t("randomSeed")}
+                title={t('randomSeed')}
+                aria-label={t('randomSeed')}
               >
                 <Icons name="refresh" size={15} />
               </Button>
@@ -182,7 +180,7 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
             onClick={handleSave}
             className="w-full sm:w-auto px-6 font-medium"
           >
-            {t("save")}
+            {t('save')}
           </Button>
         </DialogFooter>
       </DialogContent>

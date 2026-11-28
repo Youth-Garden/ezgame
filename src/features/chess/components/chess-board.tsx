@@ -60,7 +60,7 @@ export function ChessBoard({
     <div className="w-full flex flex-col items-center select-none">
       {/* 3D Handcrafted Birch Wood Board: Matches Caro, Xiangqi and Animal Chess standards */}
       <div
-        className="w-full p-2.5 sm:p-4 rounded-3xl border-4 border-[#C89B6D] shadow-[0_20px_40px_rgba(0,0,0,0.22),0_4px_10px_rgba(0,0,0,0.1),inset_0_2px_4px_rgba(255,255,255,0.7),inset_0_-2px_4px_rgba(150,90,40,0.2)] flex flex-col items-center relative overflow-hidden"
+        className="w-full p-1.5 sm:p-2.5 rounded-3xl border-2 border-[#C89B6D] shadow-[0_20px_40px_rgba(0,0,0,0.22),0_4px_10px_rgba(0,0,0,0.1),inset_0_2px_4px_rgba(255,255,255,0.7),inset_0_-2px_4px_rgba(150,90,40,0.2)] flex flex-col items-center relative overflow-hidden"
         style={{
           backgroundImage: "url('/textures/wood-birch.png')",
           backgroundSize: "cover",

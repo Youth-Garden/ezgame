@@ -99,7 +99,7 @@ export function MobileRoomActionsSheet({
               size="sm"
               onClick={handleCopyCode}
               aria-label={t("clickToCopyCode")}
-              className="h-7 px-2.5 font-mono text-xs gap-1.5 font-semibold"
+              className="h-7 px-2.5 font-mono text-xs gap-1.5 font-semibold !bg-secondary !text-secondary-foreground hover:!bg-secondary/80"
             >
               <span>#{roomCode}</span>
               {copiedCode ? (

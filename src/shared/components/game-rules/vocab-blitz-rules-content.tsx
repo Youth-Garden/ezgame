@@ -13,13 +13,15 @@ export function VocabBlitzRulesContent() {
           {tRules("vocabBlitzVisualTitle")}
         </div>
         <div className="p-3 rounded-xl bg-background/60 flex items-center justify-between text-xs font-bold">
-          <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[11px]">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="w-6 h-6 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[11px]">
               8
             </span>
-            <span className="text-foreground">Vòng Đấu Trắc Nghiệm</span>
+            <span className="min-w-0 text-foreground">
+              Vòng Đấu Trắc Nghiệm
+            </span>
           </div>
-          <div className="flex items-center gap-2 font-mono text-amber-500">
+          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-amber-500">
             <span>⚡ 10 Giây / Câu</span>
           </div>
         </div>

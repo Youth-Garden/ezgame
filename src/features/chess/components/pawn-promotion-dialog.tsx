@@ -46,9 +46,7 @@ export function PawnPromotionDialog({
         className="sm:max-w-md text-center"
       >
         <DialogHeader>
-          <DialogTitle className="text-xl font-black text-foreground">
-            {t("promotePawnTitle")}
-          </DialogTitle>
+          <DialogTitle>{t("promotePawnTitle")}</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
             {t("promotePawnDesc")}
           </DialogDescription>

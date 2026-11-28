@@ -194,6 +194,9 @@ export function AnimalChessBoard({
                 );
               } else if (terrain === TerrainType.DEN) {
                 const isBlueDen = denInfo.owner === AnimalColor.BLUE;
+                // Den artwork is drawn off-center in its 512px canvas
+                // (alpha bbox: +7% right, +8.5% down) — nudge it back so
+                // the cave sits centered in its square.
                 terrainOverlay = (
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
                     <img
@@ -203,7 +206,7 @@ export function AnimalChessBoard({
                           : "/games/animal-chess/terrain-den-red.png"
                       }
                       alt="Hang"
-                      className="w-full h-full object-contain filter drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)] scale-110"
+                      className="w-full h-full object-contain filter drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)] scale-110 -translate-x-[7%] -translate-y-[8.5%]"
                     />
                   </div>
                 );

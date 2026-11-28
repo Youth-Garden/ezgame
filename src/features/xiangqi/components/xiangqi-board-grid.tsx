@@ -17,9 +17,9 @@ function StarMarker({
   const armLength = 6;
   return (
     <g
-      stroke="#8B5A2B"
+      stroke="#5C3615"
       strokeWidth="1"
-      className="dark:stroke-[#9A6B3D] opacity-70"
+      className="dark:stroke-[#9A6B3D] opacity-90"
     >
       {!skipLeft && (
         <>
@@ -99,8 +99,8 @@ export function XiangqiBoardGrid() {
             y1={yPos}
             x2="340"
             y2={yPos}
-            stroke="#8B5A2B"
-            strokeWidth="1.2"
+            stroke="#5C3615"
+            strokeWidth="1.5"
             className="dark:stroke-[#78532F]"
           />
         );
@@ -117,7 +117,7 @@ export function XiangqiBoardGrid() {
               y1="20"
               x2={xPos}
               y2="385"
-              stroke="#8B5A2B"
+              stroke="#5C3615"
               strokeWidth="1.5"
               className="dark:stroke-[#78532F]"
             />
@@ -130,8 +130,8 @@ export function XiangqiBoardGrid() {
               y1="20"
               x2={xPos}
               y2={riverTopY}
-              stroke="#8B5A2B"
-              strokeWidth="1.2"
+              stroke="#5C3615"
+              strokeWidth="1.5"
               className="dark:stroke-[#78532F]"
             />
             <line
@@ -139,8 +139,8 @@ export function XiangqiBoardGrid() {
               y1={riverBottomY}
               x2={xPos}
               y2="385"
-              stroke="#8B5A2B"
-              strokeWidth="1.2"
+              stroke="#5C3615"
+              strokeWidth="1.5"
               className="dark:stroke-[#78532F]"
             />
           </g>
@@ -153,8 +153,8 @@ export function XiangqiBoardGrid() {
         y1={20}
         x2={20 + (5 * 320) / 8}
         y2={20 + (2 * 365) / 9}
-        stroke="#8B5A2B"
-        strokeWidth="1.2"
+        stroke="#5C3615"
+        strokeWidth="1.5"
         className="dark:stroke-[#78532F]"
       />
       <line
@@ -162,8 +162,8 @@ export function XiangqiBoardGrid() {
         y1={20}
         x2={20 + (3 * 320) / 8}
         y2={20 + (2 * 365) / 9}
-        stroke="#8B5A2B"
-        strokeWidth="1.2"
+        stroke="#5C3615"
+        strokeWidth="1.5"
         className="dark:stroke-[#78532F]"
       />
 
@@ -173,8 +173,8 @@ export function XiangqiBoardGrid() {
         y1={20 + (7 * 365) / 9}
         x2={20 + (5 * 320) / 8}
         y2={385}
-        stroke="#8B5A2B"
-        strokeWidth="1.2"
+        stroke="#5C3615"
+        strokeWidth="1.5"
         className="dark:stroke-[#78532F]"
       />
       <line
@@ -182,8 +182,8 @@ export function XiangqiBoardGrid() {
         y1={20 + (7 * 365) / 9}
         x2={20 + (3 * 320) / 8}
         y2={385}
-        stroke="#8B5A2B"
-        strokeWidth="1.2"
+        stroke="#5C3615"
+        strokeWidth="1.5"
         className="dark:stroke-[#78532F]"
       />
 

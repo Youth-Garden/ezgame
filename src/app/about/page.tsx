@@ -4,9 +4,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageTransition } from "@/shared/components/page-transition";
 import { Card } from "@/shared/components/ui/card";
-import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { GAME_CATALOG_CONFIGS } from "@/features/lobby/constants/lobby-config";
 import { RouteEnum } from "@/shared/constants/routes";
 import { SiteHeader } from "@/shared/components/site-header";
 
@@ -44,6 +42,37 @@ export default async function AboutPage() {
     { title: tAbout("howStep3Title"), desc: tAbout("howStep3Desc") },
   ];
 
+  const categories = [
+    {
+      title: tAbout("catStrategyTitle"),
+      desc: tAbout("catStrategyDesc"),
+      games: [
+        tGames("caro.title"),
+        tGames("chess.title"),
+        tGames("xiangqi.title"),
+      ].join(" · "),
+    },
+    {
+      title: tAbout("catBoardTitle"),
+      desc: tAbout("catBoardDesc"),
+      games: [tGames("animalChess.title"), tGames("bida.title")].join(" · "),
+    },
+    {
+      title: tAbout("catWordTitle"),
+      desc: tAbout("catWordDesc"),
+      games: [
+        tGames("wordDuel.title"),
+        tGames("wordGrid.title"),
+        tGames("vocabBlitz.title"),
+      ].join(" · "),
+    },
+    {
+      title: tAbout("catPartyTitle"),
+      desc: tAbout("catPartyDesc"),
+      games: `${tGames("werewolf.title")} · ${tGames("werewolf.players")}`,
+    },
+  ];
+
   return (
     <>
       <SiteHeader />
@@ -75,9 +104,6 @@ export default async function AboutPage() {
             </h1>
             <p className="text-sm sm:text-base text-text-secondary font-medium">
               {tApp("tagline")}
-            </p>
-            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed max-w-xl">
-              {tAbout("subtitle")}
             </p>
           </section>
 
@@ -120,46 +146,21 @@ export default async function AboutPage() {
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {GAME_CATALOG_CONFIGS.map((game) => (
+              {categories.map((category) => (
                 <Card
-                  key={game.id}
+                  key={category.title}
                   variant="solid"
-                  className="p-3 flex gap-3 items-start"
+                  className="p-4 sm:p-5 flex flex-col gap-1.5"
                 >
-                  <div className="relative w-16 h-20 shrink-0 rounded-lg overflow-hidden bg-muted/40">
-                    <Image
-                      src={game.iconSrc}
-                      alt={tGames(game.titleKey)}
-                      fill
-                      sizes="64px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-0.5 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold uppercase tracking-tight text-foreground truncate">
-                        {tGames(game.titleKey)}
-                      </span>
-                      {game.isBeta ? (
-                        <Badge
-                          variant="warning"
-                          size="sm"
-                          className="text-[10px] py-0 px-1.5 shrink-0"
-                        >
-                          BETA
-                        </Badge>
-                      ) : null}
-                    </div>
-                    <span className="text-[11px] font-semibold tracking-wider text-text-secondary uppercase">
-                      {tGames(game.badgeKey)}
-                    </span>
-                    <span className="text-xs text-text-secondary leading-relaxed">
-                      {tGames(game.descriptionKey)}
-                    </span>
-                    <span className="text-[11px] text-text-secondary">
-                      {tGames(game.playersKey)}
-                    </span>
-                  </div>
+                  <span className="text-sm font-bold text-foreground">
+                    {category.title}
+                  </span>
+                  <span className="text-xs text-text-secondary leading-relaxed">
+                    {category.desc}
+                  </span>
+                  <span className="text-[11px] font-semibold tracking-wider text-text-secondary uppercase">
+                    {category.games}
+                  </span>
                 </Card>
               ))}
             </div>

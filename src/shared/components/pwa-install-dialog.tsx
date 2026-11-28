@@ -1,6 +1,6 @@
 "use client";
 
-import { PwaGuideImageViewer } from "@/shared/components/pwa-guide-image-viewer";
+import { ImageViewer } from "@/shared/components/image-viewer";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import {
@@ -51,8 +51,8 @@ export function PwaInstallDialog({
   // The image viewer is its own portal stacked on top of the guide, so the
   // shared backdrop dims the guide below it, and Esc / backdrop click close
   // only the viewer (PortalRenderer always dismisses the top-most portal).
-  const [presentViewer, , isViewerOpen] = usePortal(PwaGuideImageViewer, {
-    key: "pwa-guide-image-viewer",
+  const [presentViewer, , isViewerOpen] = usePortal(ImageViewer, {
+    key: "image-viewer",
   });
 
   useEffect(() => {
@@ -76,10 +76,8 @@ export function PwaInstallDialog({
         showCloseButton={true}
         className="sm:w-[32rem] sm:max-w-lg overflow-y-hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
       >
-        <DialogHeader className="items-center text-center pb-2 shrink-0">
-          <DialogTitle className="text-lg font-bold tracking-tight">
-            {t("pwaGuideTitle")}
-          </DialogTitle>
+        <DialogHeader className="shrink-0">
+          <DialogTitle>{t("pwaGuideTitle")}</DialogTitle>
         </DialogHeader>
 
         <Tabs

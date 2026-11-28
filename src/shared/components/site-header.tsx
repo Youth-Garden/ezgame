@@ -1,18 +1,22 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useClickAway } from "@uidotdev/usehooks";
 import { Icons } from "@/shared/icons";
 import { Button } from "@/shared/components/ui/button";
+import { cn } from "@/shared/lib/utils";
+import { RouteEnum } from "@/shared/constants/routes";
 import {
   useSyncLocale,
   useSyncTheme,
 } from "@/shared/components/providers/updater/hooks";
 import { UserProfileMenu } from "@/features/lobby/components/user-profile-menu";
+import { HeaderSearchButton } from "@/shared/components/header-search-button";
 import { SUPPORTED_LANGUAGES } from "@/features/lobby/constants/lobby-config";
 
-export function SiteHeader({ children }: { children?: ReactNode }) {
+export function SiteHeader() {
   const tLobby = useTranslations("lobby");
 
   const { currentLocale, changeLocale } = useSyncLocale();
@@ -22,14 +26,30 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
   const { theme, toggleTheme } = useSyncTheme();
 
   const [isLangOpen, setIsLangOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const langDropdownRef = useClickAway<HTMLDivElement>(() => {
     setIsLangOpen(false);
   });
 
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 0);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="w-full bg-background/80 backdrop-blur-md sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3.5">
+    <header
+      className={cn(
+        "w-full sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3.5 transition-colors duration-200",
+        isScrolled ? "bg-background/70 backdrop-blur-md" : "bg-transparent",
+      )}
+    >
       <div className="max-w-5xl mx-auto flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <Link
+          href={RouteEnum.HOME}
+          className="flex items-center gap-2 sm:gap-3 min-w-0 hover:opacity-80 transition-opacity"
+        >
           <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg overflow-hidden flex items-center justify-center shrink-0">
             <Icons name="logo" size={28} className="sm:hidden" />
             <Icons name="logo" size={32} className="hidden sm:block" />
@@ -42,11 +62,11 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
               {tLobby("tagline")}
             </span>
           </div>
-        </div>
+        </Link>
 
         {/* Right Actions: Language Dropdown, Theme Toggle & User Profile */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          {children}
+          <HeaderSearchButton />
 
           {/* Language Select Dropdown (desktop only: on mobile it lives
               inside the profile menu) */}

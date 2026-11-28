@@ -37,7 +37,7 @@ export function CaroBoard({
     <div className="w-full flex flex-col items-center select-none">
       {/* 3D Handcrafted Birch Wood Board: Matches Xiangqi & Animal Chess style */}
       <div
-        className="p-2 sm:p-3.5 rounded-3xl border-4 border-[#C89B6D] shadow-[0_16px_32px_rgba(0,0,0,0.18),inset_0_2px_4px_rgba(255,255,255,0.7),inset_0_-2px_4px_rgba(150,90,40,0.2)] flex flex-col items-center relative overflow-hidden"
+        className="p-1.5 sm:p-2 rounded-3xl border-2 border-[#C89B6D] shadow-[0_16px_32px_rgba(0,0,0,0.18),inset_0_2px_4px_rgba(255,255,255,0.7),inset_0_-2px_4px_rgba(150,90,40,0.2)] flex flex-col items-center relative overflow-hidden"
         style={{
           backgroundImage: "url('/textures/wood-birch.png')",
           backgroundSize: "cover",
@@ -55,7 +55,7 @@ export function CaroBoard({
               <div key={rowIndex} className="flex items-center">
                 {/* Row of Cells */}
                 <div
-                  className={`flex ${rowIndex === 0 ? "border-t border-[#A67848]/40" : ""}`}
+                  className={`flex ${rowIndex === 0 ? "border-t border-[#A67848]/70" : ""}`}
                 >
                   {row.map((cellValue, colIndex) => {
                     const isLast =
@@ -66,7 +66,7 @@ export function CaroBoard({
                       <div
                         key={`${rowIndex}-${colIndex}`}
                         className={
-                          colIndex === 0 ? "border-l border-[#A67848]/40" : ""
+                          colIndex === 0 ? "border-l border-[#A67848]/70" : ""
                         }
                       >
                         <CaroCell

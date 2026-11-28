@@ -90,7 +90,15 @@ export const PortalRenderer = () => {
             style={{ zIndex: contentZIndex }}
             className="absolute inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none"
           >
-            <div className="pointer-events-auto w-full sm:w-auto h-full sm:h-auto flex justify-center items-end sm:items-center transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
+            {/* On mobile this wrapper is full-screen and sits above the global backdrop, so the backdrop never receives taps — empty-area taps on the wrapper itself are the backdrop taps. */}
+            <div
+              onClick={(event) => {
+                if (event.target === event.currentTarget) {
+                  handleBackdropPress();
+                }
+              }}
+              className="pointer-events-auto w-full sm:w-auto h-full sm:h-auto flex justify-center items-end sm:items-center transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            >
               <Component
                 id={instance.id}
                 data={instance.data}

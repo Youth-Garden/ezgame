@@ -59,8 +59,8 @@ export function CaroRulesContent() {
         {/* Tactile Mini Board Showcase with Winning 5-in-a-row */}
         <div className="p-3.5 rounded-xl bg-background/60 flex flex-col items-center gap-2">
           <div className="w-full flex items-center justify-between text-[11px] font-bold text-muted-foreground uppercase tracking-wide">
-            <span>{tRules("caroWinningShowcase")}</span>
-            <span className="text-emerald-500 font-black">
+            <span className="min-w-0">{tRules("caroWinningShowcase")}</span>
+            <span className="shrink-0 whitespace-nowrap text-emerald-500 font-black">
               {tRules("caroWinnerLabel")}
             </span>
           </div>

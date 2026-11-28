@@ -47,7 +47,7 @@ export function XiangqiBoard({
 
   return (
     <div
-      className="relative p-2.5 sm:p-4 md:p-5 rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.45),0_8px_0_#543013,inset_0_2px_4px_rgba(255,255,255,0.6),inset_0_-4px_6px_rgba(0,0,0,0.35)] border-4 border-[#8B5325] dark:border-[#523014] select-none max-w-full overflow-hidden"
+      className="relative p-1.5 sm:p-2.5 md:p-3 rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.45),0_4px_0_#543013,inset_0_2px_4px_rgba(255,255,255,0.6),inset_0_-4px_6px_rgba(0,0,0,0.35)] border-2 border-[#8B5325] dark:border-[#523014] select-none max-w-full overflow-hidden"
       style={{
         backgroundImage: "url('/textures/wood-birch.png')",
         backgroundSize: "cover",
@@ -55,7 +55,7 @@ export function XiangqiBoard({
       }}
     >
       {/* Wooden Inner Trim with Recessed Carved Look */}
-      <div className="relative p-1.5 sm:p-2 rounded-xl border border-[#7A451A]/60 dark:border-[#42240E]/80 shadow-[inset_0_3px_6px_rgba(0,0,0,0.25),inset_0_-2px_4px_rgba(255,255,255,0.4)]">
+      <div className="relative p-1 sm:p-1.5 rounded-xl border border-[#7A451A]/60 dark:border-[#42240E]/80 shadow-[inset_0_3px_6px_rgba(0,0,0,0.25),inset_0_-2px_4px_rgba(255,255,255,0.4)]">
         <div className="relative w-[340px] h-[380px] sm:w-[420px] sm:h-[470px] md:w-[470px] md:h-[530px] flex flex-col justify-between">
           <XiangqiBoardGrid />
 

@@ -79,6 +79,7 @@
 ## 7. Import Rules & Code Quality
 
 - When editing or writing code, always automatically remove unused imports and organize/sort imports neatly.
+- **Comments: only when non-obvious**: Do NOT add comments that restate what the code obviously says — no per-field / per-line explanations (e.g. `/** Host badge. */` above `host: string;`). Comment only what is extremely important and non-obvious: why something is done a certain way, gotchas, invariants, non-obvious behavior. Otherwise write no comment at all.
 - **Lint / Typecheck Policy**: DO NOT automatically run lint (`eslint`, `bun run lint`) or typecheck on every chat turn or minor edit. ONLY run `bun run lint` / `bunx tsc --noEmit` when explicitly requested by the user, or after major refactoring / editing a large number of files.
 
 ## 8. Strict Git Safety Rules

@@ -35,10 +35,10 @@ export const AnimalPieceView = memo(function AnimalPieceView({
     >
       {/* Distinct Team Base Pedestal under figurine */}
       <div
-        className={`absolute bottom-0.5 w-[78%] h-3.5 rounded-full transition-all duration-150 ${
+        className={`absolute bottom-0.5 w-[88%] h-[18px] rounded-full transition-all duration-150 ${
           isBlue
-            ? "bg-sky-500/35 ring-2 ring-sky-400/85 group-hover:bg-sky-500/50 shadow-[0_3px_8px_rgba(14,165,233,0.45)]"
-            : "bg-rose-500/35 ring-2 ring-rose-400/85 group-hover:bg-rose-500/50 shadow-[0_3px_8px_rgba(244,63,94,0.45)]"
+            ? "bg-sky-500/45 ring-2 ring-sky-400/85 group-hover:bg-sky-500/60 shadow-[0_3px_8px_rgba(14,165,233,0.45)]"
+            : "bg-rose-500/45 ring-2 ring-rose-400/85 group-hover:bg-rose-500/60 shadow-[0_3px_8px_rgba(244,63,94,0.45)]"
         }`}
       />
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import { GameStage } from "@/shared/components/game-stage";
+import { LoadingDots } from "@/shared/components/loading-dots";
 
 import { GameActionBar } from "@/shared/components/game-action-bar";
 import {
@@ -20,7 +20,6 @@ import { useVocabBlitzGame } from "../hooks/use-vocab-blitz-game";
 import { VocabBlitzScoreboard } from "../components/vocab-blitz-scoreboard";
 
 export function VocabBlitzPlayPage() {
-  const t = useTranslations("game");
   const tGames = useTranslations("games");
 
   const {
@@ -129,13 +128,7 @@ export function VocabBlitzPlayPage() {
       {/* Pending status while waiting for the opponent to join */}
       {!isGameStarted ? (
         <div className="w-full p-8 rounded-2xl bg-card border-none shadow-none flex items-center justify-center">
-          <Image
-            src="/images/waiting-opponent.png"
-            alt={t("waitingForOpponent")}
-            width={112}
-            height={112}
-            className="rounded-2xl"
-          />
+          <LoadingDots />
         </div>
       ) : (
         <>

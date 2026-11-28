@@ -11,7 +11,15 @@
     "whatP1": "EzGame is a realtime web game platform where you can play classic board and word games with friends, right in your browser.",
     "whatP2": "No registration needed. Create a room or enter a code to play with friends instantly — on the same screen, in two tabs on one machine, or on two machines far apart.",
     "gamesTitle": "Games",
-    "gamesSubtitle": "Nine games to play with friends.",
+    "gamesSubtitle": "Nine games, four ways to play.",
+    "catStrategyTitle": "Classic strategy",
+    "catStrategyDesc": "Two-player duels of tactics and patience. Easy to start, hard to master — for players who like a quiet, thoughtful match.",
+    "catBoardTitle": "Board games",
+    "catBoardDesc": "Classic boards, played live — outwit your opponent on the animal board, or clear the table in a game of pool.",
+    "catWordTitle": "Word games",
+    "catWordDesc": "Fast, friendly battles of vocabulary and quick thinking — duel, build words, or race the clock with friends.",
+    "catPartyTitle": "Party & social deduction",
+    "catPartyDesc": "One room, six to twelve players. Bluff, deduce, and survive the night in Werewolf — best with a big group.",
     "browseGames": "Browse games",
     "howTitle": "How to play",
     "howStep1Title": "Pick a game",
@@ -141,6 +149,7 @@
       "nightDoctor": "Night — Doctor",
       "nightWerewolf": "Night — Werewolves",
       "nightSeer": "Night — Seer",
+      "nightWitch": "Night — Witch",
       "dayDawn": "Dawn",
       "dayVote": "Day — Vote",
       "hunterShot": "Hunter's Shot",
@@ -167,6 +176,19 @@
         "name": "Villager",
         "desc": "Discuss clues by day and vote to eliminate werewolves."
       },
+      "witch": {
+        "name": "Witch",
+        "desc": "Once per game, save the wolves' victim with a healing potion — and once per game, eliminate anyone with a poison potion."
+      },
+      "lycan": {
+        "name": "Lycan",
+        "desc": "An innocent villager who reads as a werewolf when inspected by the Seer."
+      },
+      "minion": {
+        "name": "Minion",
+        "desc": "Works for the werewolves, knows who they are, and wins with them. The Seer reads you as a villager.",
+        "pack": "Your pack"
+      },
       "spectator": "Spectator"
     },
     "board": {
@@ -182,7 +204,12 @@
       "werewolfPrompt": "Choose tonight's victim",
       "seerPrompt": "Choose someone to inspect",
       "votePrompt": "Vote to eliminate a suspect",
-      "hunterPrompt": "Choose someone to shoot"
+      "hunterPrompt": "Choose someone to shoot",
+      "witchPrompt": "Heal the victim or poison a player — or skip",
+      "witchVictim": "The wolves attacked {name}.",
+      "witchNoVictim": "The wolves attacked nobody tonight.",
+      "heal": "Heal",
+      "poison": "Poison"
     },
     "scoreboard": {
       "role": "Role",
@@ -222,7 +249,11 @@
       "needMorePlayers": "Need at least {min} players to start",
       "host": "Host",
       "joining": "Connecting to the room...",
-      "offline": "Realtime is not configured, so multiplayer cannot start. Check the Supabase setup."
+      "offline": "Realtime is not configured, so multiplayer cannot start. Check the Supabase setup.",
+      "addBot": "Add bot",
+      "removeBot": "Remove bot",
+      "botCount": "{count} bots",
+      "testRoomNote": "Test room — bots enabled. Bots only play in this test session and never join real games."
     },
     "error": {
       "minPlayers": "Not enough players to start.",
@@ -231,7 +262,9 @@
       "consecutiveProtect": "You cannot protect the same player two nights in a row.",
       "invalidTarget": "That target is not valid.",
       "invalidVote": "That vote is not valid.",
-      "invalidPhase": "That action is not possible in this phase."
+      "invalidPhase": "That action is not possible in this phase.",
+      "witchPotionUsed": "That potion has already been used.",
+      "botsNotAllowed": "Bots are not allowed in this room. Open the room with ?test=1 to test with bots."
     },
     "log": {
       "nightStart": "Night falls on the village.",
@@ -245,7 +278,10 @@
       "seerInspected": "The Seer inspected someone.",
       "dayEliminated": "{name} was eliminated by the village vote.",
       "dayTieNoElimination": "The vote tied — nobody was eliminated.",
-      "hunterShot": "The Hunter shot {name}."
+      "hunterShot": "The Hunter shot {name}.",
+      "witchTurn": "The Witch decides.",
+      "witchHealed": "The Witch saved someone.",
+      "witchPoisoned": "The Witch poisoned someone."
     }
   },
   "modal": {
@@ -370,6 +406,8 @@
     "roomActions": "Room Actions",
     "fullScreen": "Full Screen",
     "exitFullScreen": "Exit Full Screen",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
     "clickToCopyCode": "Click to copy room code",
     "offline": "Offline",
     "checkAlert": "⚡ CHECK!",
@@ -539,19 +577,36 @@
     "caroDrawDesc": "When all board squares are filled without 5 in a row -> Match ends in a Draw.",
     "werewolfDesc": "Roles, night actions and winning conditions",
     "werewolfRoles": "Roles & Factions",
+    "werewolfFactionVillage": "Village",
+    "werewolfFactionWerewolf": "Werewolf",
     "werewolfRoleWerewolf": "Werewolf",
-    "werewolfRoleWerewolfDesc": "Werewolf faction. Votes each night for a victim.",
+    "werewolfRoleWerewolfDesc": "Votes each night for a victim.",
     "werewolfRoleSeer": "Seer",
-    "werewolfRoleSeerDesc": "Village faction. Inspects one player each night.",
+    "werewolfRoleSeerDesc": "Inspects one player each night.",
     "werewolfRoleDoctor": "Doctor",
-    "werewolfRoleDoctorDesc": "Village faction. Protects one player each night.",
+    "werewolfRoleDoctorDesc": "Protects one player each night.",
     "werewolfRoleHunter": "Hunter",
-    "werewolfRoleHunterDesc": "Village faction. Shoots one player when eliminated.",
+    "werewolfRoleHunterDesc": "Shoots one player when eliminated.",
     "werewolfRoleVillager": "Villager",
-    "werewolfRoleVillagerDesc": "Village faction. No night action; votes by day.",
+    "werewolfRoleVillagerDesc": "No night action; votes by day.",
+    "werewolfRoleWitch": "Witch",
+    "werewolfRoleWitchDesc": "Learns who the wolves attacked each night, then may save the victim with a healing potion or eliminate any player with a poison potion — each potion works once per game. If the Doctor and the Witch save the same target, the target survives; poison ignores the Doctor’s protection, and a poisoned Hunter still gets their shot.",
+    "werewolfRoleLycan": "Lycan",
+    "werewolfRoleLycanDesc": "A villager with no night action. The Seer reads a Lycan as a Werewolf, so a Seer report against them proves nothing on its own — the village must still work out whether they are a Lycan or a real Wolf.",
+    "werewolfRoleMinion": "Minion",
+    "werewolfRoleMinionDesc": "Knows who the werewolves are, but the wolves do not know the Minion. The Seer reads a Minion as a Villager. The Minion counts as a wolf when the sides are counted, so a lone Wolf plus a Minion still wins.",
     "werewolfHowToPlay": "How a round works",
     "werewolfNight": "Night:",
-    "werewolfNightDesc": "Doctor protects, Werewolves pick a victim, Seer inspects one player.",
+    "werewolfNightDesc": "Doctor protects, Werewolves pick a victim, Seer inspects one player, then the Witch acts last.",
+    "werewolfNightOrder": "Night order:",
+    "werewolfNightOrderDesc": "Doctor → Werewolves → Seer → Witch. The Witch acts last, after the wolves have chosen their victim.",
+    "werewolfActLabel": "Action",
+    "werewolfActNight": "At night",
+    "werewolfActDay": "During the day",
+    "werewolfActNone": "No night action",
+    "werewolfWakeLabel": "Wakes up",
+    "werewolfWakeOrder": "No. {order} at night",
+    "werewolfWakeNone": "Does not wake up",
     "werewolfDawn": "Dawn:",
     "werewolfDawnDesc": "The village learns who died last night — or that nobody died.",
     "werewolfDayVote": "Day vote:",
@@ -563,8 +618,12 @@
     "werewolfVillageWinsDesc": "All Werewolves are eliminated.",
     "werewolfWolvesWin": "Werewolves win:",
     "werewolfWolvesWinDesc": "Werewolves equal or outnumber the living villagers.",
+    "werewolfMinionCounts": "Minion:",
+    "werewolfMinionCountsDesc": "Counts as a Werewolf when the sides are counted — a lone Wolf plus a Minion still wins.",
+    "werewolfLycanSeer": "Lycan:",
+    "werewolfLycanSeerDesc": "The Seer reads a Lycan as a Werewolf, even though the Lycan is on the Village side.",
     "werewolfPlayers": "6–12 players:",
-    "werewolfPlayersDesc": "1 Wolf at 4–6 players, 2 at 7–9, 3 at 10–12. Hunter joins at 6+.",
+    "werewolfPlayersDesc": "1 Wolf at 4–6 players, 2 at 7–9, 3 at 10–12. Hunter joins at 6+, Witch at 7+, Lycan at 8+, Minion at 9+.",
     "bidaBallGroups": "Ball Groups",
     "bidaSolids": "Solids 1 to 7",
     "bidaSolidsDesc": "Solid color balls numbered 1 through 7.",

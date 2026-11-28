@@ -11,7 +11,15 @@
     "whatP1": "EzGameは、ブラウザで友達とクラシックなボードゲームやワードゲームを楽しめる、リアルタイム対戦ゲームプラットフォームです。",
     "whatP2": "アカウント登録は不要です。ルームを作成するかコードを入力すれば、すぐに友達と対戦できます — 同じ画面でも、1台のPCの2つのタブでも、離れた2台のPCでも遊べます。",
     "gamesTitle": "ゲーム",
-    "gamesSubtitle": "友達と遊べる9つのゲーム。",
+    "gamesSubtitle": "9つのゲーム、4つの遊び方。",
+    "catStrategyTitle": "クラシック戦略",
+    "catStrategyDesc": "2人でじっくり駆け引きする頭脳戦。始めやすく、極めるのは難しい — 静かに考えて勝つのが好きな人へ。",
+    "catBoardTitle": "ボードゲーム",
+    "catBoardDesc": "おなじみのボードをライブで対戦 — 動物たちの駆け引きと、ビリヤードの駆け引き。覚えやすく、何度でも楽しめる。",
+    "catWordTitle": "ワードゲーム",
+    "catWordDesc": "語彙とひらめきのスピード勝負 — デュエルで競い、言葉を組み、時間と競争する。",
+    "catPartyTitle": "パーティー＆推理",
+    "catPartyDesc": "1つのルームに6〜12人。嘘と推理で夜を生き延びる人狼ゲーム — 大人数ほど盛り上がる。",
     "browseGames": "ゲームを見る",
     "howTitle": "遊び方",
     "howStep1Title": "ゲームを選ぶ",
@@ -141,6 +149,7 @@
       "nightDoctor": "夜 — 医者",
       "nightWerewolf": "夜 — 人狼",
       "nightSeer": "夜 — 占い師",
+      "nightWitch": "夜 — 魔女",
       "dayDawn": "夜明け",
       "dayVote": "昼 — 投票",
       "hunterShot": "狩人の銃撃",
@@ -167,6 +176,19 @@
         "name": "村人",
         "desc": "昼に話し合い、投票で人狼を追放する。"
       },
+      "witch": {
+        "name": "魔女",
+        "desc": "毎ゲーム1回、解毒薬で襲われた人を救い、毒薬で誰でも倒せる。"
+      },
+      "lycan": {
+        "name": "ライカン",
+        "desc": "無実の村人だが、占われると人狼と出る。"
+      },
+      "minion": {
+        "name": "手下",
+        "desc": "人狼の仲間。人狼が誰かを知っており、人狼とともに勝つ。占われると村人と出る。",
+        "pack": "あなたの仲間の人狼"
+      },
       "spectator": "観戦者"
     },
     "board": {
@@ -182,7 +204,12 @@
       "werewolfPrompt": "今夜の犠牲者を選んでください",
       "seerPrompt": "占う相手を選んでください",
       "votePrompt": "追放する容疑者に投票してください",
-      "hunterPrompt": "撃つ相手を選んでください"
+      "hunterPrompt": "撃つ相手を選んでください",
+      "witchPrompt": "犠牲者を救うか、誰かに毒を使うか — またはスキップ",
+      "witchVictim": "人狼は {name} を襲った。",
+      "witchNoVictim": "今夜、人狼は誰も襲わなかった。",
+      "heal": "救う",
+      "poison": "毒を使う"
     },
     "scoreboard": {
       "role": "役職",
@@ -222,7 +249,11 @@
       "needMorePlayers": "開始には最低 {min} 人が必要です",
       "host": "ホスト",
       "joining": "ルームに接続中...",
-      "offline": "リアルタイムが設定されていないため、マルチプレイを開始できません。Supabaseの設定を確認してください。"
+      "offline": "リアルタイムが設定されていないため、マルチプレイを開始できません。Supabaseの設定を確認してください。",
+      "addBot": "ボットを追加",
+      "removeBot": "ボットを削除",
+      "botCount": "ボット {count}体",
+      "testRoomNote": "テストルーム — ボット有効。ボットはこのテストでのみ参加し、実際のゲームには参加しません。"
     },
     "error": {
       "minPlayers": "開始に必要な人数が足りません。",
@@ -231,7 +262,9 @@
       "consecutiveProtect": "同じプレイヤーを2晩連続で守ることはできません。",
       "invalidTarget": "その対象は無効です。",
       "invalidVote": "その投票は無効です。",
-      "invalidPhase": "このフェーズではその行動はできません。"
+      "invalidPhase": "このフェーズではその行動はできません。",
+      "witchPotionUsed": "その薬はすでに使いました。",
+      "botsNotAllowed": "このルームではボットは許可されていません。?test=1付きでルームを開いてボットとテストしてください。"
     },
     "log": {
       "nightStart": "村に夜が訪れた。",
@@ -245,7 +278,10 @@
       "seerInspected": "占い師が誰かを占った。",
       "dayEliminated": "{name} が村の投票で追放された。",
       "dayTieNoElimination": "投票が同数 — 誰も追放されなかった。",
-      "hunterShot": "狩人が {name} を撃った。"
+      "hunterShot": "狩人が {name} を撃った。",
+      "witchTurn": "魔女が決断する。",
+      "witchHealed": "魔女が誰かを救った。",
+      "witchPoisoned": "魔女が誰かを毒殺した。"
     }
   },
   "modal": {
@@ -370,6 +406,8 @@
     "roomActions": "ルームアクション",
     "fullScreen": "全画面表示",
     "exitFullScreen": "全画面を終了",
+    "soundOn": "サウンドオン",
+    "soundOff": "サウンドオフ",
     "clickToCopyCode": "ルームコードをコピー",
     "offline": "オフライン",
     "checkAlert": "⚡ 王手!",
@@ -539,19 +577,36 @@
     "caroDrawDesc": "盤面全マスが埋まっても5連が成立しなかった場合 -> 引き分け。",
     "werewolfDesc": "役職、夜の行動、勝利条件",
     "werewolfRoles": "役職と陣営",
+    "werewolfFactionVillage": "村人陣営",
+    "werewolfFactionWerewolf": "人狼陣営",
     "werewolfRoleWerewolf": "人狼",
-    "werewolfRoleWerewolfDesc": "人狼陣営。毎晩、犠牲者を投票で選ぶ。",
+    "werewolfRoleWerewolfDesc": "毎晩、犠牲者を投票で選ぶ。",
     "werewolfRoleSeer": "占い師",
-    "werewolfRoleSeerDesc": "村人陣営。毎晩、1人を占う。",
+    "werewolfRoleSeerDesc": "毎晩、1人を占う。",
     "werewolfRoleDoctor": "医者",
-    "werewolfRoleDoctorDesc": "村人陣営。毎晩、1人を守る。",
+    "werewolfRoleDoctorDesc": "毎晩、1人を守る。",
     "werewolfRoleHunter": "狩人",
-    "werewolfRoleHunterDesc": "村人陣営。追放された時、1人を撃つ。",
+    "werewolfRoleHunterDesc": "追放された時、1人を撃つ。",
     "werewolfRoleVillager": "村人",
-    "werewolfRoleVillagerDesc": "村人陣営。夜の行動なし。昼に投票する。",
+    "werewolfRoleVillagerDesc": "夜の行動なし。昼に投票する。",
+    "werewolfRoleWitch": "魔女",
+    "werewolfRoleWitchDesc": "毎晩、人狼が襲った相手を知り、治療薬で助けるか、毒薬で誰かを倒すことができる。どちらの薬も1ゲームに1回だけ使える。医者と魔女が同じ相手を助けた場合、その人は生き残る。毒は医者の守りを無視し、毒で倒された狩人も撃つことができる。",
+    "werewolfRoleLycan": "人狼憑き",
+    "werewolfRoleLycanDesc": "夜の行動はない村人。占い師に占われると人狼と出るため、占い結果だけでは人狼かどうかは分からない。村はそれが人狼憑きなのか本物の人狼なのかを見極めなければならない。",
+    "werewolfRoleMinion": "手下",
+    "werewolfRoleMinionDesc": "誰が人狼かを知っているが、人狼たちは手下の存在を知らない。占い師に占われると村人と出る。陣営を数えるとき手下は人狼として数えられるため、人狼1人と手下1人が残れば人狼陣営の勝利になる。",
     "werewolfHowToPlay": "1ラウンドの流れ",
     "werewolfNight": "夜：",
-    "werewolfNightDesc": "医者が守り、人狼が犠牲者を選び、占い師が1人を占う。",
+    "werewolfNightDesc": "医者が守り、人狼が犠牲者を選び、占い師が1人を占い、最後に魔女が行動する。",
+    "werewolfNightOrder": "夜の順番：",
+    "werewolfNightOrderDesc": "医者 → 人狼 → 占い師 → 魔女。魔女は人狼が犠牲者を選んだ後、最後に行動する。",
+    "werewolfActLabel": "行動",
+    "werewolfActNight": "夜",
+    "werewolfActDay": "昼",
+    "werewolfActNone": "夜のアクションなし",
+    "werewolfWakeLabel": "起きる順番",
+    "werewolfWakeOrder": "夜の{order}番目",
+    "werewolfWakeNone": "起きない",
     "werewolfDawn": "夜明け：",
     "werewolfDawnDesc": "昨晩誰が死んだか（または誰も死ななかったか）が分かる。",
     "werewolfDayVote": "昼の投票：",
@@ -563,8 +618,12 @@
     "werewolfVillageWinsDesc": "人狼が全員いなくなった時。",
     "werewolfWolvesWin": "人狼の勝利：",
     "werewolfWolvesWinDesc": "人狼の数が生きている村人以上になった時。",
+    "werewolfMinionCounts": "手下：",
+    "werewolfMinionCountsDesc": "陣営を数えるときは人狼として数えられる。人狼1人と手下1人が残れば人狼陣営の勝利になる。",
+    "werewolfLycanSeer": "人狼憑き：",
+    "werewolfLycanSeerDesc": "占い師に占われると人狼と出るが、実際は村人陣営である。",
     "werewolfPlayers": "6〜12人：",
-    "werewolfPlayersDesc": "4〜6人で人狼1人、7〜9人で2人、10〜12人で3人。狩人は6人以上で参加。",
+    "werewolfPlayersDesc": "4〜6人で人狼1人、7〜9人で2人、10〜12人で3人。狩人は6人以上、魔女は7人以上、ライカンは8人以上、手下は9人以上で参加。",
     "bidaBallGroups": "ボールグループ",
     "bidaSolids": "ソリッド 1番から7番",
     "bidaSolidsDesc": "単色無地ボール、番号1番から7番。",

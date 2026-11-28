@@ -201,10 +201,8 @@ export function RoomSelectionDialog({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
       <DialogContent showCloseButton={true}>
-        <DialogHeader className="items-center text-center pb-2">
-          <DialogTitle className="text-xl font-bold tracking-tight">
-            {gameTitle}
-          </DialogTitle>
+        <DialogHeader>
+          <DialogTitle>{gameTitle}</DialogTitle>
         </DialogHeader>
 
         <div className="w-full pt-1">

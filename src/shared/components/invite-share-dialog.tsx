@@ -95,9 +95,9 @@ export function InviteShareDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
-      <DialogContent className="sm:w-[440px] sm:max-w-[440px] p-6 sm:p-7 select-none">
-        <DialogHeader className="flex flex-col items-center text-center pb-2">
-          <DialogTitle className="text-xl font-bold tracking-tight">
+      <DialogContent className="sm:w-[440px] sm:max-w-[440px] select-none">
+        <DialogHeader>
+          <DialogTitle>
             {tNav("inviteFriendTitle", {
               defaultMessage: "Mời bạn bè vào phòng",
             })}
