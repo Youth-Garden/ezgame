@@ -31,9 +31,10 @@ type PwaGuideStepKey =
  * namespace, so the data is a factory taking the translate function.
  *
  * Real pixel size of each guide image, so thumbnails and the viewer keep
- * the right aspect (measured 2026-11-27: desktop images are landscape
- * 1920x1280, mobile ones portrait — ios 1152x2048, 1152x2048, 1008x2128;
- * android 1280x1920, 1152x2048, 1120x2240).
+ * the right aspect (measured 2026-11-28 after the regeneration: desktop
+ * images are landscape 1376x768, mobile ones portrait 768x1376 — Gemini's
+ * native output size; the raw renders were installed, not the 1280x720
+ * banner preset).
  */
 export function getPlatformSteps(
   t: (key: PwaGuideStepKey) => string,
@@ -44,22 +45,22 @@ export function getPlatformSteps(
         stepNumber: "1",
         text: t("pwaIosStep1"),
         imageSrc: "/images/pwa-guide/ios-step1.png",
-        width: 1152,
-        height: 2048,
+        width: 768,
+        height: 1376,
       },
       {
         stepNumber: "2",
         text: t("pwaIosStep2"),
         imageSrc: "/images/pwa-guide/ios-step2.png",
-        width: 1152,
-        height: 2048,
+        width: 768,
+        height: 1376,
       },
       {
         stepNumber: "3",
         text: t("pwaIosStep3"),
         imageSrc: "/images/pwa-guide/ios-step3.png",
-        width: 1008,
-        height: 2128,
+        width: 768,
+        height: 1376,
       },
     ],
     android: [
@@ -67,22 +68,22 @@ export function getPlatformSteps(
         stepNumber: "1",
         text: t("pwaAndroidStep1"),
         imageSrc: "/images/pwa-guide/android-step1.png",
-        width: 1280,
-        height: 1920,
+        width: 768,
+        height: 1376,
       },
       {
         stepNumber: "2",
         text: t("pwaAndroidStep2"),
         imageSrc: "/images/pwa-guide/android-step2.png",
-        width: 1152,
-        height: 2048,
+        width: 768,
+        height: 1376,
       },
       {
         stepNumber: "3",
         text: t("pwaAndroidStep3"),
         imageSrc: "/images/pwa-guide/android-step3.png",
-        width: 1120,
-        height: 2240,
+        width: 768,
+        height: 1376,
       },
     ],
     desktop: [
@@ -90,22 +91,22 @@ export function getPlatformSteps(
         stepNumber: "1",
         text: t("pwaDesktopStep1"),
         imageSrc: "/images/pwa-guide/desktop-step1.png",
-        width: 1920,
-        height: 1280,
+        width: 1376,
+        height: 768,
       },
       {
         stepNumber: "2",
         text: t("pwaDesktopStep2"),
         imageSrc: "/images/pwa-guide/desktop-step2.png",
-        width: 1920,
-        height: 1280,
+        width: 1376,
+        height: 768,
       },
       {
         stepNumber: "3",
         text: t("pwaDesktopStep3"),
         imageSrc: "/images/pwa-guide/desktop-step3.png",
-        width: 1920,
-        height: 1280,
+        width: 1376,
+        height: 768,
       },
     ],
   };

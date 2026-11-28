@@ -253,7 +253,9 @@
       "addBot": "Add bot",
       "removeBot": "Remove bot",
       "botCount": "{count} bots",
-      "testRoomNote": "Test room — bots enabled. Bots only play in this test session and never join real games."
+      "testRoomNote": "Test room — bots enabled. Bots only play in this test session and never join real games.",
+      "testPanel": "Test panel",
+      "hideTestPanel": "Hide test panel"
     },
     "error": {
       "minPlayers": "Not enough players to start.",
@@ -264,7 +266,7 @@
       "invalidVote": "That vote is not valid.",
       "invalidPhase": "That action is not possible in this phase.",
       "witchPotionUsed": "That potion has already been used.",
-      "botsNotAllowed": "Bots are not allowed in this room. Open the room with ?test=1 to test with bots."
+      "botsNotAllowed": "Bots are only available in development test mode."
     },
     "log": {
       "nightStart": "Night falls on the village.",
@@ -282,6 +284,15 @@
       "witchTurn": "The Witch decides.",
       "witchHealed": "The Witch saved someone.",
       "witchPoisoned": "The Witch poisoned someone."
+    },
+    "chat": {
+      "title": "Discussion",
+      "placeholder": "Discuss with the village...",
+      "send": "Send",
+      "empty": "No messages yet — start the discussion.",
+      "nightNote": "Chat is closed at night. Discussion opens at dawn.",
+      "deadNote": "You are out of the game — you can read the discussion but cannot send messages.",
+      "spectatorNote": "Spectators cannot send messages."
     }
   },
   "modal": {

@@ -47,12 +47,12 @@ Whenever editing, creating features, or debugging, consult this map to locate th
 
 ## 1. Module Quick Lookup & Dependency Matrix
 
-| Module                      | Core Logic & Rules (`utils/`)                            | State Hook (`hooks/`) | Play Page (`pages/`)    | Key Reusable Units (`components/`)                                    | Unit Tests                        |
-| :-------------------------- | :------------------------------------------------------- | :-------------------- | :---------------------- | :-------------------------------------------------------------------- | :-------------------------------- |
-| **Caro (15x15)**            | `check-win.ts`                                           | `use-caro-game.ts`    | `caro-play-page.tsx`    | `CaroBoard`, `CaroCell`, `CaroPieceMark`, `CaroScoreboard`            | `check-win.test.ts` (7 tests)     |
-| **Xiangqi (Chinese Chess)** | `xiangqi-rules.ts`, `xiangqi-display.ts`                 | `use-xiangqi-game.ts` | `xiangqi-play-page.tsx` | `XiangqiBoard`, `XiangqiPieceComponent`, `XiangqiScoreboard`          | `xiangqi-rules.test.ts` (9 tests) |
-| **Bida (8-Ball)**           | `bida-rules.ts`, `bida-physics.ts`, `bida-simulation.ts` | `use-bida-game.ts`    | `bida-play-page.tsx`    | `BidaTable`, `BidaBallItem`, `BidaScoreboard`, `BidaSpinDialog`       | `bida-rules.test.ts` (4 tests)    |
-| **Lobby**                   | `lobby-config.ts`                                        | -                     | `lobby-page.tsx`        | `GameCard`, `RoomSelectionDialog`, `UserProfileMenu`, `ProfileDialog` | -                                 |
+| Module                      | Core Logic & Rules (`utils/`)                                                                | State Hook (`hooks/`) | Play Page (`pages/`)    | Key Reusable Units (`components/`)                                    | Unit Tests                        |
+| :-------------------------- | :------------------------------------------------------------------------------------------- | :-------------------- | :---------------------- | :-------------------------------------------------------------------- | :-------------------------------- |
+| **Caro (15x15)**            | `check-win.ts`                                                                               | `use-caro-game.ts`    | `caro-play-page.tsx`    | `CaroBoard`, `CaroCell`, `CaroPieceMark`, `CaroScoreboard`            | `check-win.test.ts` (7 tests)     |
+| **Xiangqi (Chinese Chess)** | `xiangqi-rules.ts`, `xiangqi-display.ts`                                                     | `use-xiangqi-game.ts` | `xiangqi-play-page.tsx` | `XiangqiBoard`, `XiangqiPieceComponent`, `XiangqiScoreboard`          | `xiangqi-rules.test.ts` (9 tests) |
+| **Bida (8-Ball)**           | `bida-rules.ts`, `bida-physics.ts`, `bida-simulation.ts`, `bida-aim.ts`, `bida-2d-render.ts` | `use-bida-game.ts`    | `bida-play-page.tsx`    | `BidaTable2D`, `BidaBallItem`, `BidaScoreboard`, `BidaSpinDialog`     | `bida-rules.test.ts` (4 tests)    |
+| **Lobby**                   | `lobby-config.ts`                                                                            | -                     | `lobby-page.tsx`        | `GameCard`, `RoomSelectionDialog`, `UserProfileMenu`, `ProfileDialog` | -                                 |
 
 ---
 
@@ -60,6 +60,7 @@ Whenever editing, creating features, or debugging, consult this map to locate th
 
 - **`game-scoreboard.tsx`**: Compound pattern (`GameScoreboard.Root`, `.Left`, `.Center`, `.Right`). Fixed min-height `min-h-[58px] sm:min-h-[66px]`, contains turn badge, start button, timer.
 - **`multiplayer-scoreboard.tsx`**: Shared two-stat status bar (`MultiplayerScoreboard`) for N-player games on the same `Card variant="solid"` surface as `GameScoreboard.Root`; used by `WerewolfScoreboard`.
+- **`multiplayer-waiting-room.tsx`**: Shared N-player lobby roster (`MultiplayerWaitingRoom`): player tiles (Avatar + name + Host badge) and same-structure empty slots, host Start button, connection notices; takes plain-string `labels`, no `useTranslations` inside. Used by `WerewolfWaitingRoom` (thin wrapper); Vocab Blitz keeps its icon-only pending card.
 - **`game-action-bar.tsx`**: Unified top control bar (`h-8` fixed height) holding Surrender button and game tools (e.g. table orientation toggle).
 - **`game-stage.tsx`**: Shared play-page shell (`GameStage`): PageTransition + RoomHeader + centered stage with the scoreboard HUD anchored above the GameBoard; stage width from `GAME_BOARD_MAX_WIDTH`. Used by the 7 two-player HUD pages; Bida and Werewolf keep custom layouts.
 - **`game-option-row.tsx`**: Shared config row (`GameOptionRow`) for the Create Room card: semibold foreground label with optional icon on the left, bold mono value on the right, option buttons below. Used by all option rows, including Werewolf (player count, night/day timeouts).
@@ -87,6 +88,7 @@ Whenever editing, creating features, or debugging, consult this map to locate th
   - `PLAYER_SURRENDER`.
   - `GAME_TIMEOUT_PASS_TURN`.
   - `REQUEST_ROOM_SYNC`.
+  - Werewolf events (`room.ts`): `WEREWOLF_GAME_START / ACTION / STATE_SYNC / REQUEST_SYNC / PLAYER_LEFT / PRIVATE_REVEAL` (private reveal is targeted by `forPlayerId`); `STATE_SYNC` carries `seq` + `serverTime`, roster sent once in `GAME_START` (P1).
 
 ---
 

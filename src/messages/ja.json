@@ -253,7 +253,9 @@
       "addBot": "ボットを追加",
       "removeBot": "ボットを削除",
       "botCount": "ボット {count}体",
-      "testRoomNote": "テストルーム — ボット有効。ボットはこのテストでのみ参加し、実際のゲームには参加しません。"
+      "testRoomNote": "テストルーム — ボット有効。ボットはこのテストでのみ参加し、実際のゲームには参加しません。",
+      "testPanel": "テストパネル",
+      "hideTestPanel": "テストパネルを隠す"
     },
     "error": {
       "minPlayers": "開始に必要な人数が足りません。",
@@ -264,7 +266,7 @@
       "invalidVote": "その投票は無効です。",
       "invalidPhase": "このフェーズではその行動はできません。",
       "witchPotionUsed": "その薬はすでに使いました。",
-      "botsNotAllowed": "このルームではボットは許可されていません。?test=1付きでルームを開いてボットとテストしてください。"
+      "botsNotAllowed": "ボットは開発テストモードでのみ使用できます。"
     },
     "log": {
       "nightStart": "村に夜が訪れた。",
@@ -282,6 +284,15 @@
       "witchTurn": "魔女が決断する。",
       "witchHealed": "魔女が誰かを救った。",
       "witchPoisoned": "魔女が誰かを毒殺した。"
+    },
+    "chat": {
+      "title": "議論",
+      "placeholder": "村のみんなと話し合う...",
+      "send": "送信",
+      "empty": "まだメッセージがありません — 議論を始めましょう。",
+      "nightNote": "夜はチャットできません。夜明けに再開します。",
+      "deadNote": "あなたは脱落しました — 議論は読めますが送信できません。",
+      "spectatorNote": "観戦者は送信できません。"
     }
   },
   "modal": {

@@ -4,6 +4,9 @@ export enum WerewolfRole {
   SEER = "SEER",
   DOCTOR = "DOCTOR",
   HUNTER = "HUNTER",
+  WITCH = "WITCH",
+  LYCAN = "LYCAN",
+  MINION = "MINION",
 }
 
 export enum WerewolfFaction {
@@ -16,6 +19,7 @@ export enum WerewolfPhase {
   NIGHT_DOCTOR = "NIGHT_DOCTOR",
   NIGHT_WEREWOLF = "NIGHT_WEREWOLF",
   NIGHT_SEER = "NIGHT_SEER",
+  NIGHT_WITCH = "NIGHT_WITCH",
   DAY_DAWN = "DAY_DAWN",
   DAY_VOTE = "DAY_VOTE",
   HUNTER_SHOT = "HUNTER_SHOT",
@@ -34,6 +38,8 @@ export enum WerewolfActionType {
   ELIMINATE_VOTE = "ELIMINATE_VOTE",
   SKIP = "SKIP",
   HUNTER_SHOT = "HUNTER_SHOT",
+  WITCH_HEAL = "WITCH_HEAL",
+  WITCH_POISON = "WITCH_POISON",
 }
 
 export enum WerewolfSeerResult {
@@ -60,6 +66,9 @@ export interface WerewolfPlayerState {
   votedTargetId: string | null;
   lastInspectedPlayerId: string | null;
   lastInspectedResult: WerewolfSeerResult | null;
+  /** Witch potions, once per game each; false for non-Witches. */
+  witchHealUsed: boolean;
+  witchPoisonUsed: boolean;
 }
 
 export interface WerewolfRoundLog {
@@ -83,6 +92,8 @@ export interface WerewolfMatchState {
   players: WerewolfPlayerState[];
   nightSavedPlayerId: string | null;
   nightKillTargetId: string | null;
+  /** Witch poison target this night: dies at dawn, bypassing any Doctor save. */
+  nightPoisonTargetId: string | null;
   /** Wolf consensus votes this night: wolf id -> target id (null = abstain). */
   nightWolfVotes: Record<string, string | null>;
   pendingHunterShot: WerewolfHunterShot | null;

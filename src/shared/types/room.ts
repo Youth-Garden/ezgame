@@ -67,6 +67,8 @@ export interface PlayerPresence {
   name?: string;
   avatarSeed?: string;
   avatarStyle?: string;
+  /** Test bot (Werewolf bots, test-only): set by the bot's presence track. */
+  isBot?: boolean;
 }
 
 export enum RealtimeEventType {
@@ -94,6 +96,35 @@ export enum RealtimeEventType {
   WEREWOLF_STATE_SYNC = "WEREWOLF_STATE_SYNC",
   WEREWOLF_REQUEST_SYNC = "WEREWOLF_REQUEST_SYNC",
   WEREWOLF_PLAYER_LEFT = "WEREWOLF_PLAYER_LEFT",
+  WEREWOLF_PRIVATE_REVEAL = "WEREWOLF_PRIVATE_REVEAL",
+  WEREWOLF_CHAT = "WEREWOLF_CHAT",
+}
+
+/** Slim wire form of the public werewolf state (P1-b): the roster (name/avatarUrl) is sent once in GAME_START, so STATE_SYNC carries only the per-player live fields. */
+export interface WerewolfSyncState {
+  phase: string;
+  round: number;
+  players: Array<{
+    id: string;
+    isAlive: boolean;
+    votedTargetId: string | null;
+  }>;
+  lastNightEliminatedId: string | null;
+  lastDayEliminatedId: string | null;
+  winnerFaction: string | null;
+  winReason: string | null;
+  logs: Array<{
+    round: number;
+    phase: string;
+    messageKey: string;
+    actorId: string | null;
+    targetId: string | null;
+  }>;
+  pendingHunterShot: {
+    hunterId: string;
+    resumePhase: string;
+    resumeRound: number;
+  } | null;
 }
 
 export type RealtimeEvent =
@@ -319,6 +350,11 @@ export type RealtimeEvent =
       payload: {
         seed: number;
         playerIds: string[];
+        roster: Array<{
+          id: string;
+          name: string;
+          avatarUrl: string;
+        }>;
         startedBy: string;
         timestamp: number;
       };
@@ -335,30 +371,11 @@ export type RealtimeEvent =
   | {
       type: RealtimeEventType.WEREWOLF_STATE_SYNC;
       payload: {
-        state: {
-          phase: string;
-          round: number;
-          players: Array<{
-            id: string;
-            name: string;
-            avatarUrl: string;
-            isAlive: boolean;
-            votedTargetId: string | null;
-          }>;
-          lastNightEliminatedId: string | null;
-          lastDayEliminatedId: string | null;
-          winnerFaction: string | null;
-          winReason: string | null;
-          logs: Array<{
-            round: number;
-            phase: string;
-            messageKey: string;
-            actorId: string | null;
-            targetId: string | null;
-          }>;
-        };
+        state: WerewolfSyncState;
         phaseDeadline: number | null;
         timestamp: number;
+        seq: number;
+        serverTime: number;
       };
     }
   | {
@@ -366,12 +383,37 @@ export type RealtimeEvent =
       payload: {
         from: string;
         timestamp: number;
+        hasDeal: boolean;
       };
     }
   | {
       type: RealtimeEventType.WEREWOLF_PLAYER_LEFT;
       payload: {
         playerId: string;
+        timestamp: number;
+      };
+    }
+  | {
+      type: RealtimeEventType.WEREWOLF_PRIVATE_REVEAL;
+      payload: {
+        // Trust model (plan D-1, option A): this is a broadcast, so every
+        // client receives it — only the client whose id matches
+        // forPlayerId acts on it. That is no weaker than today's design:
+        // roles are derived locally from a shared seed, so a modified
+        // client can already learn every role; the payload is visible to
+        // anyone inspecting network traffic, exactly like the seed is.
+        forPlayerId: string;
+        victimId: string;
+        timestamp: number;
+      };
+    }
+  | {
+      type: RealtimeEventType.WEREWOLF_CHAT;
+      payload: {
+        // Discussion only: no role or faction rides in a chat message.
+        senderId: string;
+        senderName: string;
+        text: string;
         timestamp: number;
       };
     };

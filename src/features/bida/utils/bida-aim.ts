@@ -1,4 +1,3 @@
-import * as THREE from "three";
 import {
   BALL_RADIUS,
   CUSHION_HEIGHT,
@@ -9,12 +8,48 @@ import {
 } from "./bida-physics";
 import { BidaBall, BidaBallType } from "../types";
 
+export interface AimPoint {
+  x: number;
+  y: number;
+}
+
+export interface AimGuides {
+  aimLine: {
+    start: AimPoint;
+    end: AimPoint;
+    color: string;
+    opacity: number;
+  };
+  ghostBall: (AimPoint & { color: string; opacity: number }) | null;
+  isIllegalTarget: boolean;
+  targetGuide: { points: AimPoint[]; color: string } | null;
+  cueTangent: { start: AimPoint; end: AimPoint; color: string } | null;
+  foulMarker: AimPoint | null;
+}
+
+export interface ComputeAimGuidesParams {
+  cueBall: BidaBall;
+  cueAngle: number;
+  power: number;
+  englishX: number;
+  englishY: number;
+  balls: BidaBall[];
+  myGroup?: BidaBallType | null;
+}
+
+const AIM_LINE_COLOR = "#ffffff";
+const ILLEGAL_COLOR = "#f43f5e";
+const POCKET_GUIDE_COLOR = "#22c55e";
+const CUSHION_GUIDE_COLOR = "#f59e0b";
+const TARGET_GUIDE_COLOR = "#38bdf8";
+const TANGENT_COLOR = "#facc15";
+
 /**
  * Accurately traces the trajectory of the target ball, detecting whether it hits
  * a table cushion rail (reflecting the guide line with realistic bounce) or enters
  * a pocket cleanly.
  */
-function calculateTargetTrajectory(
+export function calculateTargetTrajectory(
   startX: number,
   startY: number,
   dirX: number,
@@ -126,37 +161,20 @@ function calculateTargetTrajectory(
   return { points, isPocket: false, isCushion: false };
 }
 
-export function updateAimAndCue(aimContext: {
-  cueBall: BidaBall;
-  cueAngle: number;
-  power: number;
-  englishX: number; // Spin -1 to 1 (left to right)
-  englishY: number; // Spin -1 to 1 (draw to follow)
-  balls: BidaBall[];
-  myGroup?: BidaBallType | null;
-  aimLineMesh: THREE.Line;
-  ghostBallMesh: THREE.Mesh;
-  targetGuideLine: THREE.Line;
-  cueBallGuideLine: THREE.Line;
-  foulMarkerMesh?: THREE.Mesh;
-  cueMesh: THREE.Group;
-}) {
-  const {
-    cueBall,
-    cueAngle,
-    power,
-    englishX,
-    englishY,
-    balls,
-    myGroup,
-    aimLineMesh,
-    ghostBallMesh,
-    targetGuideLine,
-    cueBallGuideLine,
-    foulMarkerMesh,
-    cueMesh,
-  } = aimContext;
-
+/**
+ * Pure-2D aim computation. Returns plain guide data for the renderer to draw;
+ * no scene, mesh or canvas state is touched here.
+ */
+export function computeAimGuides({
+  cueBall,
+  cueAngle,
+  power,
+  englishX,
+  englishY,
+  balls,
+  myGroup,
+}: ComputeAimGuidesParams): AimGuides {
+  void power;
   const cosA = Math.cos(cueAngle);
   const sinA = Math.sin(cueAngle);
 
@@ -177,11 +195,11 @@ export function updateAimAndCue(aimContext: {
   }
 
   let closestHitDist = cushionDist;
-  let ghostPos: { x: number; y: number } | null = null;
+  let ghostPos: AimPoint | null = null;
   let targetBallHit: BidaBall | null = null;
 
-  balls.forEach((target) => {
-    if (target.id === 0 || target.isPocketed) return;
+  for (const target of balls) {
+    if (target.id === 0 || target.isPocketed) continue;
     const deltaX = target.x - cueBall.x;
     const deltaY = target.y - cueBall.y;
     const distAlongAim = deltaX * cosA + deltaY * sinA;
@@ -203,24 +221,14 @@ export function updateAimAndCue(aimContext: {
         }
       }
     }
-  });
+  }
 
-  const startVec = new THREE.Vector3(
-    cueBall.x - TABLE_WIDTH / 2,
-    -(cueBall.y - TABLE_HEIGHT / 2),
-    BALL_RADIUS,
-  );
   const hitX = cueBall.x + cosA * closestHitDist;
   const hitY = cueBall.y + sinA * closestHitDist;
-  const endVec = new THREE.Vector3(
-    hitX - TABLE_WIDTH / 2,
-    -(hitY - TABLE_HEIGHT / 2),
-    BALL_RADIUS,
-  );
 
   // Check if aiming at an illegal ball (opponent's ball, or 8-ball before clearing)
   let isIllegalTarget = false;
-  const target = targetBallHit as BidaBall | null;
+  const target = targetBallHit;
   if (target && myGroup) {
     const myRemainingBalls = balls.filter(
       (b) => b.type === myGroup && !b.isPocketed,
@@ -235,51 +243,41 @@ export function updateAimAndCue(aimContext: {
     isIllegalTarget = true;
   }
 
-  // Update Aim Line (dashed white for legal, warning rose-red for illegal)
-  const aimMaterial = aimLineMesh.material as THREE.LineDashedMaterial;
-  if (aimMaterial) {
-    aimMaterial.color.setHex(isIllegalTarget ? 0xf43f5e : 0xffffff);
-    aimMaterial.opacity = isIllegalTarget ? 0.95 : 0.85;
-  }
-  aimLineMesh.geometry.setFromPoints([startVec, endVec]);
-  aimLineMesh.computeLineDistances();
-  aimLineMesh.visible = true;
+  const guides: AimGuides = {
+    aimLine: {
+      start: { x: cueBall.x, y: cueBall.y },
+      end: { x: hitX, y: hitY },
+      color: isIllegalTarget ? ILLEGAL_COLOR : AIM_LINE_COLOR,
+      opacity: isIllegalTarget ? 0.95 : 0.85,
+    },
+    ghostBall: null,
+    isIllegalTarget,
+    targetGuide: null,
+    cueTangent: null,
+    foulMarker: null,
+  };
 
   if (ghostPos !== null && targetBallHit !== null) {
-    const activeGhost: { x: number; y: number } = ghostPos;
+    const activeGhost: AimPoint = ghostPos;
     const targetBall: BidaBall = targetBallHit;
 
-    ghostBallMesh.position.set(
-      activeGhost.x - TABLE_WIDTH / 2,
-      -(activeGhost.y - TABLE_HEIGHT / 2),
-      BALL_RADIUS,
-    );
-    const ghostMaterial = ghostBallMesh.material as THREE.MeshBasicMaterial;
-    if (ghostMaterial) {
-      ghostMaterial.color.setHex(isIllegalTarget ? 0xf43f5e : 0xffffff);
-      ghostMaterial.opacity = isIllegalTarget ? 0.75 : 0.5;
-    }
-    ghostBallMesh.visible = false;
+    guides.ghostBall = {
+      x: activeGhost.x,
+      y: activeGhost.y,
+      color: isIllegalTarget ? ILLEGAL_COLOR : AIM_LINE_COLOR,
+      opacity: isIllegalTarget ? 0.75 : 0.5,
+    };
 
-    // Show/hide Small Prohibition/Ban Icon right next to the illegal target ball along the aim line
-    if (foulMarkerMesh) {
-      if (isIllegalTarget) {
-        // Place the small icon on the aim line right in front of the target ball
-        const iconOffsetDist = BALL_RADIUS + 9;
-        const iconX = targetBall.x - cosA * iconOffsetDist - TABLE_WIDTH / 2;
-        const iconY = -(
-          targetBall.y -
-          sinA * iconOffsetDist -
-          TABLE_HEIGHT / 2
-        );
-        foulMarkerMesh.position.set(iconX, iconY, BALL_RADIUS + 1);
-        foulMarkerMesh.visible = true;
-      } else {
-        foulMarkerMesh.visible = false;
-      }
+    if (isIllegalTarget) {
+      // Ban icon sits on the aim line right in front of the target ball
+      const iconOffsetDist = BALL_RADIUS + 9;
+      guides.foulMarker = {
+        x: targetBall.x - cosA * iconOffsetDist,
+        y: targetBall.y - sinA * iconOffsetDist,
+      };
     }
 
-    // Normal line along center-to-center collision (Target path)
+    // Target path along the center-to-center collision normal
     const normalX = targetBall.x - activeGhost.x;
     const normalY = targetBall.y - activeGhost.y;
     const normalLen = Math.hypot(normalX, normalY);
@@ -289,7 +287,6 @@ export function updateAimAndCue(aimContext: {
       const dirY = normalY / normalLen;
       const maxTargetLineLen = isIllegalTarget ? 40 : 200;
 
-      // Calculate trajectory points taking into account cushion collisions and pocket mouths
       const trajectory = calculateTargetTrajectory(
         targetBall.x,
         targetBall.y,
@@ -298,85 +295,39 @@ export function updateAimAndCue(aimContext: {
         maxTargetLineLen,
       );
 
-      const targetThreePoints = trajectory.points.map(
-        (p) =>
-          new THREE.Vector3(
-            p.x - TABLE_WIDTH / 2,
-            -(p.y - TABLE_HEIGHT / 2),
-            BALL_RADIUS,
-          ),
-      );
+      const guideColor = isIllegalTarget
+        ? ILLEGAL_COLOR
+        : trajectory.isPocket
+          ? POCKET_GUIDE_COLOR
+          : trajectory.isCushion
+            ? CUSHION_GUIDE_COLOR
+            : TARGET_GUIDE_COLOR;
+      guides.targetGuide = { points: trajectory.points, color: guideColor };
 
-      const targetMat = targetGuideLine.material as THREE.LineDashedMaterial;
-      if (targetMat) {
-        if (isIllegalTarget) {
-          targetMat.color.setHex(0xf43f5e);
-        } else if (trajectory.isPocket) {
-          targetMat.color.setHex(0x22c55e); // Bright emerald green into pocket
-        } else if (trajectory.isCushion) {
-          targetMat.color.setHex(0xf59e0b); // Amber/orange indicates rail bounce
-        } else {
-          targetMat.color.setHex(0x38bdf8); // Sky blue
-        }
-      }
-      targetGuideLine.geometry.setFromPoints(targetThreePoints);
-      targetGuideLine.computeLineDistances();
-      targetGuideLine.visible = true;
-
-      // 90-degree Tangent line for Cue ball deflection
+      // 90-degree tangent line for cue ball deflection
       const tangentX = -dirY;
       const tangentY = dirX;
       const dotAimTangent = cosA * tangentX + sinA * tangentY;
       const sign = dotAimTangent >= 0 ? 1 : -1;
 
-      // English / Side spin modifies tangent angle
+      // English / side spin modifies tangent angle
       const englishMod = englishX * 0.25;
       const cueDeflectLen = 70 * (1 + englishY * 0.3);
 
-      const cStart = new THREE.Vector3(
-        activeGhost.x - TABLE_WIDTH / 2,
-        -(activeGhost.y - TABLE_HEIGHT / 2),
-        BALL_RADIUS,
-      );
-      const cEnd = new THREE.Vector3(
-        activeGhost.x +
-          (tangentX * sign + dirX * englishMod) * cueDeflectLen -
-          TABLE_WIDTH / 2,
-        -(
-          activeGhost.y +
-          (tangentY * sign + dirY * englishMod) * cueDeflectLen -
-          TABLE_HEIGHT / 2
-        ),
-        BALL_RADIUS,
-      );
-
-      cueBallGuideLine.geometry.setFromPoints([cStart, cEnd]);
-      cueBallGuideLine.computeLineDistances();
-      cueBallGuideLine.visible = true;
+      guides.cueTangent = {
+        start: { x: activeGhost.x, y: activeGhost.y },
+        end: {
+          x:
+            activeGhost.x +
+            (tangentX * sign + dirX * englishMod) * cueDeflectLen,
+          y:
+            activeGhost.y +
+            (tangentY * sign + dirY * englishMod) * cueDeflectLen,
+        },
+        color: TANGENT_COLOR,
+      };
     }
-  } else {
-    ghostBallMesh.visible = false;
-    targetGuideLine.visible = false;
-    cueBallGuideLine.visible = false;
-    if (foulMarkerMesh) foulMarkerMesh.visible = false;
   }
 
-  // Position and angle cue stick with 3D elevation (elevation angle ~6.5 degrees, 0.115 rad)
-  // The cue tip is near the ball while the butt elevates naturally above table cushions (Z reaches 60-80px)
-  const pullOffset = BALL_RADIUS + 4 + power * 0.85;
-  const perpCueX = -sinA * (englishX * 7);
-  const perpCueY = cosA * (englishX * 7);
-
-  cueMesh.position.set(
-    startVec.x - Math.cos(cueAngle) * pullOffset + perpCueX,
-    startVec.y + Math.sin(cueAngle) * pullOffset - perpCueY,
-    BALL_RADIUS + 4 + englishY * 3,
-  );
-
-  // Rotate cue in 3D: Yaw to match aiming direction, Pitch to elevate butt upward
-  cueMesh.rotation.order = "ZYX";
-  cueMesh.rotation.z = -cueAngle + Math.PI / 2;
-  cueMesh.rotation.x = -0.11; // ~6.3 degrees elevation angle upward so butt clears table rails
-  cueMesh.rotation.y = 0;
-  cueMesh.visible = true;
+  return guides;
 }

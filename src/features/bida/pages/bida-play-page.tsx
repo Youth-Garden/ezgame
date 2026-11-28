@@ -14,7 +14,7 @@ import {
   GameWinner,
   type RealtimeEvent,
 } from "@/shared/types/room";
-import { BidaTable } from "../components/bida-table";
+import { BidaTable2D } from "../components/bida-table-2d";
 import { BidaScoreboard } from "../components/bida-scoreboard";
 import { useBidaGame } from "../hooks/use-bida-game";
 import { useBidaRealtimeSync } from "../hooks/use-bida-realtime-sync";
@@ -211,7 +211,7 @@ export function BidaPlayPage() {
         </div>
 
         <GameBoard gameType={GameType.BIDA}>
-          <BidaTable
+          <BidaTable2D
             balls={balls}
             isMyTurn={currentTurn === myRole}
             turnState={turnState}

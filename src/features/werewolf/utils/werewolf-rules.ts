@@ -16,7 +16,7 @@ import {
 const MIN_PLAYERS = 4;
 
 export function getRoleFaction(role: WerewolfRole): WerewolfFaction {
-  if (role === WerewolfRole.WEREWOLF) {
+  if (role === WerewolfRole.WEREWOLF || role === WerewolfRole.MINION) {
     return WerewolfFaction.WEREWOLF;
   }
   return WerewolfFaction.VILLAGE;
@@ -36,6 +36,15 @@ export function buildRoleDeck(playerCount: number): WerewolfRole[] {
 
   if (safeCount >= 6) {
     roles.push(WerewolfRole.HUNTER);
+  }
+  if (safeCount >= 7) {
+    roles.push(WerewolfRole.WITCH);
+  }
+  if (safeCount >= 8) {
+    roles.push(WerewolfRole.LYCAN);
+  }
+  if (safeCount >= 9) {
+    roles.push(WerewolfRole.MINION);
   }
   if (safeCount >= 12) {
     roles.push(WerewolfRole.HUNTER);
@@ -108,13 +117,26 @@ export function skipCurrentPhase(
       (player) => player.isAlive && player.role === WerewolfRole.SEER,
     );
     if (!seer) {
-      return { ok: true, state: resolveDawn(state) };
+      return { ok: true, state: advanceAfterNightSeer(state) };
     }
     const result = applyWerewolfAction(state, {
       actionType: WerewolfActionType.SKIP,
       actorId: seer.id,
     });
     // SKIP never carries Seer data; drop it to keep the plain result type.
+    return { ok: result.ok, state: result.state, errorCode: result.errorCode };
+  }
+  if (state.phase === WerewolfPhase.NIGHT_WITCH) {
+    const witch = state.players.find(
+      (player) => player.isAlive && player.role === WerewolfRole.WITCH,
+    );
+    if (!witch) {
+      return { ok: true, state: resolveDawn(state) };
+    }
+    const result = applyWerewolfAction(state, {
+      actionType: WerewolfActionType.SKIP,
+      actorId: witch.id,
+    });
     return { ok: result.ok, state: result.state, errorCode: result.errorCode };
   }
   if (state.phase === WerewolfPhase.DAY_DAWN) {
@@ -154,8 +176,12 @@ export function evaluateWerewolfWin(players: WerewolfPlayerState[]): {
   winReason: WerewolfWinReason | null;
 } {
   const alivePlayers = players.filter((player) => player.isAlive);
+  // The Minion counts as a wolf for parity: 1 wolf + 1 minion vs 1 villager
+  // is a wolf win, the same as 2 wolves. The Lycan counts as a non-wolf.
   const aliveWerewolves = alivePlayers.filter(
-    (player) => player.role === WerewolfRole.WEREWOLF,
+    (player) =>
+      player.role === WerewolfRole.WEREWOLF ||
+      player.role === WerewolfRole.MINION,
   ).length;
   const aliveNonWerewolves = alivePlayers.length - aliveWerewolves;
 
@@ -200,6 +226,7 @@ export function createWerewolfMatch(
         players: [],
         nightSavedPlayerId: null,
         nightKillTargetId: null,
+        nightPoisonTargetId: null,
         nightWolfVotes: {},
         pendingHunterShot: null,
         lastNightEliminatedId: null,
@@ -226,6 +253,8 @@ export function createWerewolfMatch(
       votedTargetId: null,
       lastInspectedPlayerId: null,
       lastInspectedResult: null,
+      witchHealUsed: false,
+      witchPoisonUsed: false,
     };
   });
 
@@ -244,6 +273,7 @@ export function createWerewolfMatch(
       players,
       nightSavedPlayerId: null,
       nightKillTargetId: null,
+      nightPoisonTargetId: null,
       nightWolfVotes: {},
       pendingHunterShot: null,
       lastNightEliminatedId: null,
@@ -295,21 +325,40 @@ function advanceAfterNightWerewolf(
       ),
     };
   }
+  return advanceAfterNightSeer(state);
+}
+
+/** The Witch acts last in the night: she reacts to the wolves' pick. */
+function advanceAfterNightSeer(state: WerewolfMatchState): WerewolfMatchState {
+  if (hasAliveRole(state.players, WerewolfRole.WITCH)) {
+    return {
+      ...state,
+      phase: WerewolfPhase.NIGHT_WITCH,
+      logs: appendLog(
+        state.logs,
+        state.round,
+        WerewolfPhase.NIGHT_WITCH,
+        "werewolf.log.witchTurn",
+      ),
+    };
+  }
   return resolveDawn(state);
 }
 
 function resolveDawn(state: WerewolfMatchState): WerewolfMatchState {
-  let eliminatedId: string | null = null;
+  const eliminatedIds: string[] = [];
   let logs = state.logs;
 
   const updatedPlayers = state.players.map((player) => {
-    if (
+    const isWolfVictim =
       state.nightKillTargetId &&
       player.id === state.nightKillTargetId &&
-      player.id !== state.nightSavedPlayerId &&
-      player.isAlive
-    ) {
-      eliminatedId = player.id;
+      player.id !== state.nightSavedPlayerId;
+    // Poison bypasses the Doctor's save (and a Witch heal).
+    const isPoisonVictim =
+      state.nightPoisonTargetId && player.id === state.nightPoisonTargetId;
+    if (player.isAlive && (isWolfVictim || isPoisonVictim)) {
+      eliminatedIds.push(player.id);
       return {
         ...player,
         isAlive: false,
@@ -318,16 +367,33 @@ function resolveDawn(state: WerewolfMatchState): WerewolfMatchState {
     return player;
   });
 
-  if (eliminatedId) {
+  const wolfVictimId =
+    eliminatedIds.find((id) => id === state.nightKillTargetId) ?? null;
+  const poisonVictimId =
+    eliminatedIds.find((id) => id === state.nightPoisonTargetId) ?? null;
+  const eliminatedId = wolfVictimId ?? poisonVictimId;
+
+  if (wolfVictimId) {
     logs = appendLog(
       logs,
       state.round,
       WerewolfPhase.DAY_DAWN,
       "werewolf.log.nightEliminated",
       null,
-      eliminatedId,
+      wolfVictimId,
     );
-  } else {
+  }
+  if (poisonVictimId && poisonVictimId !== wolfVictimId) {
+    logs = appendLog(
+      logs,
+      state.round,
+      WerewolfPhase.DAY_DAWN,
+      "werewolf.log.nightEliminated",
+      null,
+      poisonVictimId,
+    );
+  }
+  if (!eliminatedId) {
     logs = appendLog(
       logs,
       state.round,
@@ -338,10 +404,19 @@ function resolveDawn(state: WerewolfMatchState): WerewolfMatchState {
     );
   }
 
-  const eliminatedPlayer = eliminatedId
-    ? updatedPlayers.find((player) => player.id === eliminatedId)
-    : undefined;
-  if (eliminatedPlayer?.role === WerewolfRole.HUNTER) {
+  // If two Hunters die in one night (wolf victim + poison victim at 12
+  // players), only the first gets a shot: the engine holds a single
+  // pendingHunterShot. The wolf victim's Hunter shoots first.
+  const eliminatedHunter =
+    updatedPlayers.find(
+      (player) =>
+        player.id === wolfVictimId && player.role === WerewolfRole.HUNTER,
+    ) ??
+    updatedPlayers.find(
+      (player) =>
+        player.id === poisonVictimId && player.role === WerewolfRole.HUNTER,
+    );
+  if (eliminatedHunter) {
     // The Hunter shoots before the win check runs — the shot can flip the outcome.
     return {
       ...state,
@@ -349,7 +424,7 @@ function resolveDawn(state: WerewolfMatchState): WerewolfMatchState {
       players: updatedPlayers,
       lastNightEliminatedId: eliminatedId,
       pendingHunterShot: {
-        hunterId: eliminatedPlayer.id,
+        hunterId: eliminatedHunter.id,
         resumePhase: WerewolfPhase.DAY_DAWN,
         resumeRound: state.round,
       },
@@ -459,6 +534,7 @@ function resumeAfterHunterShot(
     players: resetVotes(players),
     nightSavedPlayerId: null,
     nightKillTargetId: null,
+    nightPoisonTargetId: null,
     pendingHunterShot: null,
     logs: appendLog(
       logs,
@@ -635,6 +711,7 @@ export function resolveDayVote(state: WerewolfMatchState): WerewolfRuleResult {
       players: playersAfterVote,
       nightSavedPlayerId: null,
       nightKillTargetId: null,
+      nightPoisonTargetId: null,
       lastDayEliminatedId: eliminatedId,
       logs: appendLog(logs, nextRound, nextPhase, "werewolf.log.nightStart"),
     },
@@ -761,7 +838,7 @@ export function applyWerewolfAction(
       return { ok: false, errorCode: "ROLE_MISMATCH", state };
     }
     if (payload.actionType === WerewolfActionType.SKIP || !payload.targetId) {
-      return { ok: true, state: resolveDawn(state) };
+      return { ok: true, state: advanceAfterNightSeer(state) };
     }
     const target = state.players.find(
       (player) =>
@@ -773,8 +850,10 @@ export function applyWerewolfAction(
       return { ok: false, errorCode: "INVALID_TARGET", state };
     }
 
+    // A Lycan reads as a werewolf to the Seer; a Minion reads as a villager.
     const inspectionResult =
-      target.role === WerewolfRole.WEREWOLF
+      target.role === WerewolfRole.WEREWOLF ||
+      target.role === WerewolfRole.LYCAN
         ? WerewolfSeerResult.WEREWOLF
         : WerewolfSeerResult.VILLAGER;
 
@@ -788,7 +867,7 @@ export function applyWerewolfAction(
         : player,
     );
 
-    const nextState = resolveDawn({
+    const nextState = advanceAfterNightSeer({
       ...state,
       players: updatedPlayers,
       logs: appendLog(
@@ -802,6 +881,76 @@ export function applyWerewolfAction(
     });
 
     return { ok: true, state: nextState, data: inspectionResult };
+  }
+
+  if (state.phase === WerewolfPhase.NIGHT_WITCH) {
+    if (actor.role !== WerewolfRole.WITCH) {
+      return { ok: false, errorCode: "ROLE_MISMATCH", state };
+    }
+    if (payload.actionType === WerewolfActionType.SKIP || !payload.targetId) {
+      return { ok: true, state: resolveDawn(state) };
+    }
+    if (
+      payload.actionType !== WerewolfActionType.WITCH_HEAL &&
+      payload.actionType !== WerewolfActionType.WITCH_POISON
+    ) {
+      return { ok: false, errorCode: "INVALID_VOTE_ACTION", state };
+    }
+    const target = state.players.find(
+      (player) => player.id === payload.targetId && player.isAlive,
+    );
+    if (!target) {
+      return { ok: false, errorCode: "INVALID_TARGET", state };
+    }
+    if (payload.actionType === WerewolfActionType.WITCH_HEAL) {
+      if (actor.witchHealUsed) {
+        return { ok: false, errorCode: "WITCH_POTION_USED", state };
+      }
+      const updatedPlayers = state.players.map((player) =>
+        player.id === actor.id ? { ...player, witchHealUsed: true } : player,
+      );
+      // Healing stays in NIGHT_WITCH: the Witch may still poison this night.
+      return {
+        ok: true,
+        state: {
+          ...state,
+          players: updatedPlayers,
+          nightSavedPlayerId: target.id,
+          logs: appendLog(
+            state.logs,
+            state.round,
+            WerewolfPhase.NIGHT_WITCH,
+            "werewolf.log.witchHealed",
+            actor.id,
+            target.id,
+          ),
+        },
+      };
+    }
+    if (actor.witchPoisonUsed) {
+      return { ok: false, errorCode: "WITCH_POTION_USED", state };
+    }
+    const updatedPlayers = state.players.map((player) =>
+      player.id === actor.id ? { ...player, witchPoisonUsed: true } : player,
+    );
+    // Poisoning stays in NIGHT_WITCH: the Witch may still heal this night;
+    // SKIP (or the phase timeout) ends her turn and resolves the dawn.
+    return {
+      ok: true,
+      state: {
+        ...state,
+        players: updatedPlayers,
+        nightPoisonTargetId: target.id,
+        logs: appendLog(
+          state.logs,
+          state.round,
+          WerewolfPhase.NIGHT_WITCH,
+          "werewolf.log.witchPoisoned",
+          actor.id,
+          target.id,
+        ),
+      },
+    };
   }
 
   if (state.phase === WerewolfPhase.DAY_VOTE) {

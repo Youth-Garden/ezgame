@@ -1,10 +1,13 @@
 "use client";
 
-import React from "react";
-import { Avatar } from "@/shared/components/ui/avatar";
+import React, { type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/shared/components/ui/button";
+import {
+  MultiplayerWaitingRoom,
+  type WaitingRoomPlayer,
+} from "@/shared/components/multiplayer-waiting-room";
 import type { WerewolfRoomPlayer } from "../hooks/use-werewolf-room";
+import { isBotClientId, isBotDisplayName } from "../bots/bot-names";
 
 export interface WerewolfWaitingRoomProps {
   players: WerewolfRoomPlayer[];
@@ -15,8 +18,16 @@ export interface WerewolfWaitingRoomProps {
   isSupabaseConfigured: boolean;
   isChannelReady: boolean;
   onStartGame: () => void;
+  /** Game-specific extra under the footer (bot controls in test rooms). */
+  footer?: ReactNode;
 }
 
+/**
+ * Thin wrapper over the shared MultiplayerWaitingRoom: maps the Werewolf
+ * presence shape to WaitingRoomPlayer and passes already-translated
+ * labels. The play page keeps using this component unchanged, and the
+ * lobby renders exactly as before.
+ */
 export const WerewolfWaitingRoom: React.FC<WerewolfWaitingRoomProps> = ({
   players,
   isHost,
@@ -26,90 +37,47 @@ export const WerewolfWaitingRoom: React.FC<WerewolfWaitingRoomProps> = ({
   isSupabaseConfigured,
   isChannelReady,
   onStartGame,
+  footer,
 }) => {
   const t = useTranslations("werewolf");
-  const tGames = useTranslations("games");
-  const canStart = isHost && players.length >= minPlayers;
+
+  const waitingPlayers: WaitingRoomPlayer[] = players.map((player) => ({
+    id: player.id,
+    name: player.name,
+    avatarUrl: player.avatarUrl,
+    isBot:
+      player.isBot || isBotDisplayName(player.name) || isBotClientId(player.id),
+  }));
+
+  // Players arrive sorted by joinedAt, earliest first; the host is the
+  // earliest non-bot joiner (same rule useWerewolfRoom uses for isHost).
+  const hostId = players.find((player) => !player.isBot)?.id ?? null;
+
+  const connectionState = !isSupabaseConfigured
+    ? "offline"
+    : !isChannelReady
+      ? "joining"
+      : "ready";
 
   return (
-    <div className="w-full rounded-2xl bg-card p-4 sm:p-6">
-      <div className="flex flex-col gap-4">
-        {!isSupabaseConfigured && (
-          <p className="rounded-xl bg-muted/40 px-3 py-2 text-xs text-foreground">
-            {t("lobby.offline")}
-          </p>
-        )}
-
-        {isSupabaseConfigured && !isChannelReady && (
-          <p className="text-xs text-muted-foreground">{t("lobby.joining")}</p>
-        )}
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {players.map((player, index) => (
-            <div
-              key={player.id}
-              className="flex items-center gap-2 rounded-xl bg-muted/40 p-3"
-            >
-              <Avatar
-                size="default"
-                src={player.avatarUrl}
-                alt={player.name}
-                fallback={player.name.slice(0, 1).toUpperCase()}
-              />
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate text-sm font-medium text-foreground">
-                  {player.name}
-                </span>
-                {index === 0 && (
-                  <span className="text-xs text-muted-foreground">
-                    {t("lobby.host")}
-                  </span>
-                )}
-              </div>
-            </div>
-          ))}
-          {Array.from({
-            length: Math.max(0, targetPlayerCount - players.length),
-          }).map((_, index) => (
-            <div
-              key={`empty-${index}`}
-              className="flex items-center gap-2 rounded-xl border border-dashed border-muted p-3"
-            >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-dashed border-muted" />
-              <span className="truncate text-sm text-muted-foreground">
-                {t("lobby.waiting")}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex flex-col items-center gap-2">
-          {isHost ? (
-            <>
-              <Button
-                size="default"
-                variant="default"
-                disabled={!canStart}
-                onClick={onStartGame}
-              >
-                {t("lobby.startGame")}
-              </Button>
-              {!canStart && (
-                <span className="text-xs text-muted-foreground">
-                  {t("lobby.needMorePlayers", { min: minPlayers })}
-                </span>
-              )}
-            </>
-          ) : (
-            <span className="text-xs text-muted-foreground">
-              {t("lobby.waiting")}
-            </span>
-          )}
-          <span className="text-xs text-muted-foreground">
-            {minPlayers}–{maxPlayers} {tGames("werewolf.players")}
-          </span>
-        </div>
-      </div>
-    </div>
+    <MultiplayerWaitingRoom
+      players={waitingPlayers}
+      hostId={hostId}
+      targetPlayerCount={targetPlayerCount}
+      minPlayers={minPlayers}
+      maxPlayers={maxPlayers}
+      isHost={isHost}
+      onStartGame={onStartGame}
+      connectionState={connectionState}
+      footer={footer}
+      labels={{
+        waiting: t("lobby.waiting"),
+        host: t("lobby.host"),
+        startGame: t("lobby.startGame"),
+        needMorePlayers: t("lobby.needMorePlayers", { min: minPlayers }),
+        offline: t("lobby.offline"),
+        joining: t("lobby.joining"),
+      }}
+    />
   );
 };

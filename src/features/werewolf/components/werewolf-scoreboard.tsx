@@ -27,6 +27,9 @@ export const WerewolfScoreboard: React.FC<WerewolfScoreboardProps> = ({
     DOCTOR: "doctor",
     HUNTER: "hunter",
     VILLAGER: "villager",
+    WITCH: "witch",
+    LYCAN: "lycan",
+    MINION: "minion",
   };
   const roleName = localPlayer
     ? t("role." + roleKey[localPlayer.role] + ".name")

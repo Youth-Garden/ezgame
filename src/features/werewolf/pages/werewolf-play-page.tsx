@@ -1,38 +1,59 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { GameType } from "@/shared/types/room";
-import { Button } from "@/shared/components/ui/button";
-import { usePortal } from "@/shared/components/portal";
-import { PageTransition } from "@/shared/components/page-transition";
-import { RoomHeader } from "@/shared/components/room-header";
-import { GameBoard } from "@/shared/components/game-board";
+import dynamic from "next/dynamic";
 import { WerewolfBoard } from "@/features/werewolf/components/werewolf-board";
+import { WerewolfChat } from "@/features/werewolf/components/werewolf-chat";
 import {
   WerewolfRoleDialog,
   WerewolfRoleDialogData,
 } from "@/features/werewolf/components/werewolf-role-dialog";
 import { WerewolfScoreboard } from "@/features/werewolf/components/werewolf-scoreboard";
 import { WerewolfWaitingRoom } from "@/features/werewolf/components/werewolf-waiting-room";
-import { useWerewolfRoom } from "@/features/werewolf/hooks/use-werewolf-room";
 import { DEFAULT_WEREWOLF_CONFIG } from "@/features/werewolf/config/werewolf-config";
+import { useWerewolfRoom } from "@/features/werewolf/hooks/use-werewolf-room";
 import {
   WerewolfActionType,
   WerewolfPhase,
+  WerewolfRole,
   WerewolfSeerResult,
 } from "@/features/werewolf/types";
+import { canSendChat } from "@/features/werewolf/utils/werewolf-chat";
+import { GameBoard } from "@/shared/components/game-board";
+import { PageTransition } from "@/shared/components/page-transition";
+import { usePortal } from "@/shared/components/portal";
+import { RoomHeader } from "@/shared/components/room-header";
+import { Button } from "@/shared/components/ui/button";
+import { GameType } from "@/shared/types/room";
+import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
+import React, { useEffect, useState } from "react";
 
 const ERROR_KEY: Record<string, string> = {
   MIN_PLAYERS_REQUIRED: "minPlayers",
+  BOTS_NOT_ALLOWED: "botsNotAllowed",
   INVALID_ACTOR: "invalidActor",
   ROLE_MISMATCH: "roleMismatch",
   CONSECUTIVE_PROTECT_FORBIDDEN: "consecutiveProtect",
   INVALID_TARGET: "invalidTarget",
   INVALID_VOTE_ACTION: "invalidVote",
   INVALID_PHASE: "invalidPhase",
+  WITCH_POTION_USED: "witchPotionUsed",
 };
+
+// Dev-only test entry (§8.5): no URL param — in a development build the
+// floating test panel is available to the host; a production build has no
+// panel and no bot code path (the dynamic import below is never loaded
+// because `IS_DEV` is false). `process.env.NODE_ENV` is inlined at build time.
+const IS_DEV = process.env.NODE_ENV !== "production";
+
+// Dynamically imported so bot code stays out of the production bundle.
+const WerewolfTestPanel = dynamic(
+  () =>
+    import("@/features/werewolf/bots/werewolf-test-panel").then(
+      (m) => m.WerewolfTestPanel,
+    ),
+  { ssr: false },
+);
 
 export const WerewolfPlayPage: React.FC = () => {
   const t = useTranslations("werewolf");
@@ -41,6 +62,7 @@ export const WerewolfPlayPage: React.FC = () => {
   const params = useParams();
   const roomCode = ((params?.code as string) || "").toUpperCase();
   const {
+    clientId,
     players,
     isHost,
     isChannelReady,
@@ -49,14 +71,17 @@ export const WerewolfPlayPage: React.FC = () => {
     targetPlayerCount,
     matchState,
     localPlayer,
+    chatMessages,
+    sendChatMessage,
     lastSeerResult,
+    witchVictimId,
     lastErrorCode,
     roomErrorCode,
     timeLeft,
     startGame,
     submitAction,
     finalizeDayVote,
-  } = useWerewolfRoom({ roomCode });
+  } = useWerewolfRoom({ roomCode, allowBots: IS_DEV });
 
   useEffect(() => {
     setSelectedTargetId(null);
@@ -85,7 +110,15 @@ export const WerewolfPlayPage: React.FC = () => {
     if (!localPlayer) {
       return;
     }
-    presentRoleDialog({ role: localPlayer.role });
+    // The Minion's client derives the wolf ids locally from the shared deal
+    // seed (same mechanism as the Seer's local result) — no network change.
+    const packPlayerNames =
+      localPlayer.role === WerewolfRole.MINION
+        ? matchState?.players
+            .filter((player) => player.role === WerewolfRole.WEREWOLF)
+            .map((player) => player.name)
+        : undefined;
+    presentRoleDialog({ role: localPlayer.role, packPlayerNames });
   };
 
   const seerResultName = lastSeerResult
@@ -101,6 +134,14 @@ export const WerewolfPlayPage: React.FC = () => {
     !matchState.winnerFaction;
 
   const errorKey = lastErrorCode ? ERROR_KEY[lastErrorCode] : null;
+
+  // Discussion chat: same gate as the hook's sendChatMessage (day + alive).
+  const chatCanSend = canSendChat({
+    isGameStarted,
+    phase: matchState?.phase ?? null,
+    isAlive: localPlayer?.isAlive ?? false,
+    isBot: false,
+  });
 
   const roomNotice = roomErrorCode
     ? t("play." + roomErrorCode, { code: roomCode })
@@ -118,26 +159,35 @@ export const WerewolfPlayPage: React.FC = () => {
         isOpponentOnline={players.length > 1}
         isGameActive={isGameActive}
       />
-      <main className="flex-1 relative w-full overflow-hidden p-2 sm:p-4 flex items-center justify-center">
-        <div className="relative w-full max-w-[640px] flex flex-col items-center justify-center">
+      <main className="flex-1 relative w-full p-2 sm:p-4 flex flex-col items-center">
+        <div
+          className={`relative my-auto w-full ${isGameStarted ? "max-w-[640px]" : "max-w-[720px]"} flex flex-col items-center justify-center`}
+        >
           {!isGameStarted ? (
-            <WerewolfWaitingRoom
-              players={players}
-              isHost={isHost}
-              minPlayers={DEFAULT_WEREWOLF_CONFIG.minPlayers}
-              maxPlayers={DEFAULT_WEREWOLF_CONFIG.maxPlayers}
-              targetPlayerCount={targetPlayerCount}
-              isSupabaseConfigured={isSupabaseConfigured}
-              isChannelReady={isChannelReady}
-              onStartGame={startGame}
-            />
+            <>
+              <WerewolfWaitingRoom
+                players={players}
+                isHost={isHost}
+                minPlayers={DEFAULT_WEREWOLF_CONFIG.minPlayers}
+                maxPlayers={DEFAULT_WEREWOLF_CONFIG.maxPlayers}
+                targetPlayerCount={targetPlayerCount}
+                isSupabaseConfigured={isSupabaseConfigured}
+                isChannelReady={isChannelReady}
+                onStartGame={startGame}
+              />
+              {errorKey && (
+                <div className="mt-3 w-full rounded-xl bg-muted/40 px-3 py-2 text-xs text-foreground">
+                  {t("error." + errorKey)}
+                </div>
+              )}
+            </>
           ) : !matchState ? (
             <div className="w-full rounded-2xl bg-card p-4 text-sm text-foreground shadow-sm">
               {t("play.syncing")}
             </div>
           ) : (
             <>
-              <div className="absolute bottom-full mb-2 sm:mb-3 w-full left-0 right-0">
+              <div className="w-full mb-2 sm:mb-3">
                 <WerewolfScoreboard
                   matchState={matchState}
                   localPlayer={localPlayer}
@@ -154,6 +204,7 @@ export const WerewolfPlayPage: React.FC = () => {
                   onFinalizeDayVote={finalizeDayVote}
                   isHost={isHost}
                   timeLeft={timeLeft}
+                  witchVictimId={witchVictimId}
                 />
               </GameBoard>
               <div className="mt-3 flex items-center gap-2">
@@ -170,6 +221,15 @@ export const WerewolfPlayPage: React.FC = () => {
                   {t("play.newMatch")}
                 </Button>
               </div>
+              <WerewolfChat
+                messages={chatMessages}
+                clientId={clientId}
+                phase={matchState.phase}
+                isAlive={localPlayer?.isAlive ?? false}
+                isSpectator={!localPlayer}
+                canSend={chatCanSend}
+                onSend={sendChatMessage}
+              />
               {!localPlayer && (
                 <div className="mt-3 w-full rounded-xl bg-muted/40 px-3 py-2 text-xs text-foreground">
                   {t("play.spectator")}
@@ -194,6 +254,16 @@ export const WerewolfPlayPage: React.FC = () => {
           )}
         </div>
       </main>
+      {IS_DEV && (
+        <WerewolfTestPanel
+          roomCode={roomCode}
+          isHost={isHost}
+          isChannelReady={isChannelReady}
+          playerCount={players.length}
+          targetPlayerCount={targetPlayerCount}
+          rosterNames={players.map((player) => player.name)}
+        />
+      )}
     </PageTransition>
   );
 };

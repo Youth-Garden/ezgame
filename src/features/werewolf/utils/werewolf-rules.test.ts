@@ -17,6 +17,7 @@ import {
   createWerewolfMatch,
   deriveWerewolfRoles,
   evaluateWerewolfWin,
+  getRoleFaction,
   resolveDayVote,
   skipCurrentPhase,
 } from "@/features/werewolf/utils/werewolf-rules";
@@ -48,6 +49,8 @@ function makeDeterministicPlayers(
     votedTargetId: null,
     lastInspectedPlayerId: null,
     lastInspectedResult: null,
+    witchHealUsed: false,
+    witchPoisonUsed: false,
   }));
 }
 
@@ -62,6 +65,7 @@ function makeState(
     players: makeDeterministicPlayers(roles),
     nightSavedPlayerId: null,
     nightKillTargetId: null,
+    nightPoisonTargetId: null,
     nightWolfVotes: {},
     pendingHunterShot: null,
     lastNightEliminatedId: null,
@@ -73,31 +77,90 @@ function makeState(
 }
 
 describe("werewolf-rules", () => {
-  test("builds balanced role decks for small and larger lobbies", () => {
+  test("builds the phase-1 role deck for every player count 6-12", () => {
+    // Exact multisets from plan section 3.4: Witch joins at 7, Lycan at 8,
+    // Minion at 9; wolf counts (1/2/3) and Hunter thresholds (1 at 6+,
+    // 2nd at 12) are unchanged.
+    const expected: Record<number, Partial<Record<WerewolfRole, number>>> = {
+      6: {
+        [WerewolfRole.WEREWOLF]: 1,
+        [WerewolfRole.SEER]: 1,
+        [WerewolfRole.DOCTOR]: 1,
+        [WerewolfRole.HUNTER]: 1,
+        [WerewolfRole.VILLAGER]: 2,
+      },
+      7: {
+        [WerewolfRole.WEREWOLF]: 2,
+        [WerewolfRole.SEER]: 1,
+        [WerewolfRole.DOCTOR]: 1,
+        [WerewolfRole.HUNTER]: 1,
+        [WerewolfRole.WITCH]: 1,
+        [WerewolfRole.VILLAGER]: 1,
+      },
+      8: {
+        [WerewolfRole.WEREWOLF]: 2,
+        [WerewolfRole.SEER]: 1,
+        [WerewolfRole.DOCTOR]: 1,
+        [WerewolfRole.HUNTER]: 1,
+        [WerewolfRole.WITCH]: 1,
+        [WerewolfRole.LYCAN]: 1,
+        [WerewolfRole.VILLAGER]: 1,
+      },
+      9: {
+        [WerewolfRole.WEREWOLF]: 2,
+        [WerewolfRole.SEER]: 1,
+        [WerewolfRole.DOCTOR]: 1,
+        [WerewolfRole.HUNTER]: 1,
+        [WerewolfRole.WITCH]: 1,
+        [WerewolfRole.LYCAN]: 1,
+        [WerewolfRole.MINION]: 1,
+        [WerewolfRole.VILLAGER]: 1,
+      },
+      10: {
+        [WerewolfRole.WEREWOLF]: 3,
+        [WerewolfRole.SEER]: 1,
+        [WerewolfRole.DOCTOR]: 1,
+        [WerewolfRole.HUNTER]: 1,
+        [WerewolfRole.WITCH]: 1,
+        [WerewolfRole.LYCAN]: 1,
+        [WerewolfRole.MINION]: 1,
+        [WerewolfRole.VILLAGER]: 1,
+      },
+      11: {
+        [WerewolfRole.WEREWOLF]: 3,
+        [WerewolfRole.SEER]: 1,
+        [WerewolfRole.DOCTOR]: 1,
+        [WerewolfRole.HUNTER]: 1,
+        [WerewolfRole.WITCH]: 1,
+        [WerewolfRole.LYCAN]: 1,
+        [WerewolfRole.MINION]: 1,
+        [WerewolfRole.VILLAGER]: 2,
+      },
+      12: {
+        [WerewolfRole.WEREWOLF]: 3,
+        [WerewolfRole.SEER]: 1,
+        [WerewolfRole.DOCTOR]: 1,
+        [WerewolfRole.HUNTER]: 2,
+        [WerewolfRole.WITCH]: 1,
+        [WerewolfRole.LYCAN]: 1,
+        [WerewolfRole.MINION]: 1,
+        [WerewolfRole.VILLAGER]: 2,
+      },
+    };
+    for (const [count, counts] of Object.entries(expected)) {
+      const deck = buildRoleDeck(Number(count));
+      expect(deck).toHaveLength(Number(count));
+      for (const [role, count] of Object.entries(counts)) {
+        expect(deck.filter((deckRole) => deckRole === role)).toHaveLength(
+          count,
+        );
+      }
+    }
     const fourDeck = buildRoleDeck(4);
     expect(fourDeck).toHaveLength(4);
     expect(
       fourDeck.filter((role) => role === WerewolfRole.WEREWOLF),
     ).toHaveLength(1);
-
-    const sevenDeck = buildRoleDeck(7);
-    expect(sevenDeck).toHaveLength(7);
-    expect(
-      sevenDeck.filter((role) => role === WerewolfRole.WEREWOLF),
-    ).toHaveLength(2);
-    expect(sevenDeck.includes(WerewolfRole.HUNTER)).toBe(true);
-
-    const twelveDeck = buildRoleDeck(12);
-    expect(twelveDeck).toHaveLength(12);
-    expect(
-      twelveDeck.filter((role) => role === WerewolfRole.WEREWOLF),
-    ).toHaveLength(3);
-    expect(
-      twelveDeck.filter((role) => role === WerewolfRole.HUNTER),
-    ).toHaveLength(2);
-    expect(
-      twelveDeck.filter((role) => role === WerewolfRole.VILLAGER),
-    ).toHaveLength(5);
   });
 
   test("rejects match creation below minimum players", () => {
@@ -539,5 +602,255 @@ describe("werewolf-rules", () => {
     expect(matchA.state.players.map((player) => player.role)).toEqual(
       matchB.state.players.map((player) => player.role),
     );
+  });
+
+  test("witch heal saves the wolves' victim at dawn", () => {
+    const state = makeState(
+      [
+        WerewolfRole.WITCH,
+        WerewolfRole.WEREWOLF,
+        WerewolfRole.SEER,
+        WerewolfRole.VILLAGER,
+        WerewolfRole.VILLAGER,
+        WerewolfRole.VILLAGER,
+      ],
+      WerewolfPhase.NIGHT_WEREWOLF,
+    );
+    const afterWolf = applyWerewolfAction(state, {
+      actionType: WerewolfActionType.KILL_VOTE,
+      actorId: "u-2",
+      targetId: "u-4",
+    });
+    expect(afterWolf.ok).toBe(true);
+    expect(afterWolf.state.phase).toBe(WerewolfPhase.NIGHT_SEER);
+    const afterSeer = applyWerewolfAction(afterWolf.state, {
+      actionType: WerewolfActionType.SKIP,
+      actorId: "u-3",
+    });
+    expect(afterSeer.ok).toBe(true);
+    expect(afterSeer.state.phase).toBe(WerewolfPhase.NIGHT_WITCH);
+    const heal = applyWerewolfAction(afterSeer.state, {
+      actionType: WerewolfActionType.WITCH_HEAL,
+      actorId: "u-1",
+      targetId: "u-4",
+    });
+    expect(heal.ok).toBe(true);
+    // Healing stays in NIGHT_WITCH: the Witch may still poison this night.
+    expect(heal.state.phase).toBe(WerewolfPhase.NIGHT_WITCH);
+    expect(heal.state.nightSavedPlayerId).toBe("u-4");
+    const dawn = applyWerewolfAction(heal.state, {
+      actionType: WerewolfActionType.SKIP,
+      actorId: "u-1",
+    });
+    expect(dawn.ok).toBe(true);
+    expect(dawn.state.phase).toBe(WerewolfPhase.DAY_DAWN);
+    expect(dawn.state.lastNightEliminatedId).toBeNull();
+    expect(
+      dawn.state.players.find((player) => player.id === "u-4")?.isAlive,
+    ).toBe(true);
+  });
+
+  test("witch poison kills anyone, even a doctor-protected player", () => {
+    const state = makeState(
+      [
+        WerewolfRole.DOCTOR,
+        WerewolfRole.WEREWOLF,
+        WerewolfRole.SEER,
+        WerewolfRole.WITCH,
+        WerewolfRole.VILLAGER,
+        WerewolfRole.VILLAGER,
+      ],
+      WerewolfPhase.NIGHT_DOCTOR,
+    );
+    const afterDoctor = applyWerewolfAction(state, {
+      actionType: WerewolfActionType.PROTECT,
+      actorId: "u-1",
+      targetId: "u-5",
+    });
+    expect(afterDoctor.ok).toBe(true);
+    const afterWolf = applyWerewolfAction(afterDoctor.state, {
+      actionType: WerewolfActionType.KILL_VOTE,
+      actorId: "u-2",
+      targetId: "u-5",
+    });
+    expect(afterWolf.ok).toBe(true);
+    const afterSeer = applyWerewolfAction(afterWolf.state, {
+      actionType: WerewolfActionType.SKIP,
+      actorId: "u-3",
+    });
+    expect(afterSeer.state.phase).toBe(WerewolfPhase.NIGHT_WITCH);
+    const poison = applyWerewolfAction(afterSeer.state, {
+      actionType: WerewolfActionType.WITCH_POISON,
+      actorId: "u-4",
+      targetId: "u-5",
+    });
+    expect(poison.ok).toBe(true);
+    expect(poison.state.phase).toBe(WerewolfPhase.NIGHT_WITCH);
+    const dawn = applyWerewolfAction(poison.state, {
+      actionType: WerewolfActionType.SKIP,
+      actorId: "u-4",
+    });
+    expect(dawn.state.phase).toBe(WerewolfPhase.DAY_DAWN);
+    expect(dawn.state.lastNightEliminatedId).toBe("u-5");
+    expect(
+      dawn.state.players.find((player) => player.id === "u-5")?.isAlive,
+    ).toBe(false);
+  });
+
+  test("witch can heal and poison in the same night, but never twice", () => {
+    const state = makeState(
+      [
+        WerewolfRole.WITCH,
+        WerewolfRole.WEREWOLF,
+        WerewolfRole.SEER,
+        WerewolfRole.VILLAGER,
+        WerewolfRole.VILLAGER,
+        WerewolfRole.VILLAGER,
+      ],
+      WerewolfPhase.NIGHT_WEREWOLF,
+    );
+    const afterWolf = applyWerewolfAction(state, {
+      actionType: WerewolfActionType.KILL_VOTE,
+      actorId: "u-2",
+      targetId: "u-4",
+    });
+    const afterSeer = applyWerewolfAction(afterWolf.state, {
+      actionType: WerewolfActionType.SKIP,
+      actorId: "u-3",
+    });
+    expect(afterSeer.state.phase).toBe(WerewolfPhase.NIGHT_WITCH);
+    const heal = applyWerewolfAction(afterSeer.state, {
+      actionType: WerewolfActionType.WITCH_HEAL,
+      actorId: "u-1",
+      targetId: "u-4",
+    });
+    expect(heal.ok).toBe(true);
+    const secondHeal = applyWerewolfAction(heal.state, {
+      actionType: WerewolfActionType.WITCH_HEAL,
+      actorId: "u-1",
+      targetId: "u-5",
+    });
+    expect(secondHeal.ok).toBe(false);
+    expect(secondHeal.errorCode).toBe("WITCH_POTION_USED");
+    const poison = applyWerewolfAction(heal.state, {
+      actionType: WerewolfActionType.WITCH_POISON,
+      actorId: "u-1",
+      targetId: "u-5",
+    });
+    expect(poison.ok).toBe(true);
+    const secondPoison = applyWerewolfAction(poison.state, {
+      actionType: WerewolfActionType.WITCH_POISON,
+      actorId: "u-1",
+      targetId: "u-6",
+    });
+    expect(secondPoison.ok).toBe(false);
+    expect(secondPoison.errorCode).toBe("WITCH_POTION_USED");
+    const dawn = applyWerewolfAction(poison.state, {
+      actionType: WerewolfActionType.SKIP,
+      actorId: "u-1",
+    });
+    expect(dawn.state.lastNightEliminatedId).toBe("u-5");
+    expect(
+      dawn.state.players.find((player) => player.id === "u-4")?.isAlive,
+    ).toBe(true);
+    expect(
+      dawn.state.players.find((player) => player.id === "u-5")?.isAlive,
+    ).toBe(false);
+  });
+
+  test("witch phase is skipped when the witch is dead", () => {
+    const alive = makeState(
+      [
+        WerewolfRole.WITCH,
+        WerewolfRole.WEREWOLF,
+        WerewolfRole.SEER,
+        WerewolfRole.VILLAGER,
+        WerewolfRole.VILLAGER,
+        WerewolfRole.VILLAGER,
+      ],
+      WerewolfPhase.NIGHT_WITCH,
+    );
+    const deadWitch: WerewolfMatchState = {
+      ...alive,
+      nightKillTargetId: "u-4",
+      players: alive.players.map((player) =>
+        player.id === "u-1" ? { ...player, isAlive: false } : player,
+      ),
+    };
+    const skipped = skipCurrentPhase(deadWitch);
+    expect(skipped.ok).toBe(true);
+    expect(skipped.state.phase).toBe(WerewolfPhase.DAY_DAWN);
+    expect(skipped.state.lastNightEliminatedId).toBe("u-4");
+    // A living Witch timing out just skips her action, same as SKIP.
+    const timedOut = skipCurrentPhase({
+      ...alive,
+      nightKillTargetId: "u-4",
+    });
+    expect(timedOut.ok).toBe(true);
+    expect(timedOut.state.phase).toBe(WerewolfPhase.DAY_DAWN);
+    expect(timedOut.state.lastNightEliminatedId).toBe("u-4");
+  });
+
+  test("seer inspecting a lycan learns they are a werewolf", () => {
+    const state = makeState(
+      [
+        WerewolfRole.DOCTOR,
+        WerewolfRole.WEREWOLF,
+        WerewolfRole.SEER,
+        WerewolfRole.LYCAN,
+      ],
+      WerewolfPhase.NIGHT_SEER,
+    );
+    const result = applyWerewolfAction(state, {
+      actionType: WerewolfActionType.INSPECT,
+      actorId: "u-3",
+      targetId: "u-4",
+    });
+    expect(result.ok).toBe(true);
+    expect(result.data).toBe(WerewolfSeerResult.WEREWOLF);
+  });
+
+  test("seer inspecting a minion learns they are a villager", () => {
+    const state = makeState(
+      [
+        WerewolfRole.DOCTOR,
+        WerewolfRole.WEREWOLF,
+        WerewolfRole.SEER,
+        WerewolfRole.MINION,
+      ],
+      WerewolfPhase.NIGHT_SEER,
+    );
+    const result = applyWerewolfAction(state, {
+      actionType: WerewolfActionType.INSPECT,
+      actorId: "u-3",
+      targetId: "u-4",
+    });
+    expect(result.ok).toBe(true);
+    expect(result.data).toBe(WerewolfSeerResult.VILLAGER);
+  });
+
+  test("minion counts as a werewolf for parity", () => {
+    expect(getRoleFaction(WerewolfRole.MINION)).toBe(WerewolfFaction.WEREWOLF);
+    expect(getRoleFaction(WerewolfRole.LYCAN)).toBe(WerewolfFaction.VILLAGE);
+    expect(getRoleFaction(WerewolfRole.WITCH)).toBe(WerewolfFaction.VILLAGE);
+    const parity = evaluateWerewolfWin(
+      makeDeterministicPlayers([
+        WerewolfRole.WEREWOLF,
+        WerewolfRole.MINION,
+        WerewolfRole.VILLAGER,
+      ]),
+    );
+    expect(parity.winnerFaction).toBe(WerewolfFaction.WEREWOLF);
+    expect(parity.winReason).toBe(WerewolfWinReason.WEREWOLVES_DOMINATE);
+    const notYet = evaluateWerewolfWin(
+      makeDeterministicPlayers([
+        WerewolfRole.WEREWOLF,
+        WerewolfRole.MINION,
+        WerewolfRole.VILLAGER,
+        WerewolfRole.VILLAGER,
+        WerewolfRole.VILLAGER,
+      ]),
+    );
+    expect(notYet.winnerFaction).toBeNull();
   });
 });

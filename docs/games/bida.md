@@ -26,3 +26,10 @@
    - Pocketing the 8-ball prematurely while own group balls remain on the table.
    - Scratching the cue ball while pocketing the 8-ball on the same shot.
    - Knocking the 8-ball off the table.
+
+## Rendering
+
+- 2D canvas renderer (`components/bida-table-2d.tsx` + `utils/bida-2d-render.ts`): the table (wood rails, felt, pockets, diamonds, spots) is drawn once to a 2x offscreen canvas and blitted per frame; balls, cue stick and aim guides are drawn live. The canvas is scaled by `min(devicePixelRatio, 2)`; vertical mode rotates the drawing context 90 degrees.
+- Physics is Matter.js (`utils/bida-simulation.ts`, `bida-physics.ts`, `bida-cushions.ts`) on a 840x440 table (ball radius 13.5, 6 pockets); the renderer only draws the physics state.
+- Aim guides are pure 2D (`utils/bida-aim.ts`): aim line, ghost ball, target trajectory, cue-ball tangent, illegal-target and foul markers.
+- No three.js / WebGL: the former 3D renderer and the 14.4 MB `pool-table.glb` were removed (2026-11-28); the removed files are backed up under `D:\learn\backups\bida\removed-3d\`.

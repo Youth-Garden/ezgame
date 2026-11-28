@@ -253,7 +253,9 @@
       "addBot": "Thêm bot",
       "removeBot": "Xóa bot",
       "botCount": "{count} bot",
-      "testRoomNote": "Phòng test — đã bật bot. Bot chỉ chơi trong phiên test này, không vào game thật."
+      "testRoomNote": "Phòng test — đã bật bot. Bot chỉ chơi trong phiên test này, không vào game thật.",
+      "testPanel": "Bảng test",
+      "hideTestPanel": "Ẩn bảng test"
     },
     "error": {
       "minPlayers": "Chưa đủ người chơi để bắt đầu.",
@@ -264,7 +266,7 @@
       "invalidVote": "Lá phiếu không hợp lệ.",
       "invalidPhase": "Không thể thực hiện hành động này trong giai đoạn này.",
       "witchPotionUsed": "Bình này đã dùng rồi.",
-      "botsNotAllowed": "Phòng này không cho phép bot. Mở phòng với ?test=1 để test cùng bot."
+      "botsNotAllowed": "Bot chỉ dùng được ở chế độ test (dev)."
     },
     "log": {
       "nightStart": "Đêm xuống trên ngôi làng.",
@@ -282,6 +284,15 @@
       "witchTurn": "Phù Thủy quyết định.",
       "witchHealed": "Phù Thủy đã cứu một người.",
       "witchPoisoned": "Phù Thủy đã đầu độc một người."
+    },
+    "chat": {
+      "title": "Thảo luận",
+      "placeholder": "Thảo luận cùng làng...",
+      "send": "Gửi",
+      "empty": "Chưa có tin nhắn — bắt đầu thảo luận đi.",
+      "nightNote": "Ban đêm không chat. Thảo luận mở lại lúc bình minh.",
+      "deadNote": "Bạn đã rời ván đấu — chỉ đọc được thảo luận, không gửi được tin nhắn.",
+      "spectatorNote": "Khán giả không gửi được tin nhắn."
     }
   },
   "modal": {
