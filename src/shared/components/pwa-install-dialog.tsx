@@ -1,27 +1,27 @@
-"use client";
+'use client';
 
-import { PwaGuideImageViewer } from "@/shared/components/pwa-guide-image-viewer";
-import { Button } from "@/shared/components/ui/button";
-import { Card } from "@/shared/components/ui/card";
+import { PwaGuideImageViewer } from '@/shared/components/pwa-guide-image-viewer';
+import { Button } from '@/shared/components/ui/button';
+import { Card } from '@/shared/components/ui/card';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
+} from '@/shared/components/ui/dialog';
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/shared/components/ui/tabs";
-import { usePortal } from "@/shared/hooks/use-portal";
-import type { InstallPlatformTab } from "@/shared/hooks/use-pwa-install";
-import type { PortalProps } from "@/shared/types/portal.types";
-import { useTranslations } from "next-intl";
-import Image from "next/image";
-import { useEffect, useState } from "react";
+} from '@/shared/components/ui/tabs';
+import { usePortal } from '@/shared/hooks/use-portal';
+import type { InstallPlatformTab } from '@/shared/hooks/use-pwa-install';
+import type { PortalProps } from '@/shared/types/portal.types';
+import { useTranslations } from 'next-intl';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
 
 export interface PwaInstallDialogData {
   isIos?: boolean;
@@ -34,6 +34,8 @@ interface GuideStep {
   stepNumber: string;
   text: string;
   imageSrc: string;
+  width: number;
+  height: number;
 }
 
 export function PwaInstallDialog({
@@ -41,13 +43,13 @@ export function PwaInstallDialog({
   onDismiss,
   data,
 }: PortalProps<PwaInstallDialogData>) {
-  const t = useTranslations("profile");
+  const t = useTranslations('profile');
 
   const resolveInitialTab = (): InstallPlatformTab => {
     if (data?.recommendedPlatform) return data.recommendedPlatform;
-    if (data?.isIos) return "ios";
-    if (data?.isAndroid) return "android";
-    return "desktop";
+    if (data?.isIos) return 'ios';
+    if (data?.isAndroid) return 'android';
+    return 'desktop';
   };
 
   const [activeTab, setActiveTab] =
@@ -57,7 +59,7 @@ export function PwaInstallDialog({
   // shared backdrop dims the guide below it, and Esc / backdrop click close
   // only the viewer (PortalRenderer always dismisses the top-most portal).
   const [presentViewer, , isViewerOpen] = usePortal(PwaGuideImageViewer, {
-    key: "pwa-guide-image-viewer",
+    key: 'pwa-guide-image-viewer',
   });
 
   useEffect(() => {
@@ -66,67 +68,78 @@ export function PwaInstallDialog({
     }
   }, [isOpen, data?.recommendedPlatform, data?.isIos, data?.isAndroid]);
 
-  // Real pixel size of each guide image, so the viewer keeps the right aspect
-  // (desktop images are landscape 1920x1280, mobile ones portrait 1152x2048).
-  const GUIDE_IMAGE_SIZE: Record<
-    InstallPlatformTab,
-    { width: number; height: number }
-  > = {
-    ios: { width: 1152, height: 2048 },
-    android: { width: 1152, height: 2048 },
-    desktop: { width: 1920, height: 1280 },
-  };
-
+  // Real pixel size of each guide image, so thumbnails and the viewer keep
+  // the right aspect (measured 2026-11-27: desktop images are landscape
+  // 1920x1280, mobile ones portrait — ios 1152x2048, 1152x2048, 1008x2128;
+  // android 1280x1920, 1152x2048, 1120x2240).
   const platformSteps: Record<InstallPlatformTab, GuideStep[]> = {
     ios: [
       {
-        stepNumber: "1",
-        text: t("pwaIosStep1"),
-        imageSrc: "/images/pwa-guide/ios-step1.png",
+        stepNumber: '1',
+        text: t('pwaIosStep1'),
+        imageSrc: '/images/pwa-guide/ios-step1.png',
+        width: 1152,
+        height: 2048,
       },
       {
-        stepNumber: "2",
-        text: t("pwaIosStep2"),
-        imageSrc: "/images/pwa-guide/ios-step2.png",
+        stepNumber: '2',
+        text: t('pwaIosStep2'),
+        imageSrc: '/images/pwa-guide/ios-step2.png',
+        width: 1152,
+        height: 2048,
       },
       {
-        stepNumber: "3",
-        text: t("pwaIosStep3"),
-        imageSrc: "/images/pwa-guide/ios-step3.png",
+        stepNumber: '3',
+        text: t('pwaIosStep3'),
+        imageSrc: '/images/pwa-guide/ios-step3.png',
+        width: 1008,
+        height: 2128,
       },
     ],
     android: [
       {
-        stepNumber: "1",
-        text: t("pwaAndroidStep1"),
-        imageSrc: "/images/pwa-guide/android-step1.png",
+        stepNumber: '1',
+        text: t('pwaAndroidStep1'),
+        imageSrc: '/images/pwa-guide/android-step1.png',
+        width: 1280,
+        height: 1920,
       },
       {
-        stepNumber: "2",
-        text: t("pwaAndroidStep2"),
-        imageSrc: "/images/pwa-guide/android-step2.png",
+        stepNumber: '2',
+        text: t('pwaAndroidStep2'),
+        imageSrc: '/images/pwa-guide/android-step2.png',
+        width: 1152,
+        height: 2048,
       },
       {
-        stepNumber: "3",
-        text: t("pwaAndroidStep3"),
-        imageSrc: "/images/pwa-guide/android-step3.png",
+        stepNumber: '3',
+        text: t('pwaAndroidStep3'),
+        imageSrc: '/images/pwa-guide/android-step3.png',
+        width: 1120,
+        height: 2240,
       },
     ],
     desktop: [
       {
-        stepNumber: "1",
-        text: t("pwaDesktopStep1"),
-        imageSrc: "/images/pwa-guide/desktop-step1.png",
+        stepNumber: '1',
+        text: t('pwaDesktopStep1'),
+        imageSrc: '/images/pwa-guide/desktop-step1.png',
+        width: 1920,
+        height: 1280,
       },
       {
-        stepNumber: "2",
-        text: t("pwaDesktopStep2"),
-        imageSrc: "/images/pwa-guide/desktop-step2.png",
+        stepNumber: '2',
+        text: t('pwaDesktopStep2'),
+        imageSrc: '/images/pwa-guide/desktop-step2.png',
+        width: 1920,
+        height: 1280,
       },
       {
-        stepNumber: "3",
-        text: t("pwaDesktopStep3"),
-        imageSrc: "/images/pwa-guide/desktop-step3.png",
+        stepNumber: '3',
+        text: t('pwaDesktopStep3'),
+        imageSrc: '/images/pwa-guide/desktop-step3.png',
+        width: 1920,
+        height: 1280,
       },
     ],
   };
@@ -142,33 +155,33 @@ export function PwaInstallDialog({
       <DialogContent
         sheetType="fullScreen"
         showCloseButton={true}
-        className="sm:max-w-lg overflow-y-hidden"
+        className="sm:w-[32rem] sm:max-w-lg overflow-y-hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
       >
-        <DialogHeader className="items-center text-center pb-1 shrink-0">
+        <DialogHeader className="items-center text-center pb-2 shrink-0">
           <DialogTitle className="text-lg font-bold tracking-tight">
-            {t("pwaGuideTitle")}
+            {t('pwaGuideTitle')}
           </DialogTitle>
         </DialogHeader>
 
         <Tabs
           value={activeTab}
           onValueChange={(value) => setActiveTab(value as InstallPlatformTab)}
-          className="w-full flex-1 min-h-0 flex flex-col"
+          className="w-full flex-1 min-h-0 flex flex-col pt-1"
         >
           <TabsList className="grid w-full grid-cols-3 rounded-xl shrink-0">
-            <TabsTrigger value="ios">{t("pwaTabIos")}</TabsTrigger>
-            <TabsTrigger value="android">{t("pwaTabAndroid")}</TabsTrigger>
-            <TabsTrigger value="desktop">{t("pwaTabDesktop")}</TabsTrigger>
+            <TabsTrigger value="ios">{t('pwaTabIos')}</TabsTrigger>
+            <TabsTrigger value="android">{t('pwaTabAndroid')}</TabsTrigger>
+            <TabsTrigger value="desktop">{t('pwaTabDesktop')}</TabsTrigger>
           </TabsList>
 
-          {(["ios", "android", "desktop"] as InstallPlatformTab[]).map(
+          {(['ios', 'android', 'desktop'] as InstallPlatformTab[]).map(
             (platform) => (
               <TabsContent
                 key={platform}
                 value={platform}
                 className="mt-3 space-y-2.5 flex-1 min-h-0 overflow-y-auto pr-1"
               >
-                {platformSteps[platform].map((item) => (
+                {platformSteps[platform].map((item, index) => (
                   <Card
                     key={item.stepNumber}
                     variant="subtle"
@@ -187,20 +200,34 @@ export function PwaInstallDialog({
                       type="button"
                       onClick={() =>
                         presentViewer({
-                          imageSrc: item.imageSrc,
-                          ...GUIDE_IMAGE_SIZE[platform],
+                          images: platformSteps[platform].map((step) => ({
+                            src: step.imageSrc,
+                            alt: step.text,
+                            width: step.width,
+                            height: step.height,
+                          })),
+                          initialIndex: index,
                         })
                       }
                       aria-label={item.text}
-                      className="w-full cursor-zoom-in rounded-xl focus-visible:outline-2 focus-visible:outline-ring"
+                      className="flex w-full cursor-zoom-in justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-ring"
                     >
-                      <Image
-                        src={item.imageSrc}
-                        alt={item.text}
-                        width={800}
-                        height={600}
-                        className="pointer-events-none w-full h-56 rounded-xl object-contain bg-background"
-                      />
+                      <div
+                        className="relative overflow-hidden rounded-xl bg-background"
+                        style={{
+                          aspectRatio: `${item.width} / ${item.height}`,
+                          width: `min(100%, ${Math.round((400 * item.width) / item.height)}px)`,
+                        }}
+                      >
+                        <Image
+                          src={item.imageSrc}
+                          alt={item.text}
+                          width={item.width}
+                          height={item.height}
+                          sizes="(max-width: 640px) 90vw, 480px"
+                          className="pointer-events-none h-full w-full rounded-xl object-contain"
+                        />
+                      </div>
                     </button>
                   </Card>
                 ))}
@@ -216,7 +243,7 @@ export function PwaInstallDialog({
             onClick={() => onDismiss?.()}
             className="w-full sm:w-auto font-semibold"
           >
-            {t("pwaGotIt")}
+            {t('pwaGotIt')}
           </Button>
         </DialogFooter>
       </DialogContent>

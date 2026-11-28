@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useClickAway } from "@uidotdev/usehooks";
 import { usePortal } from "@/shared/components/portal";
 import { GameType } from "@/shared/types/room";
+import { RouteEnum } from "@/shared/constants/routes";
 import { GameCard } from "../components/game-card";
 import { RoomSelectionDialog } from "../components/room-selection-dialog";
 import {
@@ -30,6 +32,7 @@ export function LobbyPage() {
   const tLobby = useTranslations("lobby");
   const tGames = useTranslations("games");
   const tSearch = useTranslations("search");
+  const tAbout = useTranslations("about");
 
   const { currentLocale, changeLocale } = useSyncLocale();
   const currentLang =
@@ -179,8 +182,9 @@ export function LobbyPage() {
               <Icons name="search" size={15} className="text-foreground" />
             </Button>
 
-            {/* Language Select Dropdown */}
-            <div className="relative" ref={langDropdownRef}>
+            {/* Language Select Dropdown (desktop only: on mobile it lives
+                inside the profile menu) */}
+            <div className="relative hidden sm:block" ref={langDropdownRef}>
               <Button
                 variant="secondary"
                 size="sm"
@@ -240,10 +244,12 @@ export function LobbyPage() {
               </div>
             </div>
 
-            {/* Theme Toggle Button */}
+            {/* Theme Toggle Button (desktop only: on mobile it lives
+                inside the profile menu) */}
             <Button
               variant="secondary"
               size="icon-sm"
+              className="hidden sm:inline-flex"
               onClick={(e) => toggleTheme(e)}
               aria-label="Toggle Theme"
               title={
@@ -287,8 +293,15 @@ export function LobbyPage() {
 
       {/* Minimal Footer */}
       <footer className="w-full py-5 px-4 text-center text-xs text-text-secondary">
-        <div className="max-w-5xl mx-auto flex items-center justify-center">
-          {tLobby("footer")}
+        <div className="max-w-5xl mx-auto flex items-center justify-center gap-2">
+          <span>{tLobby("footer")}</span>
+          <span aria-hidden="true">•</span>
+          <Link
+            href={RouteEnum.ABOUT}
+            className="whitespace-nowrap hover:text-foreground transition-colors"
+          >
+            {tAbout("link")}
+          </Link>
         </div>
       </footer>
     </div>

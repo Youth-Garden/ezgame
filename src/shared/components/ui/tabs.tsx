@@ -114,16 +114,20 @@ export function TabsList({
     opacity: number;
   }>({ left: 0, top: 0, width: 0, height: 0, opacity: 0 });
 
-  // Update sliding indicator pill whenever active value or children change
+  // Update sliding indicator pill whenever active value or children change.
+  // The pill is measured from the active trigger's layout, so it also
+  // re-measures whenever the tab bar resizes (dialog width settling, fonts
+  // or images loading, window resize). Without this, a measurement taken
+  // while the layout is still settling sticks and the pill lands wrong.
   React.useLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
 
-    const activeTrigger = list.querySelector<HTMLButtonElement>(
-      `[data-slot="tabs-trigger"][data-state="active"]`,
-    );
-
-    if (activeTrigger) {
+    const updateIndicator = () => {
+      const activeTrigger = list.querySelector<HTMLButtonElement>(
+        `[data-slot="tabs-trigger"][data-state="active"]`,
+      );
+      if (!activeTrigger) return;
       setIndicatorStyle({
         left: activeTrigger.offsetLeft,
         top: activeTrigger.offsetTop,
@@ -131,7 +135,14 @@ export function TabsList({
         height: activeTrigger.offsetHeight,
         opacity: 1,
       });
-    }
+    };
+
+    updateIndicator();
+
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(updateIndicator);
+    observer.observe(list);
+    return () => observer.disconnect();
   }, [value, children]);
 
   return (

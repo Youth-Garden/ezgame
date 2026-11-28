@@ -18,6 +18,7 @@ import {
   WordDuelRulesContent,
   WordGridRulesContent,
   VocabBlitzRulesContent,
+  WerewolfRulesContent,
 } from "./game-rules";
 
 export interface GameRulesDialogData {
@@ -54,6 +55,8 @@ export function GameRulesDialog({
         return <WordGridRulesContent />;
       case GameType.VOCAB_BLITZ:
         return <VocabBlitzRulesContent />;
+      case GameType.WEREWOLF:
+        return <WerewolfRulesContent />;
       default:
         return null;
     }

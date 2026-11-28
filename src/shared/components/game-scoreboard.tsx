@@ -156,13 +156,11 @@ function ScoreboardCenter({
         <Badge
           variant="warning"
           size="sm"
-          className="shrink-0 truncate max-w-[110px] sm:max-w-none text-xs font-normal normal-case inline-flex items-center gap-1.5 py-0.5 px-2 sm:px-2.5"
+          title={waitingText || t("waitingForOpponent")}
+          className="shrink-0 truncate max-w-[110px] text-xs font-normal normal-case inline-flex items-center gap-1.5 py-0.5 px-2 sm:px-2.5"
         >
           <SpreadPing variant="amber" size="xs" />
-          <span className="sm:hidden truncate">{t("waiting")}</span>
-          <span className="hidden sm:inline">
-            {waitingText || t("waitingForOpponent")}
-          </span>
+          <span className="truncate">{t("waiting")}</span>
         </Badge>
       ) : (
         <div className="flex items-center justify-center animate-in fade-in duration-200">

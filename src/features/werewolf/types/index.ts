@@ -91,7 +91,6 @@ export interface WerewolfMatchState {
   winnerFaction: WerewolfFaction | null;
   winReason: WerewolfWinReason | null;
   logs: WerewolfRoundLog[];
-  pendingHunterShot: WerewolfHunterShot | null;
 }
 
 /** A player's state as broadcast to everyone: no role, no faction, no inspection results. Each client derives its own role locally from the shared deal seed. */
@@ -103,7 +102,7 @@ export interface WerewolfPublicPlayerState {
   votedTargetId: string | null;
 }
 
-/** The match state the host broadcasts. Night targets are deliberately omitted: they are only revealed at dawn via lastNightEliminatedId and the logs. */
+/** The match state the host broadcasts. Night targets are deliberately omitted: they are only revealed at dawn via lastNightEliminatedId and the logs. The pending Hunter shot is public: every client needs it to show the HUNTER_SHOT phase. */
 export interface WerewolfPublicState {
   phase: WerewolfPhase;
   round: number;
@@ -113,6 +112,7 @@ export interface WerewolfPublicState {
   winnerFaction: WerewolfFaction | null;
   winReason: WerewolfWinReason | null;
   logs: WerewolfRoundLog[];
+  pendingHunterShot: WerewolfHunterShot | null;
 }
 
 export interface WerewolfActionPayload {

@@ -1,5 +1,6 @@
 export enum RouteEnum {
   HOME = "/",
+  ABOUT = "/about",
   CARO_PLAY = "/play/caro/[code]",
   WEREWOLF_PLAY = "/play/werewolf/[code]",
   CHESS_PLAY = "/play/chess/[code]",

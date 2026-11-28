@@ -32,20 +32,8 @@ export const WerewolfWaitingRoom: React.FC<WerewolfWaitingRoomProps> = ({
   const canStart = isHost && players.length >= minPlayers;
 
   return (
-    <div className="w-full rounded-2xl bg-card p-4 shadow-sm sm:p-6">
+    <div className="w-full rounded-2xl bg-card p-4 sm:p-6">
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-foreground">
-            {tGames("werewolf.title")}
-          </h2>
-          <span className="text-xs text-muted-foreground">
-            {t("lobby.playersJoined", {
-              count: players.length,
-              min: targetPlayerCount,
-            })}
-          </span>
-        </div>
-
         {!isSupabaseConfigured && (
           <p className="rounded-xl bg-muted/40 px-3 py-2 text-xs text-foreground">
             {t("lobby.offline")}
@@ -85,9 +73,12 @@ export const WerewolfWaitingRoom: React.FC<WerewolfWaitingRoomProps> = ({
           }).map((_, index) => (
             <div
               key={`empty-${index}`}
-              className="flex items-center justify-center rounded-xl border border-dashed border-muted p-3 text-xs text-muted-foreground"
+              className="flex items-center gap-2 rounded-xl border border-dashed border-muted p-3"
             >
-              {t("lobby.waiting")}
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-dashed border-muted" />
+              <span className="truncate text-sm text-muted-foreground">
+                {t("lobby.waiting")}
+              </span>
             </div>
           ))}
         </div>

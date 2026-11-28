@@ -127,7 +127,7 @@ export function ProfileDialog({ isOpen, onDismiss }: PortalProps<void>) {
             <span className="text-xs font-semibold text-foreground tracking-tight select-none">
               {t("avatarStyle")}
             </span>
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3">
+            <div className="grid grid-cols-4 gap-2 sm:gap-3">
               {AvatarStyles.map((itemStyle) => {
                 const isSelected = style === itemStyle;
                 const sampleUrl = getAvatarUrl(itemStyle, seed);

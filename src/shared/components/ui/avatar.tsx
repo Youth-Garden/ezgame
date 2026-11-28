@@ -1,8 +1,8 @@
 "use client";
 
-import * as React from "react";
-import Image from "next/image";
 import { cn } from "@/shared/lib/utils";
+import Image from "next/image";
+import * as React from "react";
 
 interface AvatarContextValue {
   hasImage: boolean;
@@ -150,7 +150,7 @@ export function AvatarFallback({
     <div
       data-slot="avatar-fallback"
       className={cn(
-        "flex h-full w-full items-center justify-center font-bold text-foreground uppercase select-none",
+        "absolute inset-0 flex h-full w-full items-center justify-center font-bold text-foreground uppercase select-none",
         className,
       )}
       {...props}

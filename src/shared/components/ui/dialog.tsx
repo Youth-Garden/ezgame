@@ -122,7 +122,7 @@ export function DialogContent({
       data-slot="dialog-content"
       onClick={handleStopPropagation}
       className={cn(
-        "relative z-50 w-full p-6 text-card-foreground shadow-2xl border-none select-none transition-[height] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden flex flex-col",
+        "relative z-50 w-full p-6 text-card-foreground shadow-2xl border-none select-none overflow-hidden flex flex-col",
         // Default background if not custom styled by caller
         !className?.includes("bg-") && "bg-card",
         // Mobile layout: either auto bottom-sheet or fullScreen slide from right

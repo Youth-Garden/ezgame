@@ -93,10 +93,12 @@ export function skipCurrentPhase(
     if (!doctor) {
       return { ok: true, state: advanceAfterNightDoctor(state) };
     }
-    return applyWerewolfAction(state, {
+    const result = applyWerewolfAction(state, {
       actionType: WerewolfActionType.SKIP,
       actorId: doctor.id,
     });
+    // SKIP never carries Seer data; drop it to keep the plain result type.
+    return { ok: result.ok, state: result.state, errorCode: result.errorCode };
   }
   if (state.phase === WerewolfPhase.NIGHT_WEREWOLF) {
     return { ok: true, state: finalizeWolfVotes(state) };
@@ -108,10 +110,12 @@ export function skipCurrentPhase(
     if (!seer) {
       return { ok: true, state: resolveDawn(state) };
     }
-    return applyWerewolfAction(state, {
+    const result = applyWerewolfAction(state, {
       actionType: WerewolfActionType.SKIP,
       actorId: seer.id,
     });
+    // SKIP never carries Seer data; drop it to keep the plain result type.
+    return { ok: result.ok, state: result.state, errorCode: result.errorCode };
   }
   if (state.phase === WerewolfPhase.DAY_DAWN) {
     return { ok: true, state: advanceDawn(state) };
@@ -345,7 +349,7 @@ function resolveDawn(state: WerewolfMatchState): WerewolfMatchState {
       players: updatedPlayers,
       lastNightEliminatedId: eliminatedId,
       pendingHunterShot: {
-        hunterId: eliminatedId,
+        hunterId: eliminatedPlayer.id,
         resumePhase: WerewolfPhase.DAY_DAWN,
         resumeRound: state.round,
       },
@@ -432,7 +436,7 @@ function resumeAfterHunterShot(
       phase: WerewolfPhase.HUNTER_SHOT,
       players,
       pendingHunterShot: {
-        hunterId: shotTargetId,
+        hunterId: shotTarget.id,
         resumePhase: pending.resumePhase,
         resumeRound: pending.resumeRound,
       },
@@ -597,7 +601,7 @@ export function resolveDayVote(state: WerewolfMatchState): WerewolfRuleResult {
         players: playersAfterVote,
         lastDayEliminatedId: eliminatedId,
         pendingHunterShot: {
-          hunterId: eliminatedId,
+          hunterId: eliminatedPlayer.id,
           resumePhase: nextPhase,
           resumeRound: nextRound,
         },

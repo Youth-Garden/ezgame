@@ -5,7 +5,6 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { Switch } from "@/shared/components/ui/switch";
-import { Separator } from "@/shared/components/ui/separator";
 import { Icons } from "@/shared/icons";
 import { GameOptionRow } from "@/shared/components/game-option-row";
 import { GameType } from "@/shared/types/room";
@@ -257,7 +256,6 @@ export function GameOptionsPanel({
         <>
           {/* Timeout Rule */}
           <div>
-            <Separator />
             {isXiangqi || isChess || isAnimalChess ? (
               <div className="flex items-center justify-between gap-2 py-1">
                 <div className="space-y-0.5 min-w-0">
@@ -273,9 +271,9 @@ export function GameOptionsPanel({
                     {t("timeoutDefeatDesc")}
                   </p>
                 </div>
-                <span className="font-bold text-foreground text-[11px] shrink-0">
+                <Badge variant="subtle" size="sm" className="shrink-0">
                   {t("timeoutDefeatLocked")}
-                </span>
+                </Badge>
               </div>
             ) : (
               <div className="flex items-center justify-between gap-2 py-1">

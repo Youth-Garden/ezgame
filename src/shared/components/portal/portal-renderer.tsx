@@ -1,9 +1,9 @@
 "use client";
 
+import { useLockBodyScroll } from "@/shared/hooks/use-lock-body-scroll";
+import { usePortalStore } from "@/shared/store/portal.store";
 import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { usePortalStore } from "@/shared/store/portal.store";
-import { useLockBodyScroll } from "@/shared/hooks/use-lock-body-scroll";
 import { Backdrop } from "./backdrop";
 
 const emptySubscribe = () => () => {};
@@ -90,7 +90,7 @@ export const PortalRenderer = () => {
             style={{ zIndex: contentZIndex }}
             className="absolute inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none"
           >
-            <div className="pointer-events-auto w-full sm:w-auto h-full sm:h-auto flex justify-center items-end sm:items-center">
+            <div className="pointer-events-auto w-full sm:w-auto h-full sm:h-auto flex justify-center items-end sm:items-center transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
               <Component
                 id={instance.id}
                 data={instance.data}

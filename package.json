@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "graph": "skott --displayMode=webapp --includeBaseDir=src"
   },
   "dependencies": {
@@ -38,6 +40,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
+    "prettier": "^3.10.1",
     "skott": "^0.35.12",
     "tailwindcss": "^4",
     "typescript": "^5"
