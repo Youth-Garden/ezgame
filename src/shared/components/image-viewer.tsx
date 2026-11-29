@@ -24,7 +24,6 @@ export interface ImageViewerImage {
 export interface ImageViewerData {
   images: ImageViewerImage[];
   initialIndex: number;
-  // Legacy single-image shape (kept working: treated as a one-item list).
   imageSrc?: string;
   width?: number;
   height?: number;
@@ -159,7 +158,7 @@ export function ImageViewer({
         sheetType="fullScreen"
         showCloseButton={false}
         onClick={handleEmptyClick}
-        className="bg-transparent p-0 shadow-none sm:h-[90vh] sm:w-[calc(100vw-1rem)] sm:max-w-[calc(100vw-1rem)]"
+        className="bg-transparent p-0 !shadow-none sm:h-[90vh] sm:w-[calc(100vw-1rem)] sm:max-w-[calc(100vw-1rem)]"
       >
         <div
           className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-2 py-3 sm:px-4"
@@ -200,7 +199,7 @@ export function ImageViewer({
                   sizes="(max-width: 640px) 100vw, 1024px"
                   priority
                   onLoad={() => setLoaded(true)}
-                  className={`relative h-full w-full rounded-2xl object-contain shadow-2xl transition-opacity duration-300 ${
+                  className={`relative h-full w-full rounded-2xl object-contain transition-opacity duration-300 ${
                     loaded ? "opacity-100" : "opacity-0"
                   }`}
                 />
