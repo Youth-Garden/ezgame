@@ -60,8 +60,8 @@ export const CaroCell = memo(function CaroCell({
       style={cellSizeStyle}
       aria-label={`Row ${row + 1}, Column ${col + 1}${value ? `, piece ${value}` : ""}`}
       className={cn(
-        "relative rounded-none p-0 transition-colors duration-100 group shrink-0 disabled:opacity-100 active:scale-100 focus-visible:ring-0",
-        "border-r border-b border-[#A67848]/70 bg-transparent",
+        "relative flex rounded-none p-0 transition-colors duration-100 group shrink-0 disabled:opacity-100 active:scale-100 focus-visible:ring-0",
+        "border-solid border-r border-b border-[#A67848]/70 bg-transparent",
         !value && canClick && "hover:bg-amber-400/20 cursor-pointer",
         !value && !canClick && "cursor-default",
         value && "cursor-default",
