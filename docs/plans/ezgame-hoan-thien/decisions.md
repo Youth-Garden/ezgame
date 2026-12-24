@@ -227,3 +227,11 @@ Reverse: tell the Lead which project rule should win.
 - Chosen: BIDA-04a connects the rules to the table; BIDA-04b moves the online page to the shared flow.
 - Why: solo play is the first thing players get from the new rules and should not wait for FND-02 and FND-05.
 - Reverse: do both in one item.
+
+### D-31 Placing a Caro piece on small cells
+
+- Chosen: by touch, on cells smaller than 32 px, the first tap shows a preview. A second tap on that cell or a "Place" button makes the move. Mouse, pen, keyboard and larger cells keep one action.
+- Why: cells are 21 to 29 px on phones, a Caro move cannot be undone, and one wrong tap can lose the match. A wrong first tap now costs nothing.
+- Not chosen: zooming the board, which hides part of it, and offering only 12x12 on phones, where cells are still under 30 px.
+- When: CARO-01. Until then phones place with one tap.
+- Reverse: change the 32 px limit, or set it to 0 to turn this off.

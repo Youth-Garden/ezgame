@@ -31,10 +31,12 @@ Spec for FND-03, FND-02 and FND-05: `foundation/spec.md`.
 | Status | Items |
 |---|---|
 | Code done, waiting for QA. **Not done yet** | BIDA-00 and BIDA-01 (GAME). BIDA-00 still lacks, on its final commit: full tests, type check, lint, production build, Aside at 844x390, 390x844 and 1366x768, and a two-client rematch. BIDA-01 has 97 focused tests passing; full tests, project type check, lint and build are not run. Players do not get the BIDA-01 rules until BIDA-04 |
-| In progress | BIDA-02 (GAME); FND-03 (FE, branch `ez-fe`); QA-01 (QA, resumed) |
-| Tools ready to reuse | FND-01 and FND-04: QA already has a self-play runner, a local realtime server and a responsive script under `tests/` |
-| Written, cases not run | QA-02: 135 cases for AC-01 to AC-84. QA updates them for the spec changes and adds AC-85 to AC-92 |
-| Spec ready, waiting for the item before it | FND-02 (after FND-03), FND-05 (after FND-02), BIDA-06 (after BIDA-02), BIDA-05 (after BIDA-04a) |
+| Done | QA-01: baseline at `98ee151` in the QA branch. It covers commands, all pages and the responsive matrix without a match running |
+| In progress | BIDA-02 (GAME); FND-03 (FE, branch `ez-fe`) |
+| **Not played by anyone yet** | Caro, Chess, Xiangqi, Animal Chess, Werewolf, Word Duel, Word Grid, Vocab Blitz. A match needs a second client, so this waits for FND-02. Until then no result about play, rotation during a match, or the playing screens of Werewolf and Vocab Blitz exists |
+| Tools ready to reuse | FND-01: QA already has a self-play runner and a local realtime server under `tests/`. FND-04: the responsive script has run on all pages; the FPS probe is still to do |
+| Written, cases not run | QA-02: 159 cases for AC-01 to AC-92 |
+| Spec ready, waiting for the item before it | FND-02 and FND-06 (after FND-03), FND-05 (after FND-02), BIDA-06 (after BIDA-02), BIDA-05 (after BIDA-04a) |
 | Todo | Everything else |
 
 | ID | Work | Role | Depends on | Parallel with |
@@ -43,12 +45,13 @@ Spec for FND-03, FND-02 and FND-05: `foundation/spec.md`.
 | QA-02 | Billiards `test-plan.md` from the spec, before UI work is finished | QA | spec | all |
 | FND-01 | Test harness: `test`, `test:sim`, `typecheck` scripts; type-check test files; seeded RNG; generic bot-versus-bot runner that enforces a turn limit and saves failing seeds to `tests/seeds/` | GAME | - | QA-01, FND-03 |
 | FND-02 | Local realtime transport with BroadcastChannel, including presence, used when Supabase is not configured. Makes two-tab play and testing possible without a service, as README promises. AC: FND-AC-17 to 34 | FE | FND-03 | FND-01, BIDA-01 |
-| FND-03 | Responsive shell: scoreboard in normal flow, board bounded by width and height, `dvh`, safe areas, landscape layout, 44 px targets. AC: FND-AC-01 to 16 | UI, FE | - | FND-01, BIDA-01 |
+| FND-03 | Responsive shell: scoreboard in normal flow, board bounded by width and height, `dvh`, safe areas, landscape layout, 44 px targets. AC: FND-AC-01 to 16, 69 | UI, FE | - | FND-01, BIDA-01 |
 | FND-04 | Aside scripts for the responsive matrix and an FPS probe, stored in `tests/e2e/` | QA | FND-03 | BIDA-02 |
 | FND-05 | Shared match flow: start payload in the auto-start path, room options reach the game and meaningless ones are hidden (table below), two-player capacity, surrender and rematch handled once, host-side validation of remote events, timeout agreed by both clients. AC: FND-AC-35 to 62 | FE | FND-02 | BIDA items |
-| ICON-01 | One icon wrapper: move the 5 files that import `lucide-react` directly to `<Icons name>` (`werewolf-test-panel.tsx`, `werewolf-chat.tsx`, `image-viewer.tsx`, `ui/dialog.tsx`, `ui/sheet.tsx`); typed names from the registry instead of any string; drop the `import *` fallback after registering every name in use; wrapper sets size, stroke, token colour and an optional accessible label; ESLint `no-restricted-imports` allows icon libraries only in `src/shared/icons/`; keep the Lucide licence notice. Then refine or draw icons behind the wrapper on the same grid and stroke. Small commits, never mixed with other work. D-26 | FE, UI | FND-03 | BIDA-01, BIDA-02 |
+| FND-06 | Lobby and dialogs for keyboard, screen readers and direct links: Q-07, Q-10, Q-11. AC: FND-AC-63 to 68 | FE | FND-03 | FND-02 |
+| ICON-01 | One icon wrapper: move the 5 files that import `lucide-react` directly to `<Icons name>` (`werewolf-test-panel.tsx`, `werewolf-chat.tsx`, `image-viewer.tsx`, `ui/dialog.tsx`, `ui/sheet.tsx`); typed names from the registry instead of any string; drop the `import *` fallback after registering every name in use; wrapper sets size, stroke, token colour and an optional accessible label; ESLint `no-restricted-imports` allows icon libraries only in `src/shared/icons/`; keep the Lucide licence notice. Then refine or draw icons behind the wrapper on the same grid and stroke. Small commits, never mixed with other work. D-26 | FE, UI | FND-06 | BIDA-01, BIDA-02 |
 
-FND-02, FND-03 and FND-05 all touch shared files. One FE agent does them in the order FND-03, FND-02, FND-05. Their billiards parts are done in BIDA-03, BIDA-04b and BIDA-07.
+FND-02, FND-03 and FND-05 all touch shared files. One FE agent does them in the order FND-03, FND-02, FND-05. FND-06 touches other files, so a second agent can build it beside FND-02; with one agent it comes right after FND-02. It must be done before BIDA-05, which relies on dialog links. Their billiards parts are done in BIDA-03, BIDA-04b and BIDA-07.
 
 Room options per game:
 
@@ -65,16 +68,21 @@ Werewolf already reads its options.
 
 ### Defects from the QA baseline
 
-Source: `qa-baseline.md` in the QA branch. In the order to fix:
+Source: `qa-baseline.md` in the QA branch. In the order to fix. Rows for different roles run at the same time:
 
 | Order | ID | Severity | Fix | Role | When |
 |---|---|---|---|---|---|
 | 1 | Q-03 | Major | `bida-rules.test.ts` uses fields that do not exist. Use real ball and report types | GAME | Done in BIDA-01 (`0dfcaa8`), waiting for QA |
-| 2 | Q-01 | Major | Caro board has no visible grid and is not square. QA repeats it in the light theme | FE, UI | First commit of FND-03, which edits the same files |
-| 3 | Q-04 | Major | Add Bun types and type-check test files | GAME | FND-01, after Q-03 |
-| 4 | Q-05 | Minor | Type error in `werewolf-rules.test.ts` line 1169 | GAME | FND-01, with Q-04 |
-| 5 | Q-02 | Major | 60 lint errors | FE; GAME for billiards rules and engine files | See below |
-| 6 | Q-06 | Minor | Add `.gitattributes` with LF; format the 15 files that really differ | FE | Two own commits, when no other branch is open on those files |
+| 2 | Q-01 | Major | Caro board has no visible grid and is not square. Seen in both themes | FE, UI | Fixed in `db20bb1` (FND-03 branch), waiting for QA |
+| 3 | Q-08 | Major | Scoreboard cut off on short screens, 28 to 97 px at 1366x768 and 94 px on landscape phones | FE, UI | FND-03, in progress. Fully covered by FND-AC-01 to 06 and 12. Billiards: AC-66 and AC-67 in BIDA-03 and BIDA-07 |
+| 4 | Q-09 | Major on touch | Controls below 44 px. With a mouse, small controls are intended (FND-AC-08) and not a defect | FE, UI | FND-03, in progress. Game pages: FND-AC-07. Lobby, about, not-found, header and tabs: new FND-AC-69. Caro cells: exempt, see CARO-01 and D-31. Billiards buttons: AC-68 |
+| 5 | Q-07 | Major | Game cards cannot be reached or opened by keyboard | FE | FND-06, first. New FND-AC-63 |
+| 6 | Q-11 | Major | Dialogs and sheets have no dialog role or name; focus does not move into them | FE | FND-06. New FND-AC-66 to 68 |
+| 7 | Q-10 | Minor now, major once BIDA-05 needs links | A link to a dialog opens only the lobby | FE | FND-06. New FND-AC-64 and 65. Needed by AC-84 |
+| 8 | Q-04 | Major | Add Bun types and type-check test files | GAME | FND-01, after Q-03 |
+| 9 | Q-05 | Minor | Type error in `werewolf-rules.test.ts` line 1169 | GAME | FND-01, with Q-04 |
+| 10 | Q-02 | Major | 60 lint errors | FE; GAME for billiards rules and engine files | See below |
+| 11 | Q-06 | Minor | Add `.gitattributes` with LF; format the 15 files that really differ | FE | Two own commits, when no other branch is open on those files |
 
 **Lint until Q-02 is closed:** an item may not raise the count above 60 errors, and leaves no errors in the files it rewrites. `use-game-room.ts` is cleaned in FND-05, the billiards page and hooks in BIDA-04a and BIDA-04b, each other game in its P2 item. FE clears the rest before BIDA-09. The full gate in section 1 applies again from then on.
 
@@ -110,7 +118,7 @@ Each needs a short spec before it starts. WORD items start only after billiards 
 | CHESS-01 | Chess: restore turn and history, agreed timeout | D-05, D-06, D-08 | FE | FND-05 |
 | ANIMAL-01 | Animal Chess: same, plus no-move and draw rules | D-05, D-06, D-08, D-09 | GAME, FE | FND-05 |
 | XIANGQI-01 | Xiangqi: resync, remote validation, repetition rule | D-07, D-09 | GAME, FE | FND-05 |
-| CARO-01 | Caro: remote validation, draw display, confirm-tap for small cells. Board size is connected in FND-05 | D-09, D-10, D-11 | FE | FND-05 |
+| CARO-01 | Caro: remote validation, draw display, two-step placing on small cells by touch (FND-AC-70 to 74, D-31). Board size is connected in FND-05 | D-09, D-10, D-11 | FE | FND-05 |
 | WOLF-01 | Werewolf: play-test, responsive, docs match 6-16 players, no event payloads in production logs | - | QA, FE | FND-03 |
 | BOT-01 | Solo and shared-device mode for Caro, Chess, Xiangqi, Animal Chess using the billiards entry pattern | - | GAME, FE | BIDA-05, the game's own fix |
 
@@ -155,8 +163,8 @@ Solo, shared-device, rules, simulation and responsive work need no variable.
 
 ## 9. First assignments
 
-1. **QA: QA-01** (resumed), then check BIDA-00 and BIDA-01. Later results are measured against this baseline.
+1. **QA: check BIDA-00 and BIDA-01**, then FND-03 when FE hands it over. Results are measured against the finished QA-01 baseline.
 2. **GAME: BIDA-02** (in progress), then FND-01 with Q-04 and Q-05, then BIDA-06. FE stays out of `src/features/bida/` until BIDA-00 to BIDA-02 are merged.
-3. **FE with UI: FND-03** (in progress), then FND-02 and FND-05, following `foundation/spec.md`. They touch `src/shared/`, the lobby and the other game pages, but not `src/features/bida/`.
+3. **FE with UI: FND-03** (in progress), then FND-02, FND-06 and FND-05, following `foundation/spec.md`. They touch `src/shared/`, the lobby and the other game pages, but not `src/features/bida/`.
 
 These run in parallel without editing the same files. GAME owns `package.json` in this round.
