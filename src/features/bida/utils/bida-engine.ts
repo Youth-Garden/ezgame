@@ -1,6 +1,12 @@
 import { BALL_RADIUS, PLAY_AREA, POCKETS } from "./bida-physics";
 import { BidaBall } from "../types";
 import { CushionSide, type ShotReport } from "../types/match";
+import {
+  JAW_CONTACT_DISTANCE,
+  JAW_TIPS,
+  LEFT_RIGHT_SEGMENTS,
+  TOP_BOTTOM_SEGMENTS,
+} from "./bida-rails";
 import { createShotRecorder } from "./bida-shot-recorder";
 import type { SimulationStepResult } from "./bida-simulation";
 
@@ -60,23 +66,6 @@ export const BIDA_PHYSICS_CONSTANTS = {
 
 export type BidaPhysicsConstants = typeof BIDA_PHYSICS_CONSTANTS;
 
-/**
- * Cushion nose segments, aligned with the trapezoid rails in
- * bida-cushions.ts: the top/bottom rails span these x ranges and the
- * left/right rails span these y ranges. The gaps between segments are the
- * pocket mouths, where the edge does not reflect. Segment ends are tested
- * against the ball CENTRE, so the corner ends stop short of the mouth
- * circle: the remaining gap is the pocket throat, where capture (below)
- * takes over instead of a reflection.
- */
-const TOP_BOTTOM_SEGMENTS: ReadonlyArray<readonly [number, number]> = [
-  [86.2, 397.5],
-  [442.5, 753.8],
-];
-const LEFT_RIGHT_SEGMENTS: ReadonlyArray<readonly [number, number]> = [
-  [60.7, 379.3],
-];
-
 export interface PoolSimulation {
   step: () => SimulationStepResult;
   applyShot: (
@@ -115,8 +104,8 @@ export interface BallState {
  * in this substep. Null when they do not overlap or are moving apart.
  */
 function getTimeSinceContact(
-  first: BallState,
-  second: BallState,
+  first: Pick<BallState, "x" | "y" | "vx" | "vy">,
+  second: Pick<BallState, "x" | "y" | "vx" | "vy">,
   contactDistance: number,
 ): number | null {
   const offsetX = second.x - first.x;
@@ -243,6 +232,13 @@ export function createPoolSimulation(
    * (the impulse that zeroes the contact slip for I = (2/5) m R^2), and it
    * torques the standing spin by sigma * (5 / (2R)) * jt.
    */
+  const getCushionFriction = (contactSlip: number, normalSpeed: number) =>
+    -Math.sign(contactSlip) *
+    Math.min(
+      C.MU_CUSHION * (1 + C.E_CUSHION) * normalSpeed,
+      (2 / 7) * Math.abs(contactSlip),
+    );
+
   const applyCushionFriction = (
     b: BallState,
     tangentIsX: boolean,
@@ -251,13 +247,7 @@ export function createPoolSimulation(
   ) => {
     const tangential = tangentIsX ? b.vx : b.vy;
     const contactSlip = tangential + sigma * R * b.wz;
-    if (contactSlip === 0) return;
-    const impulse =
-      -Math.sign(contactSlip) *
-      Math.min(
-        C.MU_CUSHION * (1 + C.E_CUSHION) * normalSpeed,
-        (2 / 7) * Math.abs(contactSlip),
-      );
+    const impulse = getCushionFriction(contactSlip, normalSpeed);
     if (tangentIsX) b.vx += impulse;
     else b.vy += impulse;
     b.wz += sigma * ((5 / (2 * R)) * impulse);
@@ -284,6 +274,47 @@ export function createPoolSimulation(
       const elapsed = Math.min(earliest.timeAgo, dt);
       recorder.recordFirstContact(earliest.ballId, cue.x - cue.vx * elapsed);
     }
+  };
+
+  /**
+   * Rounded cushion end at a pocket mouth: the same rebound and friction as a
+   * straight cushion, but along the line from the jaw to the ball.
+   */
+  const bounceOffJaws = (b: BallState): boolean => {
+    let hasBounced = false;
+    for (const tip of JAW_TIPS) {
+      const timeAgo = getTimeSinceContact(
+        b,
+        { x: tip.x, y: tip.y, vx: 0, vy: 0 },
+        JAW_CONTACT_DISTANCE,
+      );
+      const rewind = timeAgo !== null && timeAgo <= dt ? timeAgo : 0;
+      moveBall(b, -rewind);
+      const dist = Math.hypot(b.x - tip.x, b.y - tip.y);
+      if (timeAgo === null && dist >= JAW_CONTACT_DISTANCE) continue;
+      const nx = (b.x - tip.x) / dist;
+      const ny = (b.y - tip.y) / dist;
+      const overlap = Math.max(0, JAW_CONTACT_DISTANCE - dist);
+      b.x += nx * overlap;
+      b.y += ny * overlap;
+
+      const normalSpeed = -(b.vx * nx + b.vy * ny);
+      if (normalSpeed > 0) {
+        // Along this tangent the surface moves with +R * wz on every side.
+        const tx = ny;
+        const ty = -nx;
+        const tangential = b.vx * tx + b.vy * ty;
+        const impulse = getCushionFriction(tangential + R * b.wz, normalSpeed);
+        const newNormal = normalSpeed * C.E_CUSHION;
+        b.vx = newNormal * nx + (tangential + impulse) * tx;
+        b.vy = newNormal * ny + (tangential + impulse) * ty;
+        b.wz += (5 / (2 * R)) * impulse;
+        recorder.recordCushion(b.id, tip.side, normalSpeed);
+        hasBounced = true;
+      }
+      moveBall(b, rewind);
+    }
+    return hasBounced;
   };
 
   const substep = (
@@ -395,8 +426,8 @@ export function createPoolSimulation(
       }
     }
 
-    // Cushions: the PLAY_AREA edges, but only along the nose segments —
-    // in the pocket mouths between segments the edge does not reflect.
+    // Cushions: the PLAY_AREA edges along the straight segments, and a
+    // rounded jaw at each end. Between two jaws nothing reflects.
     let cushionHit = false;
     for (const b of active) {
       if (b.pocketed) continue;
@@ -446,6 +477,9 @@ export function createPoolSimulation(
           recorder.recordCushion(b.id, CushionSide.BOTTOM, normalSpeed);
         }
       }
+    }
+    for (const b of active) {
+      if (!b.pocketed && bounceOffJaws(b)) cushionHit = true;
     }
     if (cushionHit) flags.hasCollisions = true;
     recorder.endSubstep(active);

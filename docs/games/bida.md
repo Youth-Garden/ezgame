@@ -48,6 +48,8 @@
 | `match-flow.ts` | New rack, end of a turn, 20 dry turns, ball in hand |
 | `match-machine.ts` | Actions, checks, clock, surrender, rematch |
 
+Real shots reach the rules through `match/engine-shot.ts`: `simulateShot` plays a pending shot without a display and returns the `ShotReport`, or null if the balls did not stop within 20 simulated seconds, which is a fault and never a result. A driver that animates the shot calls `getShotReport()` on its own simulation instead.
+
 Behaviour that is easy to get wrong:
 
 - A break that reaches no cushion is a weak break, not a foul: the opponent plays on or re-racks. After a re-rack the player who chose it is the breaker, and the next rematch alternates from there.
@@ -80,6 +82,10 @@ Input is a pure state machine (`utils/bida-cue-input.ts`) fed by pointer events 
 - 2D canvas renderer (`components/bida-table-2d.tsx` + `utils/bida-2d-render.ts`): the table (wood rails, felt, pockets, diamonds, spots) is drawn once to a 2x offscreen canvas and blitted per frame; balls, cue stick and aim guides are drawn live. The canvas is scaled by `min(devicePixelRatio, 2)`; vertical mode rotates the drawing context 90 degrees.
 - One mapping for drawing and input (`utils/bida-view-transform.ts`): the 840x440 table sits inside a 940x540 view with a 50-unit frame. `getViewMatrix` places the view on the canvas; aiming and cue ball placement use its inverse (`screenToTable`). Never convert pointer coordinates anywhere else.
 - Physics is the custom engine in `utils/bida-engine.ts` on a 840x440 table (ball radius 13.5, 6 pockets); the renderer only draws the physics state. The older Matter.js simulation in `utils/bida-simulation.ts` is switched off.
+- **Collisions** use the moment of contact inside a substep, not the overlapping positions after it, so a cut goes the same way at every speed.
+- **Pocket jaws** (`utils/bida-rails.ts`): each cushion is straight up to a rounded end. The engine and the aim guide read the same shape. The free width for a ball was chosen to keep the difficulty from before there were jaws.
+- **Shot report**: `utils/bida-shot-recorder.ts` listens to the engine (first contact, cushions per ball, pockets in order, impact speeds) and never influences it.
+- **Physics tests**: `bida-physics-laws.test.ts` holds values calculated from formulas; after a retune, calculate them again and never copy the output. `bida-seeded-shots.test.ts` runs 200 random shots by default. The 10,000 of AC-27 are ten ranges: set `BIDA_SEED_RANGE` to 0 to 9. Failing seeds are saved in `test-results/bida-seeds`.
 - The physics clock is independent of the display (`utils/bida-shot-runner.ts`). Frame time is accumulated and spent in fixed 1/60 s steps, at most 5 per frame, so a shot ends in the same state at any refresh rate; below 12 frames per second it plays slower instead of skipping. A shot is stopped after 1200 steps (20 s of simulated time) as a safety net. All velocities are cleared when a shot ends. The renderer blends the last two steps.
 - Aim guides are pure 2D (`utils/bida-aim.ts`): aim line, ghost ball, target trajectory, cue-ball tangent, illegal-target and foul markers.
 - No three.js / WebGL: the former 3D renderer and the 14.4 MB `pool-table.glb` were removed (2026-11-28); the removed files are backed up under `D:\learn\backups\bida\removed-3d\`.
