@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+/* Phone sizes come in portrait and landscape: the page is resized, not reloaded. */
 const SIZES = [
   [360, 640],
   [390, 844],
@@ -16,10 +17,6 @@ const SIZES = [
   [1366, 768],
   [1920, 1080],
   [640, 360],
-  [844, 390],
-];
-const ROTATIONS = [
-  [360, 640],
   [844, 390],
 ];
 const ROOM_CODE = "QATEST";
@@ -60,7 +57,6 @@ const check = {
   baseUrl: option("base", "http://localhost:3110"),
   pages: GROUPS[groupName],
   sizes: SIZES,
-  rotations: ROTATIONS,
   settleMs: Number(option("settle", "1500")),
 };
 
@@ -119,17 +115,18 @@ function describeCell(layout) {
 }
 
 const sizeNames = SIZES.map(([width, height]) => `${width}x${height}`);
-console.log(`| Page | ${sizeNames.join(" | ")} | Rotation |`);
+console.log(`| Page | ${sizeNames.join(" | ")} | Resize and rotation |`);
 console.log(`|${"---|".repeat(sizeNames.length + 2)}`);
 for (const page of results) {
   const cells = sizeNames.map((size) => describeCell(page.sizes[size]));
-  const rotations = Object.values(page.rotations);
   const rotation =
-    rotations.length < ROTATIONS.length
+    page.freshLoadMatches === null
       ? "not run"
-      : rotations.every((item) => item.sameContent)
-        ? "content kept"
-        : "content changed";
+      : `${page.contentKept ? "content kept" : "content changed"}, ${
+          page.freshLoadMatches
+            ? "same as fresh load"
+            : "differs from fresh load"
+        }`;
   console.log(`| ${page.name} | ${cells.join(" | ")} | ${rotation} |`);
 }
 for (const page of results) {
