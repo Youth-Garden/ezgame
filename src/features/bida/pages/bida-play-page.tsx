@@ -96,20 +96,23 @@ export function BidaPlayPage() {
     handleRealtimeEvent,
   } = useBidaOnlineMatch({ myRole, isMatchRunning, sendEventRef });
 
-  realtimeHandlerRef.current = handleRealtimeEvent;
-  startRematchRef.current = startRematch;
-  surrenderRef.current = () => {
-    if (mySeat) dispatch({ type: MatchActionType.SURRENDER, seat: mySeat });
-  };
-  // The room awards the match after its own grace period and shows the
-  // result itself; the match only has to end with it.
-  opponentLeftRef.current = (winner) => {
-    if (winner === GameWinner.DRAW) return;
-    applyExternalAction({
-      type: MatchActionType.CLAIM_ABANDONED,
-      seat: winner === GameWinner.HOST ? PlayerRole.HOST : PlayerRole.GUEST,
-    });
-  };
+  // The room hook is created first and calls back through these refs.
+  useEffect(() => {
+    realtimeHandlerRef.current = handleRealtimeEvent;
+    startRematchRef.current = startRematch;
+    surrenderRef.current = () => {
+      if (mySeat) dispatch({ type: MatchActionType.SURRENDER, seat: mySeat });
+    };
+    // The room awards the match after its own grace period and shows the
+    // result itself; the match only has to end with it.
+    opponentLeftRef.current = (winner) => {
+      if (winner === GameWinner.DRAW) return;
+      applyExternalAction({
+        type: MatchActionType.CLAIM_ABANDONED,
+        seat: winner === GameWinner.HOST ? PlayerRole.HOST : PlayerRole.GUEST,
+      });
+    };
+  });
 
   const showResultDialogRef = useRef(showResultDialog);
   useEffect(() => {

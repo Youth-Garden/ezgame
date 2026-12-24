@@ -59,7 +59,9 @@ export function BidaMatchStatus({
     }
     if (!canAct) return null;
     if (requiresPocketCall(state)) {
-      return t(calledPocket ? "bidaMatch.pocketCalled" : "bidaMatch.callPocket");
+      return t(
+        calledPocket ? "bidaMatch.pocketCalled" : "bidaMatch.callPocket",
+      );
     }
     if (hasBallInHand && isPlacingCueBall) {
       return t(
@@ -129,7 +131,11 @@ export function BidaMatchStatus({
 
       {hasBallInHand && !isChoosingGroup && !isDecidingBreak && (
         <Button variant="secondary" size="sm" onClick={onTogglePlacing}>
-          {t(isPlacingCueBall ? "bidaMatch.aimFromHere" : "bidaMatch.moveCueBall")}
+          {t(
+            isPlacingCueBall
+              ? "bidaMatch.aimFromHere"
+              : "bidaMatch.moveCueBall",
+          )}
         </Button>
       )}
     </div>

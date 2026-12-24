@@ -280,7 +280,8 @@ export function createMatchDriver(config: MatchDriverConfig): MatchDriver {
 
     adoptState: (incoming) => {
       if (!shouldAdoptState(state, incoming)) return false;
-      const shownShot = playback && !playback.isSettled() ? state.pendingShot : null;
+      const shownShot =
+        playback && !playback.isSettled() ? state.pendingShot : null;
       if (shownShot && incoming.shotCount === shownShot.shotId) {
         if (incoming.phase === MatchPhase.ROLLING) return false;
         if (incoming.lastShot?.shotId === shownShot.shotId) {

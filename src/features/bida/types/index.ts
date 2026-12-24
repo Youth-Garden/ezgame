@@ -1,4 +1,4 @@
-import { PlayerRole, type RealtimeEvent } from "@/shared/types/room";
+import type { RealtimeEvent } from "@/shared/types/room";
 import type { MatchState } from "./match";
 import type { PlayerAction } from "./match-driver";
 

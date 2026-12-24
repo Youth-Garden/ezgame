@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, type MutableRefObject } from "react";
+import { useCallback, useEffect, useRef, type MutableRefObject } from "react";
 import { PlayerRole, RealtimeEventType } from "@/shared/types/room";
 import { BidaRealtimeEventType, type BidaRealtimeEvent } from "../types";
 import { MatchActionType, type SeatRole } from "../types/match";
@@ -44,7 +44,9 @@ export function useBidaOnlineMatch({
     myRole === PlayerRole.HOST || myRole === PlayerRole.GUEST ? myRole : null;
   const controlledSeats = mySeat ? [mySeat] : [];
   const controlledSeatsRef = useRef(controlledSeats);
-  controlledSeatsRef.current = controlledSeats;
+  useEffect(() => {
+    controlledSeatsRef.current = controlledSeats;
+  });
 
   const send = useCallback(
     (event: BidaRealtimeEvent) => {

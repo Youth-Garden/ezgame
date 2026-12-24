@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { PlayerRole } from "@/shared/types/room";
-import { BidaFoulCode } from "../../types";
+import { BidaBallType, BidaFoulCode } from "../../types";
 import {
   BallInHand,
   MatchActionType,
@@ -77,7 +77,7 @@ describe("a shot that cannot be settled (AC-86)", () => {
   it("drops the pocket call, so it is asked again", () => {
     const onEight = createAimingMatch({
       balls: rackWithout(1, 2, 3, 4, 5, 6, 7),
-      groups: { [HOST]: "SOLIDS", [GUEST]: "STRIPES" } as MatchState["groups"],
+      groups: { [HOST]: BidaBallType.SOLIDS, [GUEST]: BidaBallType.STRIPES },
     });
     const rolling = shootOnly(onEight, { calledPocket: PocketId.TOP_LEFT });
     expect(rolling.calledPocket).toBe(PocketId.TOP_LEFT);

@@ -39,7 +39,9 @@ const BOTH: SeatRole[] = [HOST, GUEST];
 
 const shootAction = (
   seat: SeatRole,
-  overrides: Partial<Extract<PlayerAction, { type: MatchActionType.SHOOT }>> = {},
+  overrides: Partial<
+    Extract<PlayerAction, { type: MatchActionType.SHOOT }>
+  > = {},
 ): PlayerAction => ({
   type: MatchActionType.SHOOT,
   seat,
@@ -98,7 +100,9 @@ const brokenReport = (shot: Pick<PendingShot, "startBalls">): ShotReport => ({
   pocketed: [],
   impacts: [],
   // One ball is missing, so the rules refuse it.
-  finalPositions: shot.startBalls.slice(1).map(({ id, x, y }) => ({ id, x, y })),
+  finalPositions: shot.startBalls
+    .slice(1)
+    .map(({ id, x, y }) => ({ id, x, y })),
 });
 
 describe("match driver: shooting", () => {
@@ -311,7 +315,9 @@ describe("match driver: shot clock (AC-12, AC-14)", () => {
     driver.tickClock(50_001, false);
     driver.tickClock(50_002, false);
     expect(
-      changes.filter((change) => change.cause === DriverChangeCause.CLOCK_EXPIRED),
+      changes.filter(
+        (change) => change.cause === DriverChangeCause.CLOCK_EXPIRED,
+      ),
     ).toHaveLength(1);
   });
 
@@ -379,7 +385,9 @@ describe("match driver: notices (AC-61)", () => {
     expect(place(-50, 220).isAccepted).toBe(false);
     expect(driver.getNotice()).toBe(MatchNotice.CUE_BALL_OUT_OF_TABLE);
     expect(driver.getState()).toBe(before);
-    expect(changes.every((change) => change.cause === DriverChangeCause.NOTICE)).toBe(true);
+    expect(
+      changes.every((change) => change.cause === DriverChangeCause.NOTICE),
+    ).toBe(true);
 
     expect(place(150, 220).isAccepted).toBe(true);
     expect(driver.getNotice()).toBeNull();
@@ -523,7 +531,9 @@ describe("match driver: end of the match (AC-23)", () => {
       isAccepted: false,
       rejection: MatchRejection.OPPONENT_NOT_ABSENT,
     });
-    expect(driver.claimAbandoned(GUEST, ABANDON_CLAIM_MS).isAccepted).toBe(false);
+    expect(driver.claimAbandoned(GUEST, ABANDON_CLAIM_MS).isAccepted).toBe(
+      false,
+    );
     expect(driver.getState().phase).toBe(MatchPhase.BREAK);
     expect(driver.claimAbandoned(HOST, ABANDON_CLAIM_MS).isAccepted).toBe(true);
     expect(driver.getState().result).toEqual({
@@ -567,7 +577,9 @@ describe("match driver: another client", () => {
     expect(watcher.driver.getState().phase).toBe(MatchPhase.ROLLING);
     watchShot(watcher.driver);
     expect(watcher.driver.getState()).toBe(settled);
-    expect(watcher.changes.at(-1)?.cause).toBe(DriverChangeCause.EXTERNAL_STATE);
+    expect(watcher.changes.at(-1)?.cause).toBe(
+      DriverChangeCause.EXTERNAL_STATE,
+    );
   });
 
   it("replays a shot from its start when it joins while the balls roll (AC-51, AC-78)", () => {
@@ -586,7 +598,9 @@ describe("match driver: another client", () => {
   it("resumes a saved rolling shot from its start with the same result", () => {
     const first = createDriver();
     first.driver.dispatch(shootAction(HOST));
-    const saved: MatchState = JSON.parse(JSON.stringify(first.driver.getState()));
+    const saved: MatchState = JSON.parse(
+      JSON.stringify(first.driver.getState()),
+    );
     first.driver.finishShot();
     const resumed = createDriver({ initialState: saved });
     watchShot(resumed.driver);
@@ -615,7 +629,10 @@ describe("match driver: another client", () => {
   it("takes the rematch that the other client started", () => {
     const { shooter, watcher } = createPair();
     for (const { driver } of [shooter, watcher]) {
-      driver.applyExternalAction({ type: MatchActionType.SURRENDER, seat: GUEST });
+      driver.applyExternalAction({
+        type: MatchActionType.SURRENDER,
+        seat: GUEST,
+      });
     }
     shooter.driver.startRematch();
     expect(watcher.driver.adoptState(shooter.driver.getState())).toBe(true);

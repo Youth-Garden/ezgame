@@ -172,21 +172,24 @@ export function BidaTable2D({
     onPlaceCueBall,
   });
 
-  frameStateRef.current = {
-    balls,
-    liveBallsRef,
-    prevBallsRef,
-    lastStepAtRef,
-    cueBall,
-    cueAngle: effectiveCueAngle,
-    power,
-    english,
-    canPlay,
-    myGroup,
-    isVertical,
-    isCallingPocket: isCallingPocket && canPlay,
-    calledPocket,
-  };
+  // The draw loop lives as long as the table and reads the latest render here.
+  useEffect(() => {
+    frameStateRef.current = {
+      balls,
+      liveBallsRef,
+      prevBallsRef,
+      lastStepAtRef,
+      cueBall,
+      cueAngle: effectiveCueAngle,
+      power,
+      english,
+      canPlay,
+      myGroup,
+      isVertical,
+      isCallingPocket: isCallingPocket && canPlay,
+      calledPocket,
+    };
+  });
 
   const handleTablePointerDown = (event: PointerEvent<HTMLElement>) => {
     if (canPlay && isCallingPocket && event.button === 0) {

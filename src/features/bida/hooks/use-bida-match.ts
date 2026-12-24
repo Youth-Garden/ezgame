@@ -182,8 +182,7 @@ export function useBidaMatch({
       }
       const timeFraction = remainingMs / totalMs;
       setClock((previous) =>
-        previous.timeLeft === timeLeft &&
-        previous.timeFraction === timeFraction
+        previous.timeLeft === timeLeft && previous.timeFraction === timeFraction
           ? previous
           : { timeLeft, timeFraction, totalSeconds: totalMs / 1000, isWarning },
       );

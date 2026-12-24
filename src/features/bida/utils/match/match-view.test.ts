@@ -9,7 +9,11 @@ import {
   PocketId,
 } from "../../types/match";
 import { POCKETS } from "../bida-physics";
-import { createAimingMatch, expectAccepted, shootOnly } from "./match-driver-fixtures";
+import {
+  createAimingMatch,
+  expectAccepted,
+  shootOnly,
+} from "./match-driver-fixtures";
 import { createMatch } from "./match-machine";
 import { findPocketAt, getTableTurnState, toGameWinner } from "./match-view";
 import {
@@ -37,7 +41,10 @@ describe("match view", () => {
     expect(getTableTurnState(shootOnly(aiming), false)).toBe(
       BidaTurnState.ROLLING,
     );
-    for (const phase of [MatchPhase.CHOOSING_GROUP, MatchPhase.BREAK_DECISION]) {
+    for (const phase of [
+      MatchPhase.CHOOSING_GROUP,
+      MatchPhase.BREAK_DECISION,
+    ]) {
       expect(getTableTurnState({ ...aiming, phase }, true)).toBe(
         BidaTurnState.ROLLING,
       );

@@ -28,9 +28,12 @@ describe("billiards messages (AC-61)", () => {
     expectTextForEveryCode(game.bidaFoul, Object.values(BidaFoulCode));
   });
 
-  it.each(LOCALES)("every match end reason has a text in %s", (_locale, game) => {
-    expectTextForEveryCode(game.bidaEndReason, Object.values(MatchEndReason));
-  });
+  it.each(LOCALES)(
+    "every match end reason has a text in %s",
+    (_locale, game) => {
+      expectTextForEveryCode(game.bidaEndReason, Object.values(MatchEndReason));
+    },
+  );
 
   it.each(LOCALES)(
     "a refused cue-ball position, a missing pocket call and a voided shot have a text in %s",
