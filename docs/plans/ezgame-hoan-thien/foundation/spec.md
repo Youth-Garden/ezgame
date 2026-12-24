@@ -448,8 +448,8 @@ Recorded in `../decisions.md`: D-21 board cells and 44 px, D-22 no fallback from
 | Work | Where it is done |
 |---|---|
 | Billiards page in the new shell: `dvh`, safe areas, Side layout, controls beside the table | BIDA-03 and BIDA-07, AC-66 to AC-69 |
-| Billiards turn time from the room, timeout as a foul | BIDA-04 |
-| Billiards on `SHARED`: start payload, surrender, rematch with the other player breaking (B-10, AC-23) | BIDA-04, then delete `LEGACY` |
+| Billiards turn time from the room, timeout as a foul | BIDA-04b |
+| Billiards on `SHARED`: start payload, surrender, rematch with the other player breaking (B-10, AC-23) | BIDA-04b, then delete `LEGACY` |
 
 Until then QA only checks that billiards has not become worse. FND-03, FND-02 and FND-05 can be finished without these three rows.
 
