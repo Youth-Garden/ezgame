@@ -7,7 +7,8 @@ import { useRipple } from "@/shared/hooks/use-ripple";
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?:
     "default" | "secondary" | "outline" | "ghost" | "subtle" | "destructive";
-  size?: "default" | "sm" | "lg" | "icon" | "icon-sm";
+  /** `cell` fills its parent and has no minimum size: board cells and letter keys only. */
+  size?: "default" | "sm" | "lg" | "icon" | "icon-sm" | "cell";
   enableRipple?: boolean;
 }
 
@@ -52,12 +53,16 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         "bg-destructive text-destructive-foreground font-medium hover:bg-destructive/90 shadow-none border-none rounded-full active:scale-[0.99]",
     };
 
+    const touchTarget =
+      "pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px]";
+
     const sizeStyles = {
-      default: "h-9 px-4 py-2 text-sm",
-      sm: "h-8 px-3 text-xs",
-      lg: "h-10 px-5 text-sm",
-      icon: "h-9 w-9 p-0",
-      "icon-sm": "h-8 w-8 p-0",
+      default: `h-9 px-4 py-2 text-sm ${touchTarget}`,
+      sm: `h-8 px-3 text-xs ${touchTarget}`,
+      lg: `h-10 px-5 text-sm ${touchTarget}`,
+      icon: `h-9 w-9 p-0 ${touchTarget}`,
+      "icon-sm": `h-8 w-8 p-0 ${touchTarget}`,
+      cell: "h-full w-full min-h-0 min-w-0 p-0 disabled:opacity-100 focus-visible:ring-inset focus-visible:ring-offset-0",
     };
 
     return (

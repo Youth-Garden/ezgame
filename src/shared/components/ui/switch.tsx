@@ -40,7 +40,7 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
           }
         }}
         className={cn(
-          "peer group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-full border transition-all outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 select-none",
+          "peer group/switch relative inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-[13px] pointer-coarse:after:content-[''] shrink-0 cursor-pointer items-center rounded-full border transition-all outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 select-none",
           isSm ? "h-[16px] w-[26px]" : "h-[20px] w-[34px]",
           checked
             ? "bg-primary border-primary"
