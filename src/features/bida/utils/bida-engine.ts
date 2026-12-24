@@ -134,6 +134,11 @@ function getTimeSinceContact(
   );
 }
 
+function moveBall(ball: BallState, seconds: number): void {
+  ball.x += ball.vx * seconds;
+  ball.y += ball.vy * seconds;
+}
+
 export function createPoolSimulation(
   initialBalls: BidaBall[],
   options?: {
@@ -334,12 +339,18 @@ export function createPoolSimulation(
         const distSq = dx * dx + dy * dy;
         const minDist = 2 * R;
         if (distSq >= minDist * minDist || distSq === 0) continue;
-        const dist = Math.sqrt(distSq);
-        const nx = dx / dist;
-        const ny = dy / dist;
+        // Go back to the moment of contact. The line of centres of balls that
+        // already overlap is wrong by up to 8 degrees on a fast cut.
+        const timeAgo = getTimeSinceContact(a, c, minDist);
+        const rewind = timeAgo !== null && timeAgo <= dt ? timeAgo : 0;
+        moveBall(a, -rewind);
+        moveBall(c, -rewind);
+        const dist = Math.hypot(c.x - a.x, c.y - a.y);
+        const nx = (c.x - a.x) / dist;
+        const ny = (c.y - a.y) / dist;
 
-        // Separate the overlap evenly along the line of centres.
-        const overlap = minDist - dist;
+        // Separate what overlap is left evenly along the line of centres.
+        const overlap = Math.max(0, minDist - dist);
         a.x -= (nx * overlap) / 2;
         a.y -= (ny * overlap) / 2;
         c.x += (nx * overlap) / 2;
@@ -375,6 +386,8 @@ export function createPoolSimulation(
           c.vy += jt * ty;
         }
         // Spin is intentionally unchanged by ball-ball contact (baseline).
+        moveBall(a, rewind);
+        moveBall(c, rewind);
       }
     }
 
