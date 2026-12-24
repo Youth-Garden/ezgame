@@ -229,6 +229,8 @@ export enum MatchRejection {
   STALE_CLOCK = "STALE_CLOCK",
   REMATCH_NOT_REQUESTED = "REMATCH_NOT_REQUESTED",
   REMATCH_ALREADY_REQUESTED = "REMATCH_ALREADY_REQUESTED",
+  /** From the driver, not the rules: the opponent was not away long enough. */
+  OPPONENT_NOT_ABSENT = "OPPONENT_NOT_ABSENT",
 }
 
 /** A rejection never changes the state, so the caller keeps the old one. */
