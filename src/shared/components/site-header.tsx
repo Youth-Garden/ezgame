@@ -48,7 +48,7 @@ export function SiteHeader() {
       <div className="max-w-5xl mx-auto flex items-center justify-between gap-2">
         <Link
           href={RouteEnum.HOME}
-          className="flex items-center gap-2 sm:gap-3 min-w-0 hover:opacity-80 transition-opacity"
+          className="flex items-center gap-2 sm:gap-3 min-w-0 pointer-coarse:min-h-11 hover:opacity-80 transition-opacity"
         >
           <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg overflow-hidden flex items-center justify-center shrink-0">
             <Icons name="logo" size={28} className="sm:hidden" />

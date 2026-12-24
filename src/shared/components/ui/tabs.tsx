@@ -220,7 +220,7 @@ export function TabsTrigger({
         onClick?.(event);
       }}
       className={cn(
-        "relative z-10 flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg py-2 px-3 text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer outline-none select-none",
+        "relative z-10 flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg py-2 px-3 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer outline-none select-none",
         isActive
           ? "text-foreground font-bold"
           : "text-muted-foreground hover:text-foreground",

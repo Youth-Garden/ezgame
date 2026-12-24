@@ -94,7 +94,7 @@ export function LobbyPage() {
           </span>
           <Link
             href={RouteEnum.ABOUT}
-            className="whitespace-nowrap hover:text-foreground transition-colors"
+            className="inline-flex items-center justify-center whitespace-nowrap pointer-coarse:min-h-11 pointer-coarse:min-w-11 hover:text-foreground transition-colors"
           >
             {tAbout("link")}
           </Link>
