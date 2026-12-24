@@ -1,6 +1,7 @@
 /*
  * Usage: bun tests/e2e/run-responsive.mjs <group> [--base=http://localhost:3110] [--out=<file.json>]
- * Needs a running app and Aside. One group per run: Aside stops a script after 120 seconds.
+ * Needs a running app and Aside. Run one group at a time: Aside stops a script
+ * after 120 seconds, and parallel tabs in its browser slow each other down.
  */
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -60,7 +61,7 @@ const check = {
   pages: GROUPS[groupName],
   sizes: SIZES,
   rotations: ROTATIONS,
-  settleMs: Number(option("settle", "700")),
+  settleMs: Number(option("settle", "1500")),
 };
 
 const body = readFileSync(

@@ -138,6 +138,33 @@ function boardSignature() {
   };
 }
 
+/* Resolves when entry animations have ended, or after CHECK.settleMs. */
+function layoutSettled(settleMs) {
+  const endings = [
+    document.fonts.ready,
+    ...document
+      .getAnimations()
+      .filter(
+        (animation) => animation.effect?.getTiming().iterations !== Infinity,
+      )
+      .map((animation) => animation.finished.catch(() => null)),
+  ];
+  return Promise.race([
+    Promise.all(endings).then(() => true),
+    new Promise((resolve) => setTimeout(() => resolve(false), settleMs)),
+  ]);
+}
+
+/* Aside discards everything when it stops a script, so stop earlier. */
+const deadline = Date.now() + 105_000;
+async function open(target, width, height) {
+  if (Date.now() > deadline) throw new Error("Not run: out of time");
+  await tab.setViewportSize({ width, height });
+  await tab.goto(`${CHECK.baseUrl}${target.path}`, { waitUntil: "load" });
+  await sleep(300);
+  await tab.evaluate(layoutSettled, CHECK.settleMs);
+}
+
 const results = [];
 const tab = await openTab("about:blank");
 let currentPage = null;
@@ -179,27 +206,20 @@ try {
     results.push(currentPage);
     try {
       for (const [width, height] of CHECK.sizes) {
-        await tab.setViewportSize({ width, height });
-        await tab.goto(`${CHECK.baseUrl}${target.path}`, {
-          waitUntil: "load",
-        });
-        await sleep(CHECK.settleMs);
+        await open(target, width, height);
         currentPage.sizes[`${width}x${height}`] =
           await tab.evaluate(measureLayout);
         await recordConsole();
       }
       for (const [width, height] of CHECK.rotations) {
-        await tab.setViewportSize({ width, height });
-        await tab.goto(`${CHECK.baseUrl}${target.path}`, {
-          waitUntil: "load",
-        });
-        await sleep(CHECK.settleMs);
+        await open(target, width, height);
         await tab.evaluate(() => {
           window.__responsiveCheckMarker = true;
         });
         const before = await tab.evaluate(boardSignature);
         await tab.setViewportSize({ width: height, height: width });
-        await sleep(CHECK.settleMs);
+        await sleep(300);
+        await tab.evaluate(layoutSettled, CHECK.settleMs);
         const after = await tab.evaluate(boardSignature);
         currentPage.rotations[`${width}x${height}`] = {
           sameContent: JSON.stringify(before) === JSON.stringify(after),
