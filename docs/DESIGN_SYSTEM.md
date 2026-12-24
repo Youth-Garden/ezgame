@@ -53,17 +53,32 @@ All instances of `<Button>` must use standard variants. Never override classes m
 
 ### Supported Sizes
 
-| Size      | Dimensions                     | Usage                             |
-| --------- | ------------------------------ | --------------------------------- |
-| `default` | Height 40px (`h-10 px-4 py-2`) | Standard actions                  |
-| `sm`      | Height 36px (`h-9 px-3`)       | Compact controls                  |
-| `lg`      | Height 44px (`h-11 px-8`)      | Hero actions                      |
-| `icon`    | 40x40px (`h-10 w-10`)          | Icon-only buttons                 |
-| `icon-sm` | 32x32px (`h-8 w-8`)            | Small icon buttons in action bars |
+| Size      | Dimensions                   | Usage                             |
+| --------- | ---------------------------- | --------------------------------- |
+| `default` | `h-9 px-4 py-2`              | Standard actions                  |
+| `sm`      | `h-8 px-3`                   | Compact controls                  |
+| `lg`      | `h-10 px-5`                  | Hero actions                      |
+| `icon`    | `h-9 w-9`                    | Icon-only buttons                 |
+| `icon-sm` | `h-8 w-8`                    | Small icon buttons in action bars |
+| `cell`    | Fills its parent, no minimum | Board cells and letter keys only  |
+
+On touch screens (`pointer: coarse`) every size except `cell` is at least 44x44px. `Switch` keeps its drawn size and gets a 44px hit area.
 
 ---
 
-## 4. Dialog Convention
+## 4. Play Page Shell
+
+`GameStage` is the shell of the seven two-player pages. Billiards and Werewolf keep their own layouts and share only `RoomHeader`.
+
+- **One DOM tree, two CSS arrangements.** Stack is the default. Side applies to landscape screens at most 500px high and at least 524px wide (the `side` Tailwind variant in `globals.css`). The width limit keeps an upright phone in Stack while its keyboard is open. Never branch on the layout in React: rotation would remount the board.
+- **Fixed heights in px.** Header 56px, action row 44px (hidden on phones and in Side), scoreboard slot 72px. Side puts the board on the left and a 240 to 360px rail with header, scoreboard and tray on the right.
+- **Board size.** `.game-board-box` computes `--board-cell` from the space the shell has, the `BoardGrid` of the game (`columns`, `rows`, `frame`) and `GAME_BOARD_MAX_WIDTH`, the only table of maximum widths. Boards fill the box and never set their own width from the viewport.
+- **Viewport.** Use `dvh`, never `vh` or `min-h-screen`, on play pages. The body applies the safe-area insets once; do not add them again inside a page.
+- **Short screens.** When the content cannot fit, the shell scrolls vertically. It never scrolls sideways.
+
+---
+
+## 5. Dialog Convention
 
 ### A. Naming Standard
 
@@ -80,6 +95,8 @@ All instances of `<Button>` must use standard variants. Never override classes m
   - `<DialogHeader>`
   - `<DialogTitle>`
   - `<DialogDescription>`
+
+Dialogs and sheets are limited to the `dvh` height and scroll inside, so every action stays reachable on a 360px high screen.
 
 ### C. Portal Stack Display Mechanism
 
@@ -120,7 +137,7 @@ presentDialog({ ...data });
 
 ---
 
-## 5. Zero-Border UI & Tactile 3D Gaming Pieces Standards
+## 6. Zero-Border UI & Tactile 3D Gaming Pieces Standards
 
 - **Zero-Border UI**: Cards, Dialogs, Action bars, and Buttons avoid harsh structural borders; depth is created by soft gradients, backdrop-blur, and drop shadows.
 - **Tactile 3D Gaming Pieces & Boards**:
@@ -130,7 +147,7 @@ presentDialog({ ...data });
 
 ---
 
-## 6. Shared Board Textures & Thematic Material Standards
+## 7. Shared Board Textures & Thematic Material Standards
 
 All board games sharing organic or traditional materials must adhere to centralized assets and seamless projection rules:
 

@@ -58,16 +58,16 @@ Whenever editing, creating features, or debugging, consult this map to locate th
 
 ## 2. Shared Core Components Map (`src/shared/components/`)
 
-- **`game-scoreboard.tsx`**: Compound pattern (`GameScoreboard.Root`, `.Left`, `.Center`, `.Right`). Fixed min-height `min-h-[58px] sm:min-h-[66px]`, contains turn badge, start button, timer.
+- **`game-scoreboard.tsx`**: Compound pattern (`GameScoreboard.Root`, `.Left`, `.Center`, `.Right`). Fills the 72px slot of the shell in Stack and becomes three stacked rows in Side; contains turn badge, start button, timer.
 - **`multiplayer-scoreboard.tsx`**: Shared two-stat status bar (`MultiplayerScoreboard`) for N-player games on the same `Card variant="solid"` surface as `GameScoreboard.Root`; used by `WerewolfScoreboard`.
 - **`multiplayer-waiting-room.tsx`**: Shared N-player lobby roster (`MultiplayerWaitingRoom`): player tiles (Avatar + name + Host badge) and same-structure empty slots, host Start button, connection notices; takes plain-string `labels`, no `useTranslations` inside. Used by `WerewolfWaitingRoom` (thin wrapper); Vocab Blitz keeps its icon-only pending card.
-- **`game-action-bar.tsx`**: Unified top control bar (`h-8` fixed height) holding Surrender button and game tools (e.g. table orientation toggle).
-- **`game-stage.tsx`**: Shared play-page shell (`GameStage`): PageTransition + RoomHeader + centered stage with the scoreboard HUD anchored above the GameBoard; stage width from `GAME_BOARD_MAX_WIDTH`. Used by the 7 two-player HUD pages; Bida and Werewolf keep custom layouts.
+- **`game-action-bar.tsx`**: Unified top control bar (44px row, hidden on phones and in Side) holding Surrender button and game tools (e.g. table orientation toggle).
+- **`game-stage.tsx`**: Shared play-page shell (`GameStage`): PageTransition + RoomHeader + GameActionBar + `scoreboard` slot + board + optional `tray`. One DOM tree with the Stack and Side arrangements from `globals.css`; board sized from its container by `boardGrid` and `GAME_BOARD_MAX_WIDTH`. See `DESIGN_SYSTEM.md` section 4. Used by the 7 two-player HUD pages; Bida and Werewolf keep custom layouts.
 - **`game-option-row.tsx`**: Shared config row (`GameOptionRow`) for the Create Room card: semibold foreground label with optional icon on the left, bold mono value on the right, option buttons below. Used by all option rows, including Werewolf (player count, night/day timeouts).
 - **`spread-ping.tsx`**: Shared radar/ping animation component (`SpreadPing`) with `variant` (`primary`, `emerald`, `amber`, `rose`, `sky`) and `size` (`xs`, `sm`, `md`, `lg`) presets for pending rematch, match connection, and host waiting states.
 - **`game-rules-dialog.tsx`**: Portal dialog displaying visual rules with game units (no generic icons, surface cards without borders).
 - **`player-avatar.tsx`**: Responsive player pod with circular SVG countdown ring around avatar, name truncation, role badge, and captured piece tray (`h-5` row).
-- **`room-header.tsx`**: Sticky top navigation bar with room code copy, invite link, fullscreen toggle, sound toggle, rules dialog trigger.
+- **`room-header.tsx`**: 56px top navigation bar (with `room-code-button.tsx` and `room-header-actions.tsx`; `isInShell` inside `GameStage`) with room code copy, invite link, fullscreen toggle, sound toggle, rules dialog trigger.
 - **`result-dialog.tsx`**: End-game celebration / defeat dialog with confetti, rematch requests, and return to lobby.
 - **`portal/`**: Global overlay stack (`usePortal`, `<PortalRenderer />`) for Modals, Sheets, Dialogs.
 
