@@ -28,7 +28,7 @@ Every action has `actionId` (UUID) and `expectedVersion` (integer >= 0). Repeati
 | 409 | `VERSION_CONFLICT` | `expectedVersion` is old; includes the current `match` | Replace local state |
 | 409 | `ACTION_ID_REUSED` | Same ID, different body | Generic error, resync |
 | 409 | `MATCH_FULL` | Both seats taken | Offer to watch |
-| 422 | `ILLEGAL_ACTION` | Not allowed in this phase, or illegal placement; includes `reason` | Specific message |
+| 422 | `ILLEGAL_ACTION` | Not allowed in this phase, or illegal placement; includes `reason`. State, `version` and clock are unchanged, and it is never a foul | Specific message |
 | 429 | `RATE_LIMITED` | More than 10 actions in 10 s per seat | Wait and retry |
 | 500 | `INTERNAL` | Unexpected | Retry |
 
@@ -55,7 +55,7 @@ Every action has `actionId` (UUID) and `expectedVersion` (integer >= 0). Repeati
 ## POST /api/bida/matches
 
 - Permission: anyone. Limit: 10 per minute per address.
-- Request: `player` (required: `name` 1-24 characters after trimming, `avatarSeed` up to 64, `avatarStyle` from the known list); `options.shotClockSeconds` one of 0, 30, 45, 60, 90, default 45; `options.callEightPocket` boolean, default true.
+- Request: `player` (required: `name` 1-24 characters after trimming, `avatarSeed` up to 64, `avatarStyle` from the known list); `options.shotClockSeconds` one of 30, 45, 60, 90, default 45 (no "off" online, so a present but idle player cannot stall a match); `options.callEightPocket` boolean, default true.
 - Response 201: `{ success, match, seat: "HOST", playerToken }`.
 - Errors: `INVALID_INPUT`, `RATE_LIMITED`.
 
@@ -113,3 +113,4 @@ Existing channel `room-<CODE>`, event `{ type: "BIDA_VERSION", payload: { versio
 | Date | Change | Tell |
 |---|---|---|
 | 2026-12-24 | First draft | FE, BE, QA, GAME |
+| 2026-12-24 | Shot clock off removed online; illegal placement is a rejection, not a foul | FE, BE, QA, GAME |

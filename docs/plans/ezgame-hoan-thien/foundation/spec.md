@@ -430,6 +430,8 @@ Also: the 6 existing tests for opponent disconnect, both themes, sound on and of
 
 ## 7. Done
 
+FND-03 starts with defect Q-01 (Caro grid not visible, board not square). Lint follows the interim rule in `../backlog.md`, section 3.
+
 Each item follows `../backlog.md` section 1. In addition:
 
 - FE runs its own screens in Aside before handing over; QA repeats the check independently.

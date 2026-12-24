@@ -30,7 +30,10 @@ Spec for FND-03, FND-02 and FND-05: `foundation/spec.md`.
 
 | Status | Items |
 |---|---|
-| In progress, as last reported by the Lead | QA-01, QA-02 (QA); BIDA-00 (GAME) |
+| Code done, waiting for QA. **Not done yet** | BIDA-00 (GAME). Not yet run on the final commit: full tests, type check, lint, production build, Aside at 844x390, 390x844 and 1366x768, and a two-client rematch |
+| Next for GAME | BIDA-01 |
+| Partly done | QA-01: commands finished, browser and responsive baseline not run. FND-01 and FND-04: QA already has a self-play runner, a local realtime server and a responsive script under `tests/`; reuse them |
+| Written, cases not run | QA-02: 135 cases for AC-01 to AC-84. QA updates them for the spec changes and adds AC-85 |
 | Ready to build, waiting for free RAM | FND-03 (FE) |
 | Spec ready, waiting for the item before it | FND-02 (after FND-03), FND-05 (after FND-02) |
 | Todo | Everything else |
@@ -61,6 +64,21 @@ Room options per game:
 
 Werewolf already reads its options.
 
+### Defects from the QA baseline
+
+Source: `qa-baseline.md` in the QA branch. In the order to fix:
+
+| Order | ID | Severity | Fix | Role | When |
+|---|---|---|---|---|---|
+| 1 | Q-03 | Major | `bida-rules.test.ts` uses fields that do not exist. Use real ball and report types | GAME | First commit of BIDA-01. BIDA-00 changed this file and removed `CUE_BALL`, but `totalCollisions` is still there |
+| 2 | Q-01 | Major | Caro board has no visible grid and is not square. QA repeats it in the light theme | FE, UI | First commit of FND-03, which edits the same files |
+| 3 | Q-04 | Major | Add Bun types and type-check test files | GAME | FND-01, after Q-03 |
+| 4 | Q-05 | Minor | Type error in `werewolf-rules.test.ts` line 1169 | GAME | FND-01, with Q-04 |
+| 5 | Q-02 | Major | 60 lint errors | FE; GAME for billiards rules and engine files | See below |
+| 6 | Q-06 | Minor | Add `.gitattributes` with LF; format the 15 files that really differ | FE | Two own commits, when no other branch is open on those files |
+
+**Lint until Q-02 is closed:** an item may not raise the count above 60 errors, and leaves no errors in the files it rewrites. `use-game-room.ts` is cleaned in FND-05, the billiards page and hooks in BIDA-04, each other game in its P2 item. FE clears the rest before BIDA-09. The full gate in section 1 applies again from then on.
+
 ## 4. P1: billiards
 
 Spec: `billiards/spec.md`. Contract: `billiards/api-contract.md`.
@@ -68,15 +86,15 @@ Spec: `billiards/spec.md`. Contract: `billiards/api-contract.md`.
 | ID | Work | AC | Role | Depends on | Parallel with |
 |---|---|---|---|---|---|
 | BIDA-00 | The five severe defects, engine unchanged: B-01, B-02, B-03, B-04, B-05 with B-06. Each with a test | 11, 24, 36-37 | GAME | - | QA-01, QA-02, FND-03 |
-| BIDA-01 | Pure match state machine and complete rules | 01-23 | GAME | BIDA-00 | FND-03, FND-02 |
+| BIDA-01 | Pure match state machine and complete rules. Includes the gaps left by BIDA-00: ball in hand after a timeout, four-ball break check, head-string limits, frozen balls, moving the cue ball again, and exact placement limits (the code keeps a margin beyond touching, AC-15). Rules are tested with hand-made shot reports; BIDA-02 makes the engine supply them. Starts with Q-03 | 01-23, 85 | GAME | BIDA-00 | FND-03, FND-02 |
 | BIDA-02 | Engine additions: contact report, jaws, frozen balls, spin snapshot, property and hand-calculated tests | 24-35 | GAME | BIDA-01 types | BIDA-03 |
-| BIDA-03 | Controls on top of the BIDA-00 input fix: power control, fine adjust, spin, keyboard, cancel cases | 36-45, 83 | UI, FE | BIDA-00, FND-03 | BIDA-01, BIDA-02 |
-| BIDA-04 | Connect the page to the state machine: shot runner, `GAME_OVER`, hidden tab, double release. Move billiards to the shared match flow and turn time, then delete the legacy flow | 23, 46-47 | FE | BIDA-01, FND-05 | BIDA-02 |
+| BIDA-03 | Controls on top of the BIDA-00 input fix: power control, fine adjust (now 0.25 degree, must be 0.1), spin, keyboard, cancel cases. Also: Space does nothing while the spin or any dialog is open; dragging the cue ball again while in hand; a size change or rotation cancels a charge; 44 px billiards buttons on top of the shared sizes from FND-03; split `bida-table-2d.tsx` below 300 lines | 15, 36-45, 47, 52, 68, 83 | UI, FE | BIDA-00, FND-03 | BIDA-01, BIDA-02 |
+| BIDA-04 | Connect the page to the state machine: shot runner, `GAME_OVER`, hidden tab, double release. Move billiards to the shared match flow and turn time, then delete the legacy flow. If the shooter reloads during a shot, the other client finishes the shot and sends the settled state (temporary; BIDA-08 makes the server do it) | 12, 14, 23, 46-47, 78 | FE | BIDA-01, FND-05 | BIDA-02 |
 | BIDA-05 | Lobby mode choice, setup, solo and shared-device page, resume | 48-52, 84 | UI, FE | BIDA-01, BIDA-04 | BIDA-06 |
 | BIDA-06 | Bot with three levels, seeded; bot-versus-bot runs | 53-59 | GAME | BIDA-01, BIDA-02, FND-01 | BIDA-05 |
 | BIDA-07 | Visual polish, sound by impact, responsive, performance | 60-73 | UI, FE | BIDA-03, BIDA-04 | BIDA-08 |
 | BIDA-08 | Server-decided online play | 74-82 | BE, FE | BIDA-01, BIDA-02 | BIDA-07 |
-| CLEAN-01 | Remove Matter.js with the old simulation, and `pnpm-lock.yaml`. Prove first that nothing uses them. Two separate commits, team copy only | - | GAME | BIDA-01, BIDA-02 | any |
+| CLEAN-01 | Remove Matter.js with the old simulation, and `pnpm-lock.yaml`. Correct the billiards module README, which still describes Matter.js and Three.js. Prove first that nothing uses them. Two separate commits, team copy only | - | GAME | BIDA-01, BIDA-02 | any |
 | BIDA-09 | Full QA, exploratory session, fixes | all | QA, all | all above | P2 items |
 
 ## 5. P2: unfinished and defective games
@@ -116,7 +134,7 @@ Each ships with solo, shared-device and online modes. All art is original. Sudok
 | PLAT-04 | Settings: persistent sound and volume, reduced motion, language, theme, clear local data | FE | - |
 | PLAT-05 | Profile: offline avatar fallback, statistics | UI, FE | PLAT-02 |
 | PLAT-06 | Rooms API: validation, no unauthenticated state writes, capacity, clear expiry message | BE | FND-05 |
-| PLAT-07 | Move remaining hard-coded text to messages | FE | game fixes |
+| PLAT-07 | Move remaining hard-coded text to messages, including the "Leave Match" dialog. The surrender dialog is done in FND-05 | FE | game fixes |
 | PLAT-08 | Correct README, database, CI, testing and API docs to match the code | BA | end |
 | PLAT-09 | Identity set: icon sizes, share image, empty states. Keep the current logo | UI | - |
 
@@ -130,15 +148,15 @@ Names come from `.env.example`. The team copy has no `.env.local`.
 |---|---|---|---|
 | Supabase Realtime | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Today: every online match. After FND-02: only play between different devices | Test with two tabs in one browser. Report cross-device play as **not tested with the real service** |
 | DiceBear avatars | Internet, no variable | Avatars | Fallback in PLAT-05 |
-| Google Fonts through `next/font` | Internet, no variable | A first build may need it | QA-01 records the result |
+| Google Fonts through `next/font` | Internet, no variable | A first build may need it | QA-01 built with internet; without it is not checked |
 | Persistent store for online billiards | None defined today | BIDA-08 beyond one server process | In-memory store, one process only |
 
 Solo, shared-device, rules, simulation and responsive work need no variable.
 
 ## 9. First assignments
 
-1. **QA: QA-01**, then QA-02 (in progress). Later results are measured against this baseline.
-2. **GAME: BIDA-00** (in progress), then BIDA-01 and FND-01. BIDA-00 touches the input hook, table component and frame loop, so FE stays out of `src/features/bida/` until it is merged.
+1. **QA: check BIDA-00**, then finish the browser part of QA-01. Later results are measured against this baseline.
+2. **GAME: BIDA-01**, then FND-01 with Q-04 and Q-05. BIDA-00 touches the input hook, table component and frame loop, so FE stays out of `src/features/bida/` until it is merged.
 3. **FE with UI: FND-03**, then FND-02 and FND-05, following `foundation/spec.md`. They touch `src/shared/`, the lobby and the other game pages, but not `src/features/bida/`.
 
 These run in parallel without editing the same files. GAME owns `package.json` in this round.

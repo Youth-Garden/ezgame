@@ -50,20 +50,20 @@ Match phases: `BREAK`, `BALL_IN_HAND`, `AIMING`, `ROLLING`, `CHOOSING_GROUP`, `B
 
 ### Rules: fouls and ball in hand
 
-- AC-12: When any of these happens, then it is a foul with its own code: cue ball pocketed; no ball hit; wrong ball hit first; no ball pocketed and no ball reaches a cushion after contact; cue ball played from an illegal position; shot clock expired.
+- AC-12: When any of these happens, then it is a foul with its own code: cue ball pocketed; no ball hit; wrong ball hit first; no ball pocketed and no ball reaches a cushion after contact; first contact behind the head string (AC-16); shot clock expired. An illegal cue-ball position is never a foul: it is rejected before the shot (AC-15).
 - AC-13: When an object ball was touching a cushion before the shot, then being pushed into that cushion does not satisfy the cushion requirement. It must leave and return, or another ball must reach a cushion.
 - AC-14: When a foul happens after the break, then the opponent has ball in hand anywhere. A shot-clock foul before the break shot passes the break to the opponent.
-- AC-15: When a player has ball in hand, then they can move the cue ball repeatedly until they shoot. Overlapping, out-of-table and, when restricted, beyond-head-string positions are rejected visibly.
+- AC-15: When a player has ball in hand, then they can move the cue ball repeatedly until they shoot. Overlapping, out-of-table and, when restricted, beyond-head-string positions are rejected visibly and the last legal position is kept. Touching a ball or cushion without overlap is allowed. A shot from an illegal position is rejected in every mode: state, turn and clock stay as they were.
 - AC-16: When ball in hand is restricted to behind the head string, then the first object ball hit must be beyond it, unless the cue ball crosses the line first. Otherwise it is a foul.
 - AC-17: When a ball is respotted on an occupied spot, then it goes to the nearest free position on the long axis toward the foot cushion, or toward the head if none is free. It never overlaps another ball.
-- AC-18: When several fouls happen in one shot, then one penalty applies and the message shows the first in this order: cue ball pocketed, no contact, wrong ball, no cushion.
+- AC-18: When several fouls happen in one shot, then one penalty applies and the message shows the first in this order: cue ball pocketed, no contact, wrong ball, first contact behind the head string, no cushion.
 
 ### Rules: 8-ball and result
 
 - AC-19: When a player whose group was cleared before the shot legally pockets the 8-ball in the called pocket, then they win.
 - AC-20: When the 8-ball is pocketed early, in the wrong pocket, on the same shot as the player's last group ball, or together with a foul, then the shooter loses. The break is the only exception.
 - AC-21: When a player is on the 8-ball, then they must choose a pocket before shooting. "Call the 8-ball pocket" is on by default and can be turned off before the match.
-- AC-22: When 20 consecutive turns pass without a pocketed object ball, then the rack is replayed with the same breaker. After three such replays the match is a draw.
+- AC-22: When 20 consecutive turns, counted over both players, pass without a pocketed object ball, then the rack is replayed with the same breaker. If this happens again after three replays, the match is a draw. A turn is one visit to the table, however many shots it has; a visit ended by the clock counts. An object ball that stays down resets the count, even on a foul. A re-rack or replay also resets it.
 - AC-23: When a match ends or a player surrenders, then the phase is `GAME_OVER`, further actions are rejected, and one result appears with the reason. In a rematch the other player breaks, and all clients agree.
 
 ### Physics
@@ -90,7 +90,7 @@ Derivations: sliding distance is `(v0^2 - (5/7 v0)^2) / (2 * 450)` = 49.0; rolli
 - AC-36: When a pointer is over a table point, then drawing and input use the same transform. Mapping there and back differs by less than 0.5 unit in both orientations and at every matrix size.
 - AC-37: When the player drags on the table by touch, then the aim turns and no shot is fired. A tap aims at that point.
 - AC-38: When the player uses the power control, then power is a proportion of the control's length, not of screen pixels. Release shoots; returning to zero cancels.
-- AC-39: When a mouse is used, then the player can aim by moving, set power by pulling back or with the power control, and cancel with Escape or right click.
+- AC-39: When a mouse is used, then the player can aim by moving, set power by pulling back or with the power control, and cancel with Escape or right click. The aim is fixed while pulling. Only movement backward along the aim adds power, measured in table units; sideways movement adds none, moving forward again reduces it, and releasing at zero cancels.
 - AC-40: When a keyboard is used, then arrow keys adjust the aim (Shift for fine steps), Space charges and releases, and focus is visible. Space works while the clock runs.
 - AC-41: When mouse and touch produce the same angle, power and spin, then the simulation result is identical.
 - AC-42: When the player selects a cue-ball point, then the choice stays inside the allowed disc, is shown beside the power control, and returns to centre after the shot.
@@ -103,10 +103,10 @@ Derivations: sliding distance is `(v0^2 - (5/7 v0)^2) / (2 * 450)` = 49.0; rolli
 - AC-46: When the browser tab is hidden during a shot and returns, then the shot completes with the same result and without a burst of repeated sounds.
 - AC-47: When balls are rolling, a dialog is open, or the match is over, then shooting is impossible. Double release fires one shot.
 - AC-48: When a player opens billiards, then they can choose solo, shared device or online. Solo and shared device work without network configuration.
-- AC-49: When starting solo, then the player picks bot level, who breaks, shot clock (off, 30, 45, 60 s) and the 8-ball call rule. The last choices are remembered.
-- AC-50: When two people share a device, then the active player's name and group are clear, control passes automatically, and names can be edited.
+- AC-49: When starting solo, then the player picks bot level, who breaks, shot clock (off, 30, 45, 60, 90 s; default 45) and the 8-ball call rule. The last choices are remembered.
+- AC-50: When two people share a device, then the active player's name and group are clear, control passes automatically, and names can be edited. A name has 1 to 24 characters after trimming; an empty name becomes the translated "Player 1" or "Player 2".
 - AC-51: When the page is reloaded during a solo or shared-device match, then the match resumes from the last settled state. A shot in progress is replayed from its start.
-- AC-52: When the device rotates or the window resizes, then balls, turn, clock, aim and spin are unchanged.
+- AC-52: When the device rotates or the window resizes, then balls, turn, clock, aim and spin are unchanged. A charge in progress is cancelled and no shot is fired; the player charges again.
 
 ### Bot
 
@@ -159,6 +159,7 @@ Details: `api-contract.md`.
 
 - AC-83: When a player needs a small correction, then a fine-adjust control beside the table changes the aim by at most 0.1 degree per step, works by touch, mouse and keyboard, and never fires a shot.
 - AC-84: When a player selects billiards in the lobby, then the first choice is "Play the bot", "Same device" or "Online". The first two open the setup in AC-49 and go straight to the table without a room code. Online keeps the current create and join tabs. Back returns to the mode choice, and each mode has a link that can be opened directly.
+- AC-85: When the clock expires in `CHOOSING_GROUP`, then the shooter gets the group of the first ball pocketed in that shot and continues. When it expires in `BREAK_DECISION`, then the table is played as it is. Neither is a foul, and the clock restarts.
 
 ## Entry flow from the lobby
 
@@ -208,6 +209,7 @@ Criterion codes are stable. New criteria take the next number; removed ones are 
 |---|---|---|
 | 2026-12-24 | First version, AC-01 to AC-82 | GAME, FE, BE, UI, QA |
 | 2026-12-24 | AC-67 reworded to prefer landscape; AC-83 and AC-84 added | UI, FE, QA |
+| 2026-12-24 | QA questions answered in AC-12, AC-15, AC-22, AC-49, AC-50 and AC-52. AC-16 foul listed in AC-12 and AC-18. AC-39 confirms the BIDA-00 mouse pull. AC-85 added | GAME, FE, BE, QA |
 
 ## Decisions
 
