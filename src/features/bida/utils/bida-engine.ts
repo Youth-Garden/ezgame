@@ -1,5 +1,7 @@
 import { BALL_RADIUS, PLAY_AREA, POCKETS } from "./bida-physics";
 import { BidaBall } from "../types";
+import { CushionSide, type ShotReport } from "../types/match";
+import { createShotRecorder } from "./bida-shot-recorder";
 import type { SimulationStepResult } from "./bida-simulation";
 
 /**
@@ -86,10 +88,12 @@ export interface PoolSimulation {
   syncBallPositions: (balls: BidaBall[]) => void;
   /** Teleport a ball (e.g. ball-in-hand), zeroing velocity and spin. */
   placeBall: (ballId: number, x: number, y: number) => void;
+  /** What happened since `applyShot`, for the rules (AC-35). */
+  getShotReport: () => ShotReport;
   destroy: () => void;
 }
 
-interface BallState {
+export interface BallState {
   id: number;
   x: number;
   y: number;
@@ -106,9 +110,37 @@ interface BallState {
   renderAngle: number;
 }
 
+/**
+ * How long ago two overlapping balls first touched, from their straight paths
+ * in this substep. Null when they do not overlap or are moving apart.
+ */
+function getTimeSinceContact(
+  first: BallState,
+  second: BallState,
+  contactDistance: number,
+): number | null {
+  const offsetX = second.x - first.x;
+  const offsetY = second.y - first.y;
+  const velocityX = second.vx - first.vx;
+  const velocityY = second.vy - first.vy;
+  const overlapTerm = offsetX ** 2 + offsetY ** 2 - contactDistance ** 2;
+  const closing = offsetX * velocityX + offsetY * velocityY;
+  if (overlapTerm >= 0 || closing >= 0) return null;
+  const speedSquared = velocityX ** 2 + velocityY ** 2;
+  // Solves |offset - velocity * time| = contactDistance for time > 0.
+  return (
+    (closing + Math.sqrt(closing ** 2 - speedSquared * overlapTerm)) /
+    speedSquared
+  );
+}
+
 export function createPoolSimulation(
   initialBalls: BidaBall[],
-  options?: { constants?: Partial<BidaPhysicsConstants> },
+  options?: {
+    constants?: Partial<BidaPhysicsConstants>;
+    /** Read-only view after every substep, for physics tests. */
+    onSubstep?: (balls: ReadonlyMap<number, Readonly<BallState>>) => void;
+  },
 ): PoolSimulation {
   const C: BidaPhysicsConstants = {
     ...BIDA_PHYSICS_CONSTANTS,
@@ -135,8 +167,7 @@ export function createPoolSimulation(
     });
   });
 
-  let firstContactBallId: number | null = null;
-  let cushionHitAfterContact = false;
+  const recorder = createShotRecorder();
 
   const slipOf = (b: BallState) => ({
     ux: b.vx - R * b.wy,
@@ -223,6 +254,29 @@ export function createPoolSimulation(
     b.wz += sigma * ((5 / (2 * R)) * impulse);
   };
 
+  /**
+   * When the cue ball reaches several balls in one substep, the pair loop
+   * below meets them in ID order. The rules need the one it touched first.
+   */
+  const recordFirstContact = (active: BallState[]) => {
+    const cue = balls.get(0);
+    if (!cue || cue.pocketed || recorder.getFirstContactBallId() !== null) {
+      return;
+    }
+    let earliest: { ballId: number; timeAgo: number } | null = null;
+    for (const ball of active) {
+      if (ball.id === 0 || ball.pocketed) continue;
+      const timeAgo = getTimeSinceContact(cue, ball, 2 * R);
+      if (timeAgo !== null && (!earliest || timeAgo > earliest.timeAgo)) {
+        earliest = { ballId: ball.id, timeAgo };
+      }
+    }
+    if (earliest) {
+      const elapsed = Math.min(earliest.timeAgo, dt);
+      recorder.recordFirstContact(earliest.ballId, cue.x - cue.vx * elapsed);
+    }
+  };
+
   const substep = (
     pocketedIds: number[],
     flags: { hasCollisions: boolean },
@@ -260,10 +314,13 @@ export function createPoolSimulation(
         ) {
           b.pocketed = true;
           pocketedIds.push(b.id);
+          recorder.recordPocket(b.id, pocket.id);
           break;
         }
       }
     }
+
+    recordFirstContact(active);
 
     // Ball-ball collisions (equal masses).
     for (let i = 0; i < active.length; i++) {
@@ -292,10 +349,10 @@ export function createPoolSimulation(
         if (rvn >= 0) continue;
 
         flags.hasCollisions = true;
-        if (firstContactBallId === null) {
-          if (a.id === 0) firstContactBallId = c.id;
-          else if (c.id === 0) firstContactBallId = a.id;
-        }
+        // Only for a cue ball pushed into a ball by the separation above.
+        if (a.id === 0) recorder.recordFirstContact(c.id, a.x);
+        else if (c.id === 0) recorder.recordFirstContact(a.id, c.x);
+        recorder.recordBallImpact(a.id, c.id, -rvn);
 
         // Normal impulse with restitution (per unit mass, equal masses).
         const jn = (-(1 + C.E_BALL) * rvn) / 2;
@@ -340,6 +397,7 @@ export function createPoolSimulation(
           b.vx = normalSpeed * C.E_CUSHION;
           applyCushionFriction(b, false, -1, normalSpeed);
           cushionHit = true;
+          recorder.recordCushion(b.id, CushionSide.LEFT, normalSpeed);
         }
       } else if (onLeftRight && b.x + R > PLAY_AREA.right) {
         b.x = PLAY_AREA.right - R;
@@ -348,6 +406,7 @@ export function createPoolSimulation(
           b.vx = -normalSpeed * C.E_CUSHION;
           applyCushionFriction(b, false, 1, normalSpeed);
           cushionHit = true;
+          recorder.recordCushion(b.id, CushionSide.RIGHT, normalSpeed);
         }
       }
 
@@ -358,6 +417,7 @@ export function createPoolSimulation(
           b.vy = normalSpeed * C.E_CUSHION;
           applyCushionFriction(b, true, 1, normalSpeed);
           cushionHit = true;
+          recorder.recordCushion(b.id, CushionSide.TOP, normalSpeed);
         }
       } else if (onTopBottom && b.y + R > PLAY_AREA.bottom) {
         b.y = PLAY_AREA.bottom - R;
@@ -366,13 +426,13 @@ export function createPoolSimulation(
           b.vy = -normalSpeed * C.E_CUSHION;
           applyCushionFriction(b, true, -1, normalSpeed);
           cushionHit = true;
+          recorder.recordCushion(b.id, CushionSide.BOTTOM, normalSpeed);
         }
       }
     }
-    if (cushionHit) {
-      flags.hasCollisions = true;
-      if (firstContactBallId !== null) cushionHitAfterContact = true;
-    }
+    if (cushionHit) flags.hasCollisions = true;
+    recorder.endSubstep(active);
+    options?.onSubstep?.(balls);
   };
 
   const step = (): SimulationStepResult => {
@@ -381,6 +441,7 @@ export function createPoolSimulation(
     for (let s = 0; s < substepsPerStep; s++) {
       substep(pocketedIds, flags);
     }
+    recorder.endStep();
 
     let isStillMoving = false;
     balls.forEach((b) => {
@@ -395,8 +456,8 @@ export function createPoolSimulation(
       pocketedIds,
       hasCollisions: flags.hasCollisions,
       isStillMoving,
-      firstContactBallId,
-      cushionHitAfterContact,
+      firstContactBallId: recorder.getFirstContactBallId(),
+      cushionHitAfterContact: recorder.hasCushionAfterContact(),
     };
   };
 
@@ -406,8 +467,7 @@ export function createPoolSimulation(
     englishX: number = 0,
     englishY: number = 0,
   ) => {
-    firstContactBallId = null;
-    cushionHitAfterContact = false;
+    recorder.start(balls.values());
 
     const cue = balls.get(0);
     if (!cue || cue.pocketed) return;
@@ -460,5 +520,12 @@ export function createPoolSimulation(
     balls.clear();
   };
 
-  return { step, applyShot, syncBallPositions, placeBall, destroy };
+  return {
+    step,
+    applyShot,
+    syncBallPositions,
+    placeBall,
+    getShotReport: () => recorder.getReport(balls.values()),
+    destroy,
+  };
 }

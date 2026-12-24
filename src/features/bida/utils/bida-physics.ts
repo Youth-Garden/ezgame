@@ -1,4 +1,5 @@
 import { BidaBall, BidaBallType } from "../types";
+import { PocketId } from "../types/match";
 
 export const TABLE_WIDTH = 840;
 export const TABLE_HEIGHT = 440;
@@ -22,12 +23,12 @@ export const PLAY_AREA = {
 // corner along the diagonal, side centres 0.4 * radius beyond the play
 // edge. Corner mouth = 2x ball diameter, side mouth ~1.8x ball diameter.
 export const POCKETS = [
-  { id: "TL", x: 50.4, y: 25.4, radius: 27 }, // Top-Left Corner
-  { id: "TC", x: 420.0, y: 28.0, radius: 24.5 }, // Top-Center Side Pocket
-  { id: "TR", x: 789.6, y: 25.4, radius: 27 }, // Top-Right Corner
-  { id: "BL", x: 50.4, y: 414.6, radius: 27 }, // Bottom-Left Corner
-  { id: "BC", x: 420.0, y: 412.0, radius: 24.5 }, // Bottom-Center Side Pocket
-  { id: "BR", x: 789.6, y: 414.6, radius: 27 }, // Bottom-Right Corner
+  { id: PocketId.TOP_LEFT, x: 50.4, y: 25.4, radius: 27 }, // Top-Left Corner
+  { id: PocketId.TOP_CENTER, x: 420.0, y: 28.0, radius: 24.5 }, // Top-Center Side Pocket
+  { id: PocketId.TOP_RIGHT, x: 789.6, y: 25.4, radius: 27 }, // Top-Right Corner
+  { id: PocketId.BOTTOM_LEFT, x: 50.4, y: 414.6, radius: 27 }, // Bottom-Left Corner
+  { id: PocketId.BOTTOM_CENTER, x: 420.0, y: 412.0, radius: 24.5 }, // Bottom-Center Side Pocket
+  { id: PocketId.BOTTOM_RIGHT, x: 789.6, y: 414.6, radius: 27 }, // Bottom-Right Corner
 ];
 
 // Color definitions matching official billiard ball specs
