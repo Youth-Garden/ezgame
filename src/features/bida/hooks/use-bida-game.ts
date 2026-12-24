@@ -15,6 +15,7 @@ import {
   type SimulationStepResult,
 } from "../utils/bida-simulation";
 import { createShotRunner, stopAllBalls } from "../utils/bida-shot-runner";
+import { getRematchBreaker, type SeatRole } from "../utils/bida-match";
 import { evaluate8BallShot } from "../utils/bida-rules";
 import { FALL_PHASE_1_MS } from "../utils/bida-2d-render";
 
@@ -44,6 +45,10 @@ export function useBidaGame({
     [PlayerRole.HOST]: BidaBallType | null;
     [PlayerRole.GUEST]: BidaBallType | null;
   }>({ [PlayerRole.HOST]: null, [PlayerRole.GUEST]: null });
+
+  // Read by the rematch handler, which may be called from an older render.
+  const breakerRef = useRef<SeatRole>(PlayerRole.HOST);
+  const [breaker, setBreaker] = useState<SeatRole>(PlayerRole.HOST);
 
   const animFrameRef = useRef<number | null>(null);
   const simulationRef = useRef<BidaSimulation | null>(null);
@@ -89,6 +94,8 @@ export function useBidaGame({
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       const newRack = createInitialRack();
       setBalls(newRack);
+      breakerRef.current = startingRole;
+      setBreaker(startingRole);
       setCurrentTurn(startingRole);
       setTurnState(BidaTurnState.AIMING);
       setLastFoul(null);
@@ -101,6 +108,11 @@ export function useBidaGame({
       sounds.playRematchSound();
     },
     [onDismissResultDialog],
+  );
+
+  const startRematch = useCallback(
+    () => resetGame(getRematchBreaker(breakerRef.current)),
+    [resetGame],
   );
 
   useEffect(() => {
@@ -217,6 +229,7 @@ export function useBidaGame({
             winner: winnerRole,
             foulMessage: evaluation.foulMessage,
             isBallInHand: evaluation.isBallInHand,
+            breaker: breakerRef.current,
             timestamp: Date.now(),
           },
         });
@@ -268,6 +281,7 @@ export function useBidaGame({
       winner?: PlayerRole | null;
       foulMessage?: string | null;
       isBallInHand?: boolean;
+      breaker?: SeatRole;
     }) => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       const incomingBalls = stopAllBalls(payload.balls);
@@ -293,6 +307,10 @@ export function useBidaGame({
         }),
       );
       setCurrentTurn(payload.currentTurn);
+      if (payload.breaker) {
+        breakerRef.current = payload.breaker;
+        setBreaker(payload.breaker);
+      }
       setTurnState(
         payload.isBallInHand
           ? BidaTurnState.BALL_IN_HAND
@@ -388,7 +406,9 @@ export function useBidaGame({
         ),
       );
     },
+    breaker,
     resetGame,
+    startRematch,
     applyShot,
     applyAuthoritativeSync,
     fireShot,

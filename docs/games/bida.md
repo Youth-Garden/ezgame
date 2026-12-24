@@ -27,6 +27,11 @@
    - Scratching the cue ball while pocketing the 8-ball on the same shot.
    - Knocking the 8-ball off the table.
 
+## Online Match Flow
+
+- The shooter sends the shot, both clients simulate it, and the shooter's settled state is authoritative.
+- **Rematch**: the shared `useGameRoom` flow handles request and accept. The other player breaks each time; both clients derive this from who broke the previous rack (`utils/bida-match.ts`), and the breaker is part of every state sync so a reloaded client still agrees.
+
 ## Controls
 
 Input is a pure state machine (`utils/bida-cue-input.ts`) fed by pointer events through `hooks/use-bida-cue-interaction.ts`. Points are converted to table units first, so both orientations and every screen size behave the same.

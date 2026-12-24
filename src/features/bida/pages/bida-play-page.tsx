@@ -37,10 +37,7 @@ export function BidaPlayPage() {
   const realtimeHandlerRef = useRef<(event: BidaRealtimeEvent) => void>(
     () => {},
   );
-  const rematchHandlersRef = useRef<{
-    onRequest: () => void;
-    onAccept: () => void;
-  }>({ onRequest: () => {}, onAccept: () => {} });
+  const startRematchRef = useRef<() => void>(() => {});
 
   const {
     roomCode,
@@ -60,18 +57,13 @@ export function BidaPlayPage() {
     gameTitle: tGames("bida.title"),
     gameType: GameType.BIDA,
     defaultRoomCode: DEFAULT_BIDA_CONFIG.defaultRoomCode,
+    onResetGame: () => startRematchRef.current(),
     onEventReceived: (event: BidaRealtimeEvent) =>
       realtimeHandlerRef.current(event),
     onSurrenderConfirmed: async () => {
       const winner: GameWinner =
         myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
-      showResultDialog(
-        winner,
-        false,
-        false,
-        () => rematchHandlersRef.current.onRequest(),
-        () => rematchHandlersRef.current.onAccept(),
-      );
+      showResultDialog(winner);
       await sendEvent({
         type: RealtimeEventType.PLAYER_SURRENDER,
         payload: { player: myRole },
@@ -89,7 +81,9 @@ export function BidaPlayPage() {
     lastFoul,
     assignedGroups,
     isBreakShot,
+    breaker,
     resetGame,
+    startRematch,
     applyShot,
     applyAuthoritativeSync,
     fireShot,
@@ -98,28 +92,18 @@ export function BidaPlayPage() {
   } = useBidaGame({
     myRole,
     sendEvent: async (event) => sendEventRef.current(event),
-    onShowResultDialog: (winner) =>
-      showResultDialog(
-        winner,
-        false,
-        false,
-        () => rematchHandlersRef.current.onRequest(),
-        () => rematchHandlersRef.current.onAccept(),
-      ),
+    onShowResultDialog: (winner) => showResultDialog(winner),
     onDismissResultDialog: dismissResultDialog,
   });
 
-  const {
-    handleRealtimeEvent,
-    handleRequestRematchRef,
-    handleAcceptRematchRef,
-  } = useBidaRealtimeSync({
+  const { handleRealtimeEvent } = useBidaRealtimeSync({
     myRole,
     isBreakShot,
     balls,
     currentTurn,
     assignedGroups,
     lastFoul,
+    breaker,
     sendEventRef,
     showResultDialog,
     resetGame,
@@ -129,10 +113,7 @@ export function BidaPlayPage() {
   });
 
   realtimeHandlerRef.current = handleRealtimeEvent;
-  rematchHandlersRef.current = {
-    onRequest: () => handleRequestRematchRef.current(),
-    onAccept: () => handleAcceptRematchRef.current(),
-  };
+  startRematchRef.current = startRematch;
 
   const isMyTurn = currentTurn === myRole;
   const isGameActive =
@@ -254,6 +235,7 @@ export function BidaPlayPage() {
                   assignedGroups,
                   winner: null,
                   foulMessage: null,
+                  breaker,
                   timestamp: Date.now(),
                 },
               }).catch(() => {});

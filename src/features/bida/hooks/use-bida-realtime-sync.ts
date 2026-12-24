@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { GameWinner, PlayerRole, RealtimeEventType } from "@/shared/types/room";
 import {
   BidaBallType,
@@ -8,6 +8,7 @@ import {
   type BidaBall,
   type BidaRealtimeEvent,
 } from "../types";
+import type { SeatRole } from "../utils/bida-match";
 
 export interface UseBidaRealtimeSyncParams {
   myRole: PlayerRole;
@@ -19,16 +20,11 @@ export interface UseBidaRealtimeSyncParams {
     BidaBallType | null
   >;
   lastFoul: string | null;
+  breaker: SeatRole;
   sendEventRef: React.MutableRefObject<
     (event: BidaRealtimeEvent) => Promise<void>
   >;
-  showResultDialog: (
-    winner: GameWinner | null,
-    isRequestedByMe: boolean,
-    isRequestedByOpponent: boolean,
-    onRequestRematch: () => void,
-    onAcceptRematch: () => void,
-  ) => void;
+  showResultDialog: (winner: GameWinner | null) => void;
   resetGame: (startingPlayer: PlayerRole.HOST | PlayerRole.GUEST) => void;
   applyShot: (
     player: PlayerRole.HOST | PlayerRole.GUEST,
@@ -49,6 +45,7 @@ export interface UseBidaRealtimeSyncParams {
     winner?: PlayerRole | null;
     foulMessage?: string | null;
     isBallInHand?: boolean;
+    breaker?: SeatRole;
   }) => void;
   passTurnTimeout: (nextTurn: PlayerRole.HOST | PlayerRole.GUEST) => void;
 }
@@ -60,6 +57,7 @@ export function useBidaRealtimeSync({
   currentTurn,
   assignedGroups,
   lastFoul,
+  breaker,
   sendEventRef,
   showResultDialog,
   resetGame,
@@ -73,6 +71,7 @@ export function useBidaRealtimeSync({
     currentTurn,
     assignedGroups,
     lastFoul,
+    breaker,
   });
   latestGameStateRef.current = {
     isBreakShot,
@@ -80,37 +79,8 @@ export function useBidaRealtimeSync({
     currentTurn,
     assignedGroups,
     lastFoul,
+    breaker,
   };
-
-  const handleRequestRematchRef = useRef<() => void>(() => {});
-  const handleAcceptRematchRef = useRef<() => void>(() => {});
-
-  const handleRequestRematch = useCallback(async () => {
-    showResultDialog(
-      null,
-      true,
-      false,
-      () => handleRequestRematchRef.current(),
-      () => handleAcceptRematchRef.current(),
-    );
-    await sendEventRef.current({
-      type: RealtimeEventType.REMATCH_REQUEST,
-      payload: { from: myRole },
-    });
-  }, [myRole, showResultDialog, sendEventRef]);
-
-  const handleAcceptRematch = useCallback(async () => {
-    resetGame(PlayerRole.HOST);
-    await sendEventRef.current({
-      type: RealtimeEventType.REMATCH_ACCEPT,
-      payload: { acceptedBy: myRole },
-    });
-  }, [resetGame, myRole, sendEventRef]);
-
-  useEffect(() => {
-    handleRequestRematchRef.current = handleRequestRematch;
-    handleAcceptRematchRef.current = handleAcceptRematch;
-  }, [handleRequestRematch, handleAcceptRematch]);
 
   const handleRealtimeEvent = useCallback(
     (event: BidaRealtimeEvent) => {
@@ -120,6 +90,7 @@ export function useBidaRealtimeSync({
         currentTurn: activeTurn,
         assignedGroups: currentGroups,
         lastFoul: currentFoul,
+        breaker: currentBreaker,
       } = latestGameStateRef.current;
 
       if (event.type === RealtimeEventType.REQUEST_ROOM_SYNC) {
@@ -144,6 +115,7 @@ export function useBidaRealtimeSync({
                 assignedGroups: currentGroups,
                 winner: null,
                 foulMessage: currentFoul,
+                breaker: currentBreaker,
                 timestamp: Date.now(),
               },
             })
@@ -162,6 +134,7 @@ export function useBidaRealtimeSync({
           winner: event.payload.winner,
           foulMessage: event.payload.foulMessage,
           isBallInHand: event.payload.isBallInHand,
+          breaker: event.payload.breaker,
         });
       } else if (event.type === BidaRealtimeEventType.BIDA_SHOT) {
         if (event.payload.player !== myRole) {
@@ -177,20 +150,6 @@ export function useBidaRealtimeSync({
         }
       } else if (event.type === RealtimeEventType.GAME_RESET) {
         resetGame(event.payload.startingPlayer);
-      } else if (event.type === RealtimeEventType.REMATCH_REQUEST) {
-        showResultDialog(
-          null,
-          false,
-          true,
-          () => handleRequestRematchRef.current(),
-          () => handleAcceptRematchRef.current(),
-        );
-      } else if (event.type === RealtimeEventType.REMATCH_ACCEPT) {
-        resetGame(
-          event.payload.acceptedBy === PlayerRole.HOST
-            ? PlayerRole.GUEST
-            : PlayerRole.HOST,
-        );
       } else if (event.type === RealtimeEventType.GAME_TIMEOUT_PASS_TURN) {
         passTurnTimeout(event.payload.nextTurn);
       } else if (event.type === RealtimeEventType.PLAYER_SURRENDER) {
@@ -198,13 +157,7 @@ export function useBidaRealtimeSync({
           event.payload.player === PlayerRole.HOST
             ? GameWinner.GUEST
             : GameWinner.HOST;
-        showResultDialog(
-          winner,
-          false,
-          false,
-          () => handleRequestRematchRef.current(),
-          () => handleAcceptRematchRef.current(),
-        );
+        showResultDialog(winner);
       }
     },
     [
@@ -218,9 +171,5 @@ export function useBidaRealtimeSync({
     ],
   );
 
-  return {
-    handleRealtimeEvent,
-    handleRequestRematchRef,
-    handleAcceptRematchRef,
-  };
+  return { handleRealtimeEvent };
 }
