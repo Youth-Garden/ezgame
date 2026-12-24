@@ -15,7 +15,13 @@ import {
   type SimulationStepResult,
 } from "../utils/bida-simulation";
 import { createShotRunner, stopAllBalls } from "../utils/bida-shot-runner";
-import { getRematchBreaker, type SeatRole } from "../utils/bida-match";
+import {
+  buildSyncPayload,
+  getPhaseAfterShot,
+  getRematchBreaker,
+  isRepeatedRematch,
+  type SeatRole,
+} from "../utils/bida-match";
 import { evaluate8BallShot } from "../utils/bida-rules";
 import { FALL_PHASE_1_MS } from "../utils/bida-2d-render";
 
@@ -41,6 +47,7 @@ export function useBidaGame({
   );
   const [lastFoul, setLastFoul] = useState<string | null>(null);
   const [isBreakShot, setIsBreakShot] = useState(true);
+  const [winner, setWinner] = useState<GameWinner | null>(null);
   const [assignedGroups, setAssignedGroups] = useState<{
     [PlayerRole.HOST]: BidaBallType | null;
     [PlayerRole.GUEST]: BidaBallType | null;
@@ -84,6 +91,18 @@ export function useBidaGame({
     isBreakShot,
   };
 
+  // Events and double releases can arrive before React renders, so the phase
+  // is readable at once through stateRef.
+  const setPhase = useCallback((nextPhase: BidaTurnState) => {
+    stateRef.current.turnState = nextPhase;
+    setTurnState(nextPhase);
+  }, []);
+
+  // A surrender or a player leaving ends the match outside the rules; a state
+  // sync still on its way must not reopen it.
+  const isForfeitedRef = useRef(false);
+  const isFreshRackRef = useRef(false);
+
   // Keep stateRef.current.myRole up to date whenever myRole changes
   useEffect(() => {
     stateRef.current.myRole = myRole;
@@ -96,8 +115,10 @@ export function useBidaGame({
       setBalls(newRack);
       breakerRef.current = startingRole;
       setBreaker(startingRole);
+      isForfeitedRef.current = false;
+      setWinner(null);
       setCurrentTurn(startingRole);
-      setTurnState(BidaTurnState.AIMING);
+      setPhase(BidaTurnState.AIMING);
       setLastFoul(null);
       setIsBreakShot(true);
       setAssignedGroups({ [PlayerRole.HOST]: null, [PlayerRole.GUEST]: null });
@@ -107,12 +128,29 @@ export function useBidaGame({
       syncLiveSnapshot(newRack);
       sounds.playRematchSound();
     },
-    [onDismissResultDialog],
+    [onDismissResultDialog, setPhase, syncLiveSnapshot],
   );
 
-  const startRematch = useCallback(
-    () => resetGame(getRematchBreaker(breakerRef.current)),
-    [resetGame],
+  const startRematch = useCallback(() => {
+    const isRepeated = isRepeatedRematch({
+      isFreshRack: isFreshRackRef.current,
+      turnState: stateRef.current.turnState,
+    });
+    if (isRepeated) return;
+    resetGame(getRematchBreaker(breakerRef.current));
+    isFreshRackRef.current = true;
+  }, [resetGame]);
+
+  /** Ends the match outside the rules: surrender or opponent gone. */
+  const forfeitMatch = useCallback(
+    (forfeitWinner: GameWinner) => {
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = null;
+      isForfeitedRef.current = true;
+      setWinner(forfeitWinner);
+      setPhase(BidaTurnState.GAME_OVER);
+    },
+    [setPhase],
   );
 
   useEffect(() => {
@@ -185,11 +223,8 @@ export function useBidaGame({
       setAssignedGroups(evaluation.assignedGroups);
       setLastFoul(evaluation.foulMessage);
       setIsBreakShot(false);
-      setTurnState(
-        evaluation.isBallInHand
-          ? BidaTurnState.BALL_IN_HAND
-          : BidaTurnState.AIMING,
-      );
+      setWinner(evaluation.winner);
+      setPhase(getPhaseAfterShot(evaluation));
 
       if (simulationRef.current) {
         simulationRef.current.destroy();
@@ -206,36 +241,25 @@ export function useBidaGame({
       }
 
       if (stateRef.current.myRole === activePlayer) {
-        const winnerRole =
-          evaluation.winner === GameWinner.HOST
-            ? PlayerRole.HOST
-            : evaluation.winner === GameWinner.GUEST
-              ? PlayerRole.GUEST
-              : null;
         sendEventRef.current({
           type: BidaRealtimeEventType.BIDA_STATE_SYNC,
-          payload: {
-            balls: evaluation.settledBalls.map((b) => ({
-              id: b.id,
-              x: b.x,
-              y: b.y,
-              number: b.id,
-              type: b.type,
-              color: b.color,
-              isPocketed: b.isPocketed,
-            })),
-            currentTurn: evaluation.nextTurn,
-            assignedGroups: evaluation.assignedGroups,
-            winner: winnerRole,
-            foulMessage: evaluation.foulMessage,
-            isBallInHand: evaluation.isBallInHand,
-            breaker: breakerRef.current,
-            timestamp: Date.now(),
-          },
+          payload: buildSyncPayload(
+            {
+              balls: evaluation.settledBalls,
+              currentTurn: evaluation.nextTurn,
+              turnState: getPhaseAfterShot(evaluation),
+              assignedGroups: evaluation.assignedGroups,
+              isBreakShot: false,
+              lastFoul: evaluation.foulMessage,
+              winner: evaluation.winner,
+              breaker: breakerRef.current,
+            },
+            Date.now(),
+          ),
         });
       }
     },
-    [onShowResultDialog],
+    [onShowResultDialog, setPhase, syncLiveSnapshot],
   );
 
   const applyShot = useCallback(
@@ -248,7 +272,9 @@ export function useBidaGame({
       englishX = 0,
       englishY = 0,
     ) => {
-      setTurnState(BidaTurnState.ROLLING);
+      if (stateRef.current.turnState === BidaTurnState.GAME_OVER) return;
+      isFreshRackRef.current = false;
+      setPhase(BidaTurnState.ROLLING);
       sounds.playCueHitSound();
       setBalls((prev) =>
         prev.map((b) =>
@@ -267,7 +293,7 @@ export function useBidaGame({
       }
       runPhysicsLoop(handleShotSettled);
     },
-    [runPhysicsLoop, handleShotSettled],
+    [runPhysicsLoop, handleShotSettled, setPhase, syncLiveSnapshot],
   );
 
   const applyAuthoritativeSync = useCallback(
@@ -281,8 +307,10 @@ export function useBidaGame({
       winner?: PlayerRole | null;
       foulMessage?: string | null;
       isBallInHand?: boolean;
+      isBreakShot?: boolean;
       breaker?: SeatRole;
     }) => {
+      if (isForfeitedRef.current) return;
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       const incomingBalls = stopAllBalls(payload.balls);
       setBalls((prev) =>
@@ -311,13 +339,20 @@ export function useBidaGame({
         breakerRef.current = payload.breaker;
         setBreaker(payload.breaker);
       }
-      setTurnState(
-        payload.isBallInHand
-          ? BidaTurnState.BALL_IN_HAND
-          : BidaTurnState.AIMING,
+      const payloadWinner = !payload.winner
+        ? null
+        : payload.winner === PlayerRole.HOST
+          ? GameWinner.HOST
+          : GameWinner.GUEST;
+      setWinner(payloadWinner);
+      setPhase(
+        getPhaseAfterShot({
+          winner: payloadWinner,
+          isBallInHand: payload.isBallInHand,
+        }),
       );
       setLastFoul(payload.foulMessage ?? null);
-      setIsBreakShot(false);
+      setIsBreakShot(payload.isBreakShot ?? false);
 
       if (payload.assignedGroups) {
         setAssignedGroups({
@@ -336,19 +371,20 @@ export function useBidaGame({
         }),
       );
 
-      if (payload.winner) {
-        onShowResultDialog(
-          payload.winner === PlayerRole.HOST
-            ? GameWinner.HOST
-            : GameWinner.GUEST,
-        );
-      }
+      if (payloadWinner) onShowResultDialog(payloadWinner);
     },
-    [onShowResultDialog],
+    [onShowResultDialog, setPhase, syncLiveSnapshot],
   );
 
   const fireShot = useCallback(
     (angle: number, power: number, englishX = 0, englishY = 0) => {
+      const { turnState: phase } = stateRef.current;
+      if (
+        phase !== BidaTurnState.AIMING &&
+        phase !== BidaTurnState.BALL_IN_HAND
+      ) {
+        return;
+      }
       const cueBall = stateRef.current.balls.find(
         (b) => b.type === BidaBallType.CUE && !b.isPocketed,
       );
@@ -394,9 +430,10 @@ export function useBidaGame({
     assignedGroups,
     isBreakShot,
     passTurnTimeout: (nextTurnPlayer: PlayerRole.HOST | PlayerRole.GUEST) => {
+      if (stateRef.current.turnState === BidaTurnState.GAME_OVER) return;
       setCurrentTurn(nextTurnPlayer);
       setLastFoul("Lượt chuyển do hết thời gian");
-      setTurnState(BidaTurnState.AIMING);
+      setPhase(BidaTurnState.AIMING);
       // Ensure cue ball is unpocketed and active if it was accidentally marked pocketed
       setBalls((prev) =>
         prev.map((b) =>
@@ -407,12 +444,15 @@ export function useBidaGame({
       );
     },
     breaker,
+    winner,
+    forfeitMatch,
     resetGame,
     startRematch,
     applyShot,
     applyAuthoritativeSync,
     fireShot,
     placeCueBall: (x: number, y: number) => {
+      if (stateRef.current.turnState !== BidaTurnState.BALL_IN_HAND) return;
       setBalls((prev) =>
         prev.map((b) =>
           b.type === BidaBallType.CUE
@@ -427,7 +467,7 @@ export function useBidaGame({
             : b,
         ),
       );
-      setTurnState(BidaTurnState.AIMING);
+      setPhase(BidaTurnState.AIMING);
       if (simulationRef.current) {
         simulationRef.current.placeBall(0, x, y);
       }

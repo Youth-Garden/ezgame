@@ -3,13 +3,10 @@ import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { Icons } from "@/shared/icons";
 import type { BidaPowerBarHandlers } from "../hooks/use-bida-cue-interaction";
-import { BidaTurnState } from "../types";
 import { BidaPowerBar } from "./bida-power-bar";
 
 interface BidaActionBarProps {
-  isOpponentOnline: boolean;
-  isMyTurn: boolean;
-  turnState: BidaTurnState;
+  canPlay: boolean;
   isDragging: boolean;
   power: number;
   english: { x: number; y: number };
@@ -20,9 +17,7 @@ interface BidaActionBarProps {
 }
 
 export function BidaActionBar({
-  isOpponentOnline,
-  isMyTurn,
-  turnState,
+  canPlay,
   isDragging,
   power,
   english,
@@ -33,19 +28,13 @@ export function BidaActionBar({
 }: BidaActionBarProps) {
   const t = useTranslations("game");
 
-  const isVisible =
-    isOpponentOnline &&
-    isMyTurn &&
-    (turnState === BidaTurnState.AIMING ||
-      turnState === BidaTurnState.BALL_IN_HAND);
-
   // The space is always reserved, and every cell keeps its size while
   // charging, so neither the table nor the power bar moves under the pointer.
   return (
     <Card
       variant="solid"
       className={`mt-3.5 grid grid-cols-[auto_minmax(0,1fr)_7.5rem] items-center gap-2 sm:gap-4 w-full h-14 px-3 sm:px-5 text-xs text-foreground transition-opacity duration-200 select-none [@media(orientation:landscape)_and_(max-height:500px)]:mt-0 [@media(orientation:landscape)_and_(max-height:500px)]:h-auto [@media(orientation:landscape)_and_(max-height:500px)]:p-2 [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-1 [@media(orientation:landscape)_and_(max-height:500px)]:grid-rows-[auto_minmax(0,1fr)_auto] ${
-        isVisible
+        canPlay
           ? "opacity-100 pointer-events-auto"
           : "opacity-0 pointer-events-none invisible"
       }`}

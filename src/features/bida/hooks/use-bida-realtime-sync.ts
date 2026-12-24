@@ -1,30 +1,26 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { GameWinner, PlayerRole, RealtimeEventType } from "@/shared/types/room";
 import {
-  BidaBallType,
   BidaRealtimeEventType,
   type BidaBall,
   type BidaRealtimeEvent,
 } from "../types";
-import type { SeatRole } from "../utils/bida-match";
+import {
+  buildSyncPayload,
+  hasMatchProgressed,
+  type BidaMatchSnapshot,
+  type SeatRole,
+} from "../utils/bida-match";
 
 export interface UseBidaRealtimeSyncParams {
   myRole: PlayerRole;
-  isBreakShot: boolean;
-  balls: BidaBall[];
-  currentTurn: PlayerRole.HOST | PlayerRole.GUEST;
-  assignedGroups: Record<
-    PlayerRole.HOST | PlayerRole.GUEST,
-    BidaBallType | null
-  >;
-  lastFoul: string | null;
-  breaker: SeatRole;
+  snapshot: BidaMatchSnapshot;
   sendEventRef: React.MutableRefObject<
     (event: BidaRealtimeEvent) => Promise<void>
   >;
-  showResultDialog: (winner: GameWinner | null) => void;
+  onSurrender: (winner: GameWinner) => void;
   resetGame: (startingPlayer: PlayerRole.HOST | PlayerRole.GUEST) => void;
   applyShot: (
     player: PlayerRole.HOST | PlayerRole.GUEST,
@@ -45,6 +41,7 @@ export interface UseBidaRealtimeSyncParams {
     winner?: PlayerRole | null;
     foulMessage?: string | null;
     isBallInHand?: boolean;
+    isBreakShot?: boolean;
     breaker?: SeatRole;
   }) => void;
   passTurnTimeout: (nextTurn: PlayerRole.HOST | PlayerRole.GUEST) => void;
@@ -52,72 +49,27 @@ export interface UseBidaRealtimeSyncParams {
 
 export function useBidaRealtimeSync({
   myRole,
-  isBreakShot,
-  balls,
-  currentTurn,
-  assignedGroups,
-  lastFoul,
-  breaker,
+  snapshot,
   sendEventRef,
-  showResultDialog,
+  onSurrender,
   resetGame,
   applyShot,
   applyAuthoritativeSync,
   passTurnTimeout,
 }: UseBidaRealtimeSyncParams) {
-  const latestGameStateRef = useRef({
-    isBreakShot,
-    balls,
-    currentTurn,
-    assignedGroups,
-    lastFoul,
-    breaker,
-  });
-  latestGameStateRef.current = {
-    isBreakShot,
-    balls,
-    currentTurn,
-    assignedGroups,
-    lastFoul,
-    breaker,
-  };
+  const snapshotRef = useRef(snapshot);
+  useEffect(() => {
+    snapshotRef.current = snapshot;
+  }, [snapshot]);
 
   const handleRealtimeEvent = useCallback(
     (event: BidaRealtimeEvent) => {
-      const {
-        isBreakShot: currentIsBreak,
-        balls: currentBalls,
-        currentTurn: activeTurn,
-        assignedGroups: currentGroups,
-        lastFoul: currentFoul,
-        breaker: currentBreaker,
-      } = latestGameStateRef.current;
-
       if (event.type === RealtimeEventType.REQUEST_ROOM_SYNC) {
-        if (
-          !currentIsBreak ||
-          currentBalls.some((ball: BidaBall) => ball.isPocketed)
-        ) {
+        if (hasMatchProgressed(snapshotRef.current)) {
           sendEventRef
             .current({
               type: BidaRealtimeEventType.RESPONSE_BIDA_SYNC,
-              payload: {
-                balls: currentBalls.map((ball: BidaBall) => ({
-                  id: ball.id,
-                  x: ball.x,
-                  y: ball.y,
-                  number: ball.id,
-                  type: ball.type,
-                  color: ball.color,
-                  isPocketed: ball.isPocketed,
-                })),
-                currentTurn: activeTurn,
-                assignedGroups: currentGroups,
-                winner: null,
-                foulMessage: currentFoul,
-                breaker: currentBreaker,
-                timestamp: Date.now(),
-              },
+              payload: buildSyncPayload(snapshotRef.current, Date.now()),
             })
             .catch((error) =>
               console.error("Failed to respond to bida sync request:", error),
@@ -134,6 +86,7 @@ export function useBidaRealtimeSync({
           winner: event.payload.winner,
           foulMessage: event.payload.foulMessage,
           isBallInHand: event.payload.isBallInHand,
+          isBreakShot: event.payload.isBreakShot,
           breaker: event.payload.breaker,
         });
       } else if (event.type === BidaRealtimeEventType.BIDA_SHOT) {
@@ -157,7 +110,7 @@ export function useBidaRealtimeSync({
           event.payload.player === PlayerRole.HOST
             ? GameWinner.GUEST
             : GameWinner.HOST;
-        showResultDialog(winner);
+        onSurrender(winner);
       }
     },
     [
@@ -165,7 +118,7 @@ export function useBidaRealtimeSync({
       applyShot,
       applyAuthoritativeSync,
       resetGame,
-      showResultDialog,
+      onSurrender,
       passTurnTimeout,
       sendEventRef,
     ],

@@ -7,6 +7,7 @@ import { BidaBall, BidaBallType, BidaTurnState } from "../types";
 import { useBidaCueInteraction } from "../hooks/use-bida-cue-interaction";
 import { POCKETS } from "../utils/bida-physics";
 import { computeAimGuides } from "../utils/bida-aim";
+import { canControlTable } from "../utils/bida-match";
 import { STEP_MS } from "../utils/bida-shot-runner";
 import {
   VIEW_WIDTH,
@@ -37,6 +38,7 @@ interface BidaTable2DProps {
   myGroup?: BidaBallType | null;
   isVertical?: boolean;
   isOpponentOnline?: boolean;
+  isGameStarted?: boolean;
   onFireShot: (
     angle: number,
     power: number,
@@ -107,6 +109,7 @@ export function BidaTable2D({
   myGroup = null,
   isVertical = false,
   isOpponentOnline = false,
+  isGameStarted = false,
   onFireShot,
   onPlaceCueBall,
 }: BidaTable2DProps) {
@@ -129,11 +132,12 @@ export function BidaTable2D({
   const cueBall = balls.find(
     (ball) => ball.type === BidaBallType.CUE && !ball.isPocketed,
   );
-  const canPlay =
-    isMyTurn &&
-    isOpponentOnline &&
-    (turnState === BidaTurnState.AIMING ||
-      turnState === BidaTurnState.BALL_IN_HAND);
+  const canPlay = canControlTable({
+    isMyTurn,
+    isOpponentOnline,
+    isGameStarted,
+    turnState,
+  });
 
   const {
     effectiveCueAngle,
@@ -366,9 +370,7 @@ export function BidaTable2D({
 
       <div className="w-full flex justify-center [@media(orientation:landscape)_and_(max-height:500px)]:w-34 [@media(orientation:landscape)_and_(max-height:500px)]:shrink-0">
         <BidaActionBar
-          isOpponentOnline={isOpponentOnline}
-          isMyTurn={isMyTurn}
-          turnState={turnState}
+          canPlay={canPlay}
           isDragging={isCharging}
           power={power}
           english={english}

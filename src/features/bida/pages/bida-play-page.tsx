@@ -18,6 +18,7 @@ import { BidaScoreboard } from "../components/bida-scoreboard";
 import { useBidaGame } from "../hooks/use-bida-game";
 import { useBidaTableOrientation } from "../hooks/use-bida-table-orientation";
 import { useBidaRealtimeSync } from "../hooks/use-bida-realtime-sync";
+import { buildSyncPayload, type BidaMatchSnapshot } from "../utils/bida-match";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { DEFAULT_BIDA_CONFIG } from "../config/bida-config";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
@@ -38,6 +39,7 @@ export function BidaPlayPage() {
     () => {},
   );
   const startRematchRef = useRef<() => void>(() => {});
+  const forfeitMatchRef = useRef<(winner: GameWinner) => void>(() => {});
 
   const {
     roomCode,
@@ -60,9 +62,11 @@ export function BidaPlayPage() {
     onResetGame: () => startRematchRef.current(),
     onEventReceived: (event: BidaRealtimeEvent) =>
       realtimeHandlerRef.current(event),
+    onOpponentLeft: (winner) => forfeitMatchRef.current(winner),
     onSurrenderConfirmed: async () => {
       const winner: GameWinner =
         myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
+      forfeitMatchRef.current(winner);
       showResultDialog(winner);
       await sendEvent({
         type: RealtimeEventType.PLAYER_SURRENDER,
@@ -82,6 +86,8 @@ export function BidaPlayPage() {
     assignedGroups,
     isBreakShot,
     breaker,
+    winner,
+    forfeitMatch,
     resetGame,
     startRematch,
     applyShot,
@@ -96,16 +102,25 @@ export function BidaPlayPage() {
     onDismissResultDialog: dismissResultDialog,
   });
 
-  const { handleRealtimeEvent } = useBidaRealtimeSync({
-    myRole,
-    isBreakShot,
+  const snapshot: BidaMatchSnapshot = {
     balls,
     currentTurn,
+    turnState,
     assignedGroups,
+    isBreakShot,
     lastFoul,
+    winner,
     breaker,
+  };
+
+  const { handleRealtimeEvent } = useBidaRealtimeSync({
+    myRole,
+    snapshot,
     sendEventRef,
-    showResultDialog,
+    onSurrender: (surrenderWinner) => {
+      forfeitMatch(surrenderWinner);
+      showResultDialog(surrenderWinner);
+    },
     resetGame,
     applyShot,
     applyAuthoritativeSync,
@@ -114,6 +129,7 @@ export function BidaPlayPage() {
 
   realtimeHandlerRef.current = handleRealtimeEvent;
   startRematchRef.current = startRematch;
+  forfeitMatchRef.current = forfeitMatch;
 
   const isMyTurn = currentTurn === myRole;
   const isGameActive =
@@ -186,6 +202,7 @@ export function BidaPlayPage() {
           <BidaScoreboard
             currentTurn={currentTurn}
             myRole={myRole}
+            winner={winner}
             balls={balls}
             lastFoul={lastFoul}
             assignedGroups={assignedGroups}
@@ -220,24 +237,25 @@ export function BidaPlayPage() {
             }
             isVertical={isVertical}
             isOpponentOnline={isOpponentOnline}
+            isGameStarted={isGameStarted}
             onFireShot={fireShot}
             onPlaceCueBall={(posX, posY) => {
               placeCueBall(posX, posY);
               sendEvent({
                 type: BidaRealtimeEventType.BIDA_STATE_SYNC,
-                payload: {
-                  balls: balls.map((ball) =>
-                    ball.id === 0
-                      ? { ...ball, x: posX, y: posY, isPocketed: false }
-                      : ball,
-                  ),
-                  currentTurn,
-                  assignedGroups,
-                  winner: null,
-                  foulMessage: null,
-                  breaker,
-                  timestamp: Date.now(),
-                },
+                payload: buildSyncPayload(
+                  {
+                    ...snapshot,
+                    balls: balls.map((ball) =>
+                      ball.id === 0
+                        ? { ...ball, x: posX, y: posY, isPocketed: false }
+                        : ball,
+                    ),
+                    turnState: BidaTurnState.AIMING,
+                    lastFoul: null,
+                  },
+                  Date.now(),
+                ),
               }).catch(() => {});
             }}
           />

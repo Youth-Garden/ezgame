@@ -51,6 +51,7 @@ export interface BidaSyncPayload {
   winner?: PlayerRole | null;
   foulMessage?: string | null;
   isBallInHand?: boolean;
+  isBreakShot?: boolean;
   /** Who broke this rack; a client that reloads needs it for the rematch. */
   breaker?: PlayerRole.HOST | PlayerRole.GUEST;
   timestamp: number;

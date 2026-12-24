@@ -31,6 +31,8 @@
 ## Online Match Flow
 
 - The shooter sends the shot, both clients simulate it, and the shooter's settled state is authoritative.
+- **End of a match**: a result, a surrender or an opponent who left sets the `GAME_OVER` phase. Shots, placements and timeouts are ignored until a rematch, and the table is also locked before the match starts. A rematch accepted by both players at once starts only once.
+- **Room sync**: a client that knows more than a fresh page answers a sync request with balls, turn, groups, ball in hand, foul, break state, result and breaker (`buildSyncPayload` in `utils/bida-match.ts`).
 - **Rematch**: the shared `useGameRoom` flow handles request and accept. The other player breaks each time; both clients derive this from who broke the previous rack (`utils/bida-match.ts`), and the breaker is part of every state sync so a reloaded client still agrees.
 
 ## Controls
