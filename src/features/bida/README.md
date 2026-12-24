@@ -13,7 +13,7 @@ src/features/bida/
 ├── hooks/               # useBidaPhysics (Matter.js), useBida3D (Three.js WebGL)
 ├── pages/               # bida-play-page.tsx
 ├── types/               # Type definitions (BidaBall, BidaBallType, BidaTurnState)
-└── utils/               # Logic luật bida: bida-rules.ts, bida-rules.test.ts, bida-physics.ts
+└── utils/               # Logic luật bida: match/ (match-machine.ts, match-driver.ts), bida-engine.ts, bida-physics.ts
 ```
 
 ## 3. Quy tắc & Luật chơi (WPA 8-Ball Rules)
@@ -42,5 +42,5 @@ src/features/bida/
 Chạy kiểm thử unit test cho module Bida:
 
 ```bash
-bun test src/features/bida/utils/bida-rules.test.ts
+bun test src/features/bida/utils
 ```

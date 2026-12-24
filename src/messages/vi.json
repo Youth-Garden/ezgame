@@ -446,10 +446,7 @@
       "WRONG_BALL_FIRST": "Lỗi: chạm sai bi trước",
       "BEHIND_HEAD_STRING": "Lỗi: bi chạm đầu tiên nằm sau vạch phát bóng",
       "NO_CUSHION": "Lỗi: không bi nào chạm băng",
-      "SHOT_CLOCK": "Mất lượt: hết thời gian",
-      "EIGHT_BALL_EARLY": "Ăn bi 8 quá sớm",
-      "EIGHT_BALL_WITH_SCRATCH": "Bi 8 và bi cái cùng rơi lỗ",
-      "EIGHT_BALL_WRONG_CONTACT": "Ăn bi 8 sau khi chạm sai bi trước"
+      "SHOT_CLOCK": "Mất lượt: hết thời gian"
     },
     "bidaEndReason": {
       "EIGHT_BALL_POCKETED": "Ăn bi 8 hợp lệ",

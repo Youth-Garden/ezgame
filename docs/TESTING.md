@@ -12,7 +12,7 @@ Tests reside alongside logic files or under `__tests__/` within feature slices:
 
 ```text
 src/features/caro/utils/check-win.test.ts
-src/features/bida/utils/bida-rules.test.ts
+src/features/bida/utils/match/match-machine.test.ts
 src/features/xiangqi/utils/xiangqi-rules.test.ts
 src/features/animal-chess/utils/animal-chess-rules.test.ts
 ```

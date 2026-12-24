@@ -446,10 +446,7 @@
       "WRONG_BALL_FIRST": "Foul: wrong ball hit first",
       "BEHIND_HEAD_STRING": "Foul: first ball hit was behind the head string",
       "NO_CUSHION": "Foul: no ball reached a cushion",
-      "SHOT_CLOCK": "Turn passed: time ran out",
-      "EIGHT_BALL_EARLY": "8-ball pocketed too early",
-      "EIGHT_BALL_WITH_SCRATCH": "8-ball and cue ball pocketed together",
-      "EIGHT_BALL_WRONG_CONTACT": "8-ball pocketed after hitting the wrong ball first"
+      "SHOT_CLOCK": "Turn passed: time ran out"
     },
     "bidaEndReason": {
       "EIGHT_BALL_POCKETED": "8-ball pocketed legally",

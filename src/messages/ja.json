@@ -446,10 +446,7 @@
       "WRONG_BALL_FIRST": "ファウル：違う球に先に当たりました",
       "BEHIND_HEAD_STRING": "ファウル：最初に当たった球がヘッドストリングの内側でした",
       "NO_CUSHION": "ファウル：どの球もクッションに届いていません",
-      "SHOT_CLOCK": "時間切れで交代です",
-      "EIGHT_BALL_EARLY": "8番を早く落としました",
-      "EIGHT_BALL_WITH_SCRATCH": "8番と手球が同時に落ちました",
-      "EIGHT_BALL_WRONG_CONTACT": "違う球に先に当てて8番を落としました"
+      "SHOT_CLOCK": "時間切れで交代です"
     },
     "bidaEndReason": {
       "EIGHT_BALL_POCKETED": "8番を正しく落としました",
