@@ -1,0 +1,136 @@
+# EzGame Backlog
+
+Updated: 2026-12-24. Owner of this file: lead BA. Work happens in `D:/learn/ezgame-team`, branch `ezgame-hoan-thien`, baseline `98d959e`. Defect IDs refer to `inventory.md`.
+
+## 1. Definition of done
+
+A work item is done when:
+
+1. Every acceptance criterion passes and QA, not the author, has said so.
+2. Rules and simulation are pure functions with tests. Each fixed defect has a test that failed before the fix.
+3. `bun run lint`, `bunx tsc --noEmit`, `bun test` and `bun run build` pass, run by QA.
+4. Affected screens pass the responsive matrix, both themes, and en, vi, ja, using Aside, with no new console errors.
+5. Player-facing text is in the three message files. The matching `docs/` page is updated in English.
+6. No unrecorded mock, TODO, or open blocking or major defect.
+
+The goal is done when every item in sections 3 to 7 is done, one full match of each game has been played through Aside, and a clean checkout works by following the README. Anything stuck or unchecked is reported as such.
+
+**Responsive matrix**: 360x640, 390x844 (both also in landscape), 768x1024, 1366x768, 1920x1080. Check: no horizontal overflow, board and essential controls visible, touch targets at least 44 px, safe areas, rotation keeps match state, browser bar resizing, mouse and touch give the same result.
+
+## 2. Already in the project: do not rebuild
+
+- Billiards engine, 2D renderer, aim prediction, spin dialog and physics tests. Fix around them.
+- Rules for Caro, Xiangqi, Animal Chess, Werewolf, word validation; `chess.js` for Chess.
+- `GameStage`, `GameScoreboard`, `useGameRoom`, `useTurnTimer`, portal system, `ResultDialog`, rules dialogs, shared UI, icon registry.
+- Theme, three languages, local profile, PWA guide, licensed sounds, Werewolf bots.
+
+## 3. P0: foundation
+
+Items are `Todo` unless listed here. **In progress:** QA-01 and QA-02 (QA), BIDA-00 (GAME).
+
+| ID | Work | Role | Depends on | Parallel with |
+|---|---|---|---|---|
+| QA-01 | Baseline: install, lint, type check, tests, build in the team copy, one heavy command at a time. Record existing failures separately from later regressions. | QA | - | FND-01, BIDA-01 |
+| QA-02 | Billiards `test-plan.md` from the spec, before UI work is finished | QA | spec | all |
+| FND-01 | Test harness: `test`, `test:sim`, `typecheck` scripts; type-check test files; seeded RNG; generic bot-versus-bot runner that enforces a turn limit and saves failing seeds to `tests/seeds/` | GAME | - | QA-01, FND-03 |
+| FND-02 | Local realtime transport with BroadcastChannel, including presence, used when Supabase is not configured. Makes two-tab play and testing possible without a service, as README promises | FE | - | FND-01, BIDA-01 |
+| FND-03 | Responsive shell: scoreboard in normal flow, board bounded by width and height, `dvh`, safe areas, landscape layout, 44 px targets | UI spec, FE | - | FND-01, BIDA-01 |
+| FND-04 | Aside scripts for the responsive matrix and an FPS probe, stored in `tests/e2e/` | QA | FND-03 | BIDA-02 |
+| FND-05 | Shared match flow: start payload in the auto-start path, room options reach the game and meaningless ones are hidden (table below), two-player capacity, surrender and rematch handled once, host-side validation of remote events, timeout agreed by both clients | FE | FND-02 | BIDA items |
+
+FND-02, FND-03 and FND-05 all touch shared files. One FE agent does them in that order, or they use separate worktrees.
+
+Room options per game:
+
+| Game | Turn time | Timeout means defeat | Board size |
+|---|---|---|---|
+| Caro | Connect | Connect | Connect (12, 15) |
+| Billiards | Connect | Hide: a timeout is a foul | Hide |
+| Xiangqi, Chess, Animal Chess | Connect | Hide: always defeat | Hide |
+| Word Duel | Connect | Hide: a timeout costs a life | Hide |
+| Word Grid | Connect | Hide: a timeout passes the turn | Hide |
+| Vocab Blitz | Connect, as time per question | Hide: no turns | Hide |
+
+Werewolf already reads its options.
+
+## 4. P1: billiards
+
+Spec: `billiards/spec.md`. Contract: `billiards/api-contract.md`.
+
+| ID | Work | AC | Role | Depends on | Parallel with |
+|---|---|---|---|---|---|
+| BIDA-00 | The five severe defects, engine unchanged: B-01, B-02, B-03, B-04, B-05 with B-06. Each with a test | 11, 24, 36-37 | GAME | - | QA-01, QA-02, FND-03 |
+| BIDA-01 | Pure match state machine and complete rules | 01-23 | GAME | BIDA-00 | FND-03, FND-02 |
+| BIDA-02 | Engine additions: contact report, jaws, frozen balls, spin snapshot, property and hand-calculated tests | 24-35 | GAME | BIDA-01 types | BIDA-03 |
+| BIDA-03 | Controls on top of the BIDA-00 input fix: power control, fine adjust, spin, keyboard, cancel cases | 36-45, 83 | UI, FE | BIDA-00, FND-03 | BIDA-01, BIDA-02 |
+| BIDA-04 | Connect the page to the state machine: shot runner, `GAME_OVER`, hidden tab, double release | 23, 46-47 | FE | BIDA-01 | BIDA-02 |
+| BIDA-05 | Lobby mode choice, setup, solo and shared-device page, resume | 48-52, 84 | UI, FE | BIDA-01, BIDA-04 | BIDA-06 |
+| BIDA-06 | Bot with three levels, seeded; bot-versus-bot runs | 53-59 | GAME | BIDA-01, BIDA-02, FND-01 | BIDA-05 |
+| BIDA-07 | Visual polish, sound by impact, responsive, performance | 60-73 | UI, FE | BIDA-03, BIDA-04 | BIDA-08 |
+| BIDA-08 | Server-decided online play | 74-82 | BE, FE | BIDA-01, BIDA-02 | BIDA-07 |
+| CLEAN-01 | Remove Matter.js with the old simulation, and `pnpm-lock.yaml`. Prove first that nothing uses them. Two separate commits, team copy only | - | GAME | BIDA-01, BIDA-02 | any |
+| BIDA-09 | Full QA, exploratory session, fixes | all | QA, all | all above | P2 items |
+
+## 5. P2: unfinished and defective games
+
+Each needs a short spec before it starts. WORD items start only after billiards is done. Rule work (GAME) can run beside billiards UI work.
+
+| ID | Work | Fixes | Role | Depends on |
+|---|---|---|---|---|
+| WORD-01 | Word Duel: host supplies the starter word, timeouts, surrender, rematch | D-01, D-04 | FE, GAME | FND-05 |
+| WORD-02 | Vocab Blitz: shared questions, per-question timeout, winner after both finish | D-02, D-04 | FE, GAME | FND-05 |
+| WORD-03 | Word Grid: end condition, guaranteed playable grid, surrender, rematch | D-03, D-04 | GAME, FE | FND-05 |
+| WORD-04 | Load dictionaries on demand and off the main thread. Record dataset licences or replace the data | 9.4 MB import | FE | WORD-01 to 03 |
+| CHESS-01 | Chess: restore turn and history, agreed timeout | D-05, D-06, D-08 | FE | FND-05 |
+| ANIMAL-01 | Animal Chess: same, plus no-move and draw rules | D-05, D-06, D-08, D-09 | GAME, FE | FND-05 |
+| XIANGQI-01 | Xiangqi: resync, remote validation, repetition rule | D-07, D-09 | GAME, FE | FND-05 |
+| CARO-01 | Caro: board size, remote validation, draw display | D-09, D-10, D-11 | FE | FND-05 |
+| WOLF-01 | Werewolf: play-test, responsive, docs match 6-16 players, no event payloads in production logs | - | QA, FE | FND-03 |
+| BOT-01 | Solo and shared-device mode for Caro, Chess, Xiangqi, Animal Chess using the billiards entry pattern | - | GAME, FE | BIDA-05, the game's own fix |
+
+## 6. P3: new games
+
+| ID | Game | Why | Role | Depends on |
+|---|---|---|---|---|
+| NEW-01 | Reversi | In the owner's expansion plan; small rule set; easy to simulate | GAME, UI, FE | FND-01, BOT-01 pattern |
+| NEW-02 | Four in a Row | In the same plan; short matches suit phones. Do not use the commercial name | GAME, UI, FE | NEW-01 |
+| NEW-03 | O An Quan | First milestone of the owner's roadmap | GAME, UI, FE | NEW-01 |
+
+Each ships with solo, shared-device and online modes. All art is original. Sudoku stays out until these are done.
+
+## 7. P4: platform
+
+| ID | Work | Role | Depends on |
+|---|---|---|---|
+| PLAT-01 | Lobby: choose solo, shared device or online for each game | UI, FE | BIDA-05 |
+| PLAT-02 | Match history and personal statistics on the device | FE | FND-05 |
+| PLAT-03 | Leaderboard on the device: best results per game and bot level | UI, FE | PLAT-02 |
+| PLAT-04 | Settings: persistent sound and volume, reduced motion, language, theme, clear local data | FE | - |
+| PLAT-05 | Profile: offline avatar fallback, statistics | UI, FE | PLAT-02 |
+| PLAT-06 | Rooms API: validation, no unauthenticated state writes, capacity, clear expiry message | BE | FND-05 |
+| PLAT-07 | Move remaining hard-coded text to messages | FE | game fixes |
+| PLAT-08 | Correct README, database, CI, testing and API docs to match the code | BA | end |
+| PLAT-09 | Identity set: icon sizes, share image, empty states. Keep the current logo | UI | - |
+
+Admin and a global leaderboard are out; see `decisions.md` D-12 and D-13.
+
+## 8. Environment variables and external services
+
+Names come from `.env.example`. The team copy has no `.env.local`.
+
+| Need | Variables or service | Affected | Without it |
+|---|---|---|---|
+| Supabase Realtime | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Today: every online match. After FND-02: only play between different devices | Test with two tabs in one browser. Report cross-device play as **not tested with the real service** |
+| DiceBear avatars | Internet, no variable | Avatars | Fallback in PLAT-05 |
+| Google Fonts through `next/font` | Internet, no variable | A first build may need it | QA-01 records the result |
+| Persistent store for online billiards | None defined today | BIDA-08 beyond one server process | In-memory store, one process only |
+
+Solo, shared-device, rules, simulation and responsive work need no variable.
+
+## 9. First assignments
+
+1. **QA: QA-01**, then QA-02 (in progress). Later results are measured against this baseline.
+2. **GAME: BIDA-00** (in progress), then BIDA-01 and FND-01. BIDA-00 touches the input hook, table component and frame loop, so FE stays out of `src/features/bida/` until it is merged.
+3. **FE with UI: FND-03**, then FND-02 and FND-05, all in `src/shared/` and the lobby.
+
+These run in parallel without editing the same files. GAME owns `package.json` in this round.
