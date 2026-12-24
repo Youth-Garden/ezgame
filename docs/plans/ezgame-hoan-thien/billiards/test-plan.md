@@ -1,6 +1,6 @@
 # Test Plan: Billiards (8-Ball)
 
-Written on 2026-12-24 by lead QA from the owner's goal and `billiards/spec.md` (AC-01 to AC-92, as corrected in commit `032c7f2`), not from the code. Results are kept in separate QA reports. A case that cannot run is reported as "not run" with its reason.
+Written on 2026-12-24 by lead QA from the owner's goal and `billiards/spec.md` (AC-01 to AC-92, as corrected in commit `7eb7f37`), not from the code. Results are kept in separate QA reports. A case that cannot run is reported as "not run" with its reason.
 
 ## 1. How the cases run
 
