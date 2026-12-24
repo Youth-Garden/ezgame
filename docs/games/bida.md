@@ -27,6 +27,18 @@
    - Scratching the cue ball while pocketing the 8-ball on the same shot.
    - Knocking the 8-ball off the table.
 
+## Controls
+
+Input is a pure state machine (`utils/bida-cue-input.ts`) fed by pointer events through `hooks/use-bida-cue-interaction.ts`. Points are converted to table units first, so both orientations and every screen size behave the same.
+
+- **Mouse**: move to aim, press and pull back along the aim for power (157 table units is full power), release to shoot. With ball in hand, a click on a free spot places the cue ball.
+- **Touch and pen**: drag on the table to aim, tap to aim at that point. With ball in hand, a tap on a free spot places the cue ball. The table never shoots by touch.
+- **Power bar** (any pointer): power is the position along the bar. Release shoots, returning to the start cancels, and a tap without a drag does nothing.
+- **Fine adjustment**: two buttons turn the aim by 0.25 degrees.
+- **Keyboard**: hold Space to charge, release to shoot.
+- **Cancel**: Escape, right click, a second finger, a cancelled pointer, losing window focus or losing the turn. A cancelled shot keeps the aim.
+- **Orientation**: upright phones start with the table rotated 90 degrees and suggest turning the phone. The orientation button overrides this. On landscape phones the controls stand beside the table.
+
 ## Rendering
 
 - 2D canvas renderer (`components/bida-table-2d.tsx` + `utils/bida-2d-render.ts`): the table (wood rails, felt, pockets, diamonds, spots) is drawn once to a 2x offscreen canvas and blitted per frame; balls, cue stick and aim guides are drawn live. The canvas is scaled by `min(devicePixelRatio, 2)`; vertical mode rotates the drawing context 90 degrees.

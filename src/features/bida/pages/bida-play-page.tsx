@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { RoomHeader } from "@/shared/components/room-header";
 import { Button } from "@/shared/components/ui/button";
@@ -16,6 +16,7 @@ import {
 import { BidaTable2D } from "../components/bida-table-2d";
 import { BidaScoreboard } from "../components/bida-scoreboard";
 import { useBidaGame } from "../hooks/use-bida-game";
+import { useBidaTableOrientation } from "../hooks/use-bida-table-orientation";
 import { useBidaRealtimeSync } from "../hooks/use-bida-realtime-sync";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { DEFAULT_BIDA_CONFIG } from "../config/bida-config";
@@ -30,7 +31,8 @@ import {
 export function BidaPlayPage() {
   const t = useTranslations("game");
   const tGames = useTranslations("games");
-  const [isVertical, setIsVertical] = useState(false);
+  const { isVertical, isPortraitPhone, toggleOrientation } =
+    useBidaTableOrientation();
 
   const realtimeHandlerRef = useRef<(event: BidaRealtimeEvent) => void>(
     () => {},
@@ -188,9 +190,8 @@ export function BidaPlayPage() {
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => setIsVertical((prev) => !prev)}
+              onClick={toggleOrientation}
               className="text-xs gap-1.5"
-              title="Toggle table orientation (horizontal / vertical)"
             >
               <Icons name="arrow-up-right" size={14} />
               <span>
@@ -219,7 +220,10 @@ export function BidaPlayPage() {
           />
         </div>
 
-        <GameBoard gameType={GameType.BIDA}>
+        <GameBoard
+          gameType={GameType.BIDA}
+          className="[@media(orientation:landscape)_and_(max-height:500px)]:max-w-none!"
+        >
           <BidaTable2D
             balls={balls}
             liveBallsRef={liveBallsRef}
@@ -255,6 +259,11 @@ export function BidaPlayPage() {
               }).catch(() => {});
             }}
           />
+          {isPortraitPhone && (
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">
+              {t("rotateForLargerTable")}
+            </p>
+          )}
         </GameBoard>
       </main>
     </PageTransition>

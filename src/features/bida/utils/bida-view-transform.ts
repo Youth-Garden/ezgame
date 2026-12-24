@@ -59,8 +59,12 @@ export function tableToScreen(
 }
 
 /** Point relative to the canvas' top-left corner, in CSS pixels, to table units. */
-export function screenToTable(point: Point, size: ViewSize): Point {
-  const [a, b, c, d, e, f] = getViewMatrix(size, false);
+export function screenToTable(
+  point: Point,
+  size: ViewSize,
+  isVertical: boolean,
+): Point {
+  const [a, b, c, d, e, f] = getViewMatrix(size, isVertical);
   const determinant = a * d - b * c;
   const offsetX = point.x - e;
   const offsetY = point.y - f;

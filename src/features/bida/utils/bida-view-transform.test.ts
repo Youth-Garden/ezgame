@@ -33,6 +33,7 @@ function largestRoundTripError(sizes: ViewSize[], isVertical: boolean): number {
       const mapped = screenToTable(
         tableToScreen(point, size, isVertical),
         size,
+        isVertical,
       );
       largest = Math.max(
         largest,
@@ -42,6 +43,11 @@ function largestRoundTripError(sizes: ViewSize[], isVertical: boolean): number {
   }
   return largest;
 }
+
+const VERTICAL_SIZES = HORIZONTAL_SIZES.map(({ width, height }) => ({
+  width: height,
+  height: width,
+}));
 
 describe("bida view transform (AC-36)", () => {
   it("draws the table centred in the 940x540 view", () => {
@@ -60,11 +66,31 @@ describe("bida view transform (AC-36)", () => {
     expect(largestRoundTripError(HORIZONTAL_SIZES, false)).toBeLessThan(0.5);
   });
 
+  it("maps the rotated table back as well", () => {
+    expect(largestRoundTripError(VERTICAL_SIZES, true)).toBeLessThan(0.5);
+  });
+
+  it("turns the table a quarter clockwise when vertical", () => {
+    const size = { width: 540, height: 940 };
+    expect(screenToTable({ x: 490, y: 50 }, size, true)).toEqual({
+      x: 0,
+      y: 0,
+    });
+    expect(screenToTable({ x: 50, y: 890 }, size, true)).toEqual({
+      x: 840,
+      y: 440,
+    });
+  });
+
   it("aims exactly at the ball under the pointer", () => {
     const size = HORIZONTAL_SIZES[3];
     const cueBall = { x: 120, y: 90 };
     const target = { x: 700, y: 380 };
-    const pointer = screenToTable(tableToScreen(target, size, false), size);
+    const pointer = screenToTable(
+      tableToScreen(target, size, false),
+      size,
+      false,
+    );
     const aimed = Math.atan2(pointer.y - cueBall.y, pointer.x - cueBall.x);
     const expected = Math.atan2(target.y - cueBall.y, target.x - cueBall.x);
     expect(Math.abs(aimed - expected)).toBeLessThan(1e-9);
