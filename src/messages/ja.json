@@ -444,6 +444,7 @@
       "CUE_BALL_POCKETED": "ファウル：手球がポケットに落ちました",
       "NO_BALL_HIT": "ファウル：どの球にも当たっていません",
       "WRONG_BALL_FIRST": "ファウル：違う球に先に当たりました",
+      "BEHIND_HEAD_STRING": "ファウル：最初に当たった球がヘッドストリングの内側でした",
       "NO_CUSHION": "ファウル：どの球もクッションに届いていません",
       "SHOT_CLOCK": "時間切れで交代です",
       "EIGHT_BALL_EARLY": "8番を早く落としました",
