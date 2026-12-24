@@ -1,1 +1,2 @@
-export * from "./use-bida-game";
+export * from "./use-bida-match";
+export * from "./use-bida-online-match";

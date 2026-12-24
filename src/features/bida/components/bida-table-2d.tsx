@@ -1,19 +1,23 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, type PointerEvent, type RefObject } from "react";
 import { usePortal } from "@/shared/components/portal";
 import { PlayerRole } from "@/shared/types/room";
 import { BidaBall, BidaBallType, BidaTurnState } from "../types";
+import type { PocketId } from "../types/match";
 import { useBidaCueInteraction } from "../hooks/use-bida-cue-interaction";
 import { POCKETS } from "../utils/bida-physics";
 import { computeAimGuides } from "../utils/bida-aim";
 import { canControlTable } from "../utils/bida-match";
+import { drawPocketCall } from "../utils/bida-pocket-call-render";
 import { STEP_MS } from "../utils/bida-shot-runner";
 import {
   VIEW_WIDTH,
   VIEW_HEIGHT,
   getViewMatrix,
+  screenToTable,
 } from "../utils/bida-view-transform";
+import { findPocketAt } from "../utils/match/match-view";
 import {
   TABLE_BLEED,
   createTableCanvas,
@@ -46,6 +50,10 @@ interface BidaTable2DProps {
     englishY?: number,
   ) => void;
   onPlaceCueBall?: (x: number, y: number) => void;
+  /** The player must name a pocket for the 8-ball before shooting (AC-21). */
+  isCallingPocket?: boolean;
+  calledPocket?: PocketId | null;
+  onCallPocket?: (pocket: PocketId) => void;
 }
 
 interface FrameState {
@@ -60,6 +68,8 @@ interface FrameState {
   canPlay: boolean;
   myGroup: BidaBallType | null | undefined;
   isVertical: boolean;
+  isCallingPocket: boolean;
+  calledPocket: PocketId | null;
 }
 
 /** Builds the two-phase fall into the nearest pocket; the slide phase grows slightly with the distance the ball still has to travel to the centre. */
@@ -112,6 +122,9 @@ export function BidaTable2D({
   isGameStarted = false,
   onFireShot,
   onPlaceCueBall,
+  isCallingPocket = false,
+  calledPocket = null,
+  onCallPocket,
 }: BidaTable2DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -171,6 +184,26 @@ export function BidaTable2D({
     canPlay,
     myGroup,
     isVertical,
+    isCallingPocket: isCallingPocket && canPlay,
+    calledPocket,
+  };
+
+  const handleTablePointerDown = (event: PointerEvent<HTMLElement>) => {
+    if (canPlay && isCallingPocket && event.button === 0) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const pocket = findPocketAt(
+        screenToTable(
+          { x: event.clientX - rect.left, y: event.clientY - rect.top },
+          rect,
+          isVertical,
+        ),
+      );
+      if (pocket) {
+        onCallPocket?.(pocket);
+        return;
+      }
+    }
+    tableHandlers.onPointerDown(event);
   };
 
   useEffect(() => {
@@ -310,6 +343,10 @@ export function BidaTable2D({
         VIEW_HEIGHT + TABLE_BLEED * 2,
       );
 
+      if (state.isCallingPocket || state.calledPocket) {
+        drawPocketCall(ctx, state.calledPocket, state.isCallingPocket);
+      }
+
       if (state.cueBall && state.canPlay) {
         drawCue(ctx, state.cueBall, state.cueAngle, state.power, state.english);
         drawAimGuides(
@@ -360,10 +397,11 @@ export function BidaTable2D({
           canPlay ? "cursor-crosshair" : "cursor-not-allowed"
         } touch-none ${
           isVertical
-            ? "w-[min(100%,620px,calc((100dvh-16rem)*540/940))] min-w-[240px] aspect-[540/940] [@media(orientation:landscape)_and_(max-height:500px)]:w-[calc((100dvh-1rem)*540/940)] [@media(orientation:landscape)_and_(max-height:500px)]:min-w-0"
-            : "w-[min(100%,calc((100dvh-16rem)*940/540))] min-w-[min(100%,480px)] aspect-[940/540] [@media(orientation:landscape)_and_(max-height:500px)]:w-[min(calc(100%-9rem),calc((100dvh-1rem)*940/540))] [@media(orientation:landscape)_and_(max-height:500px)]:min-w-0"
+            ? "w-[min(100%,620px,calc((100dvh-18.5rem)*540/940))] min-w-[240px] aspect-[540/940] [@media(orientation:landscape)_and_(max-height:500px)]:w-[calc((100dvh-1rem)*540/940)] [@media(orientation:landscape)_and_(max-height:500px)]:min-w-0"
+            : "w-[min(100%,calc((100dvh-18.5rem)*940/540))] min-w-[min(100%,480px)] aspect-[940/540] [@media(orientation:landscape)_and_(max-height:500px)]:w-[min(calc(100%-9rem),calc((100dvh-1rem)*940/540))] [@media(orientation:landscape)_and_(max-height:500px)]:min-w-0"
         }`}
         {...tableHandlers}
+        onPointerDown={handleTablePointerDown}
       >
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       </div>
@@ -404,6 +442,8 @@ function buildSignature(
     state.canPlay ? 1 : 0,
     state.myGroup ?? "",
     state.isVertical ? 1 : 0,
+    state.isCallingPocket ? 1 : 0,
+    state.calledPocket ?? "",
     hasFalling ? 1 : 0,
   ].join("|");
 }

@@ -1,4 +1,6 @@
 import { PlayerRole, type RealtimeEvent } from "@/shared/types/room";
+import type { MatchState } from "./match";
+import type { PlayerAction } from "./match-driver";
 
 export enum BidaBallType {
   CUE = "CUE", // Ball 0
@@ -41,69 +43,23 @@ export interface BidaBall {
 }
 
 export enum BidaRealtimeEventType {
-  BIDA_SHOT = "BIDA_SHOT",
+  /** A table action of the player at the table, replayed by the other client. */
+  BIDA_ACTION = "BIDA_ACTION",
+  /** The whole match after a shot, a timeout or a voided shot. */
   BIDA_STATE_SYNC = "BIDA_STATE_SYNC",
+  /** The whole match, for a client that has just loaded. */
   RESPONSE_BIDA_SYNC = "RESPONSE_BIDA_SYNC",
-}
-
-export interface BidaSyncPayload {
-  balls: Array<{
-    id: number;
-    x: number;
-    y: number;
-    isPocketed: boolean;
-    number?: number;
-    type?: string;
-    color?: string;
-  }>;
-  currentTurn: PlayerRole.HOST | PlayerRole.GUEST;
-  assignedGroups?: {
-    [PlayerRole.HOST]: string | null;
-    [PlayerRole.GUEST]: string | null;
-  };
-  winner?: PlayerRole | null;
-  foulCode?: BidaFoulCode | null;
-  isBallInHand?: boolean;
-  isBreakShot?: boolean;
-  /** Who broke this rack; a client that reloads needs it for the rematch. */
-  breaker?: PlayerRole.HOST | PlayerRole.GUEST;
-  timestamp: number;
 }
 
 export type BidaRealtimeEvent =
   | RealtimeEvent
   | {
-      type: BidaRealtimeEventType.BIDA_SHOT;
-      payload: {
-        player: PlayerRole.HOST | PlayerRole.GUEST;
-        cueAngle: number;
-        power: number;
-        cueBallX: number;
-        cueBallY: number;
-        englishX?: number;
-        englishY?: number;
-        timestamp: number;
-      };
+      type: BidaRealtimeEventType.BIDA_ACTION;
+      payload: { action: PlayerAction };
     }
   | {
-      type: BidaRealtimeEventType.BIDA_STATE_SYNC;
-      payload: BidaSyncPayload;
-    }
-  | {
-      type: BidaRealtimeEventType.RESPONSE_BIDA_SYNC;
-      payload: BidaSyncPayload;
+      type:
+        | BidaRealtimeEventType.BIDA_STATE_SYNC
+        | BidaRealtimeEventType.RESPONSE_BIDA_SYNC;
+      payload: { state: MatchState };
     };
-
-export interface BidaGameState {
-  balls: BidaBall[];
-  currentTurn: PlayerRole.HOST | PlayerRole.GUEST;
-  turnState: BidaTurnState;
-  winner: PlayerRole | null;
-  assignedTypes: {
-    [PlayerRole.HOST]: BidaBallType | null;
-    [PlayerRole.GUEST]: BidaBallType | null;
-  };
-  lastFoulReason: string | null;
-  cueAngle: number;
-  cuePower: number;
-}
