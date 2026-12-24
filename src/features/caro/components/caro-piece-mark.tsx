@@ -12,7 +12,7 @@ interface CaroPieceMarkProps {
 
 const SIZE_MAP: Record<
   CaroPieceSize,
-  { container: string; iconSize: number; strokeWidth: number }
+  { container: string; iconSize: number | string; strokeWidth: number }
 > = {
   xs: {
     container: "w-4 h-4",
@@ -25,13 +25,13 @@ const SIZE_MAP: Record<
     strokeWidth: 3.2,
   },
   md: {
-    container: "w-full h-full p-1",
-    iconSize: 24,
+    container: "w-full h-full p-[12%]",
+    iconSize: "100%",
     strokeWidth: 3.5,
   },
   lg: {
-    container: "w-full h-full p-1",
-    iconSize: 30,
+    container: "w-full h-full p-[8%]",
+    iconSize: "100%",
     strokeWidth: 3.5,
   },
 };

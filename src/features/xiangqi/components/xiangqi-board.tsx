@@ -47,7 +47,7 @@ export function XiangqiBoard({
 
   return (
     <div
-      className="relative w-full p-1 sm:p-1.5 md:p-1.5 rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.45),0_4px_0_#543013,inset_0_2px_4px_rgba(255,255,255,0.6),inset_0_-4px_6px_rgba(0,0,0,0.35)] border-2 border-[#8B5325] dark:border-[#523014] select-none max-w-full overflow-hidden"
+      className="h-full w-full rounded-2xl p-[calc(var(--board-frame)-5px)] shadow-[0_18px_40px_rgba(0,0,0,0.45),0_4px_0_#543013,inset_0_2px_4px_rgba(255,255,255,0.6),inset_0_-4px_6px_rgba(0,0,0,0.35)] border-2 border-[#8B5325] dark:border-[#523014] select-none overflow-hidden"
       style={{
         backgroundImage: "url('/textures/wood-birch.png')",
         backgroundSize: "cover",
@@ -55,8 +55,8 @@ export function XiangqiBoard({
       }}
     >
       {/* Wooden Inner Trim with Recessed Carved Look */}
-      <div className="relative p-0.5 sm:p-1 rounded-xl border border-[#7A451A]/60 dark:border-[#42240E]/80 shadow-[inset_0_3px_6px_rgba(0,0,0,0.25),inset_0_-2px_4px_rgba(255,255,255,0.4)]">
-        <div className="relative w-full aspect-[8/9] flex flex-col justify-between">
+      <div className="relative h-full w-full p-[2px] rounded-xl border border-[#7A451A]/60 dark:border-[#42240E]/80 shadow-[inset_0_3px_6px_rgba(0,0,0,0.25),inset_0_-2px_4px_rgba(255,255,255,0.4)]">
+        <div className="relative h-full w-full">
           <XiangqiBoardGrid />
 
           {/* Board Cells (Intersection Points 10 rows x 9 cols) */}
@@ -88,15 +88,15 @@ export function XiangqiBoard({
                     className="relative flex items-center justify-center cursor-pointer group"
                   >
                     {(isLastMoveFrom || isLastMoveTo) && (
-                      <div className="absolute w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full border-2 border-amber-500/90 bg-amber-400/20 pointer-events-none animate-pulse shadow-sm" />
+                      <div className="absolute size-[88%] rounded-full border-2 border-amber-500/90 bg-amber-400/20 pointer-events-none animate-pulse shadow-sm" />
                     )}
 
                     {isValidTarget && (
-                      <div className="absolute z-20 pointer-events-none flex items-center justify-center">
+                      <div className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center">
                         {piece ? (
-                          <div className="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full border-2 border-rose-500/80 bg-rose-500/20" />
+                          <div className="size-[88%] rounded-full border-2 border-rose-500/80 bg-rose-500/20" />
                         ) : (
-                          <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-emerald-500 shadow-[0_2px_4px_rgba(16,185,129,0.4)] ring-2 ring-white/90" />
+                          <div className="size-[34%] rounded-full bg-emerald-500 shadow-[0_2px_4px_rgba(16,185,129,0.4)] ring-2 ring-white/90" />
                         )}
                       </div>
                     )}
@@ -104,7 +104,7 @@ export function XiangqiBoard({
                     {piece && (
                       <XiangqiPieceComponent
                         piece={piece}
-                        size="lg"
+                        size="cell"
                         interactive={canInteract}
                         isSelected={isSelected}
                         isInCheck={isGeneralInCheck}

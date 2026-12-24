@@ -3,6 +3,11 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+/* Side layout of the play pages: a phone on its side. 524px is the narrowest
+   width that fits a 260px board, a 240px rail and the gaps, so an upright phone
+   with its keyboard open stays in Stack. */
+@custom-variant side (@media (orientation: landscape) and (max-height: 500px) and (min-width: 524px));
+
 :root {
   --background: #edf1f7;
   --foreground: #09090b;
@@ -195,6 +200,8 @@
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
     overflow-x: hidden;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
@@ -451,4 +458,137 @@ html {
 
 ::view-transition-new(root) {
   z-index: 9999;
+}
+
+/* Play-page shell (shared/components/game-stage.tsx).
+   Body already pads the safe areas, so the shell adds only what is missing to
+   reach its own padding. */
+.game-shell {
+  --shell-space: 8px;
+  display: block;
+  flex: none;
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 0 max(0px, var(--shell-space) - env(safe-area-inset-right))
+    max(0px, var(--shell-space) - env(safe-area-inset-bottom))
+    max(0px, var(--shell-space) - env(safe-area-inset-left));
+  container-type: size;
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  @variant md {
+    --shell-space: 12px;
+  }
+
+  @variant side {
+    --shell-space: 8px;
+    padding-top: max(0px, var(--shell-space) - env(safe-area-inset-top));
+  }
+}
+
+/* The shell is the only scroller of a play page. */
+html:has(.game-shell) {
+  scrollbar-gutter: auto;
+}
+
+.game-shell-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+
+  --board-frame: var(--board-frame-narrow);
+  --board-min-height: 120px;
+
+  &[data-board-grid] {
+    --board-min-height: calc(
+      (260px - 2 * var(--board-frame)) / var(--board-columns) *
+        var(--board-rows) + 2 * var(--board-frame)
+    );
+  }
+
+  @variant md {
+    --board-frame: var(--board-frame-wide);
+  }
+
+  @variant side {
+    --board-frame: var(--board-frame-narrow);
+    display: grid;
+    grid-template-columns:
+      minmax(0, var(--board-max))
+      minmax(240px, 360px);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--shell-space);
+    justify-content: center;
+
+    /* The board column takes the width the board needs at full height, so that
+       board and rail are centred as one group. */
+    &[data-board-grid] {
+      grid-template-columns:
+        clamp(
+          260px,
+          min(
+            (100cqh - 2 * var(--board-frame)) / var(--board-rows) *
+              var(--board-columns) + 2 * var(--board-frame),
+            var(--board-max)
+          ),
+          100cqw - 240px - var(--shell-space)
+        )
+        minmax(240px, 360px);
+    }
+  }
+}
+
+.game-shell-body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--shell-space);
+  padding-top: var(--shell-space);
+  container-type: inline-size;
+
+  @variant side {
+    display: contents;
+  }
+}
+
+.game-shell-board {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: var(--board-min-height);
+
+  @variant side {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+}
+
+/* Takes the remaining space, up to the height the board can use at this width.
+   What is left over centres the whole group. */
+[data-board-grid] .game-shell-board {
+  container-type: size;
+  max-height: calc(
+    min(
+        (100cqw - 2 * var(--board-frame)) / var(--board-columns),
+        (var(--board-max) - 2 * var(--board-frame)) / var(--board-columns)
+      ) *
+      var(--board-rows) + 2 * var(--board-frame)
+  );
+
+  @variant side {
+    max-height: none;
+  }
+}
+
+/* The square cell every board is built from. */
+.game-board-box {
+  --board-cell: min(
+    (100cqw - 2 * var(--board-frame)) / var(--board-columns),
+    (100cqh - 2 * var(--board-frame)) / var(--board-rows),
+    (var(--board-max) - 2 * var(--board-frame)) / var(--board-columns)
+  );
+  width: calc(
+    var(--board-cell) * var(--board-columns) + 2 * var(--board-frame)
+  );
+  height: calc(var(--board-cell) * var(--board-rows) + 2 * var(--board-frame));
 }

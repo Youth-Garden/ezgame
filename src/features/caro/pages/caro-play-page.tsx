@@ -10,9 +10,6 @@ import {
   type CaroRealtimeEvent,
 } from "../types";
 import { GameStage } from "@/shared/components/game-stage";
-
-import { GameActionBar } from "@/shared/components/game-action-bar";
-
 import {
   GameWinner,
   GameType,
@@ -21,7 +18,7 @@ import {
 } from "@/shared/types";
 import { useCaroGame } from "../hooks/use-caro-game";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
-import { DEFAULT_CARO_CONFIG } from "../config/caro-config";
+import { CARO_BOARD_FRAME, DEFAULT_CARO_CONFIG } from "../config/caro-config";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
 
 export function CaroPlayPage() {
@@ -212,33 +209,30 @@ export function CaroPlayPage() {
       isOpponentOnline={isOpponentOnline}
       isGameActive={!gameState.winner && isOpponentOnline}
       onSurrender={promptSurrender}
-      hud={
-        <>
-          <GameActionBar
-            canSurrender={Boolean(isOpponentOnline && !gameState.winner)}
-            onSurrender={promptSurrender}
-            maxWidthClass="w-full"
-            className="hidden sm:flex mb-2"
-          />
-          <CaroScoreboard
-            currentTurn={gameState.currentTurn}
-            myRole={myRole}
-            winner={
-              gameState.winner
-                ? gameState.winner === GameWinner.HOST
-                  ? CaroPlayer.X
-                  : CaroPlayer.O
-                : null
-            }
-            myProfile={myProfile}
-            opponentProfile={opponentProfile}
-            isOpponentOnline={isOpponentOnline}
-            timeLeft={timeLeft}
-            timeFraction={timeFraction}
-            isTimerWarning={isTimerWarning}
-          />
-        </>
+      scoreboard={
+        <CaroScoreboard
+          currentTurn={gameState.currentTurn}
+          myRole={myRole}
+          winner={
+            gameState.winner
+              ? gameState.winner === GameWinner.HOST
+                ? CaroPlayer.X
+                : CaroPlayer.O
+              : null
+          }
+          myProfile={myProfile}
+          opponentProfile={opponentProfile}
+          isOpponentOnline={isOpponentOnline}
+          timeLeft={timeLeft}
+          timeFraction={timeFraction}
+          isTimerWarning={isTimerWarning}
+        />
       }
+      boardGrid={{
+        columns: gameState.board.length,
+        rows: gameState.board.length,
+        frame: CARO_BOARD_FRAME,
+      }}
     >
       <CaroBoard
         board={gameState.board}
@@ -246,7 +240,6 @@ export function CaroPlayPage() {
         winningLine={gameState.winningLine}
         canClick={canClick}
         myRole={myRole}
-        currentTurn={gameState.currentTurn}
         onCellClick={handleCellClick}
       />
     </GameStage>

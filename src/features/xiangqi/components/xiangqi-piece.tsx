@@ -1,7 +1,7 @@
 import { XiangqiColor, XiangqiPieceType, type XiangqiPiece } from "../types";
 import { getPieceDisplay } from "../utils/xiangqi-display";
 
-export type XiangqiPieceSize = "xs" | "sm" | "md" | "lg";
+export type XiangqiPieceSize = "xs" | "sm" | "md" | "lg" | "cell";
 
 export interface XiangqiPieceComponentProps {
   piece?: XiangqiPiece;
@@ -37,6 +37,12 @@ const SIZE_STYLES: Record<
     container: "w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11",
     text: "text-xl sm:text-2xl md:text-[28px]",
     groove: "inset-0.5 sm:inset-1",
+  },
+  // Follows the board cell that the play-page shell computes.
+  cell: {
+    container: "size-[86%]",
+    text: "text-[length:calc(var(--board-cell)*0.52)]",
+    groove: "inset-[7%]",
   },
 };
 

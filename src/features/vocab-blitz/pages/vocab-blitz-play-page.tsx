@@ -5,7 +5,6 @@ import { GameStage } from "@/shared/components/game-stage";
 import { LoadingDots } from "@/shared/components/loading-dots";
 
 import { Button } from "@/shared/components/ui/button";
-import { GameActionBar } from "@/shared/components/game-action-bar";
 import {
   GameType,
   PlayerRole,
@@ -97,45 +96,35 @@ export function VocabBlitzPlayPage() {
       isOpponentOnline={isOpponentOnline}
       isGameActive={!winner && isOpponentOnline}
       onSurrender={promptSurrender}
-      boardClassName="gap-3.5"
-      transitionClassName="select-none"
-      hud={
-        <>
-          <GameActionBar
-            canSurrender={Boolean(isOpponentOnline && !winner)}
-            onSurrender={promptSurrender}
-            maxWidthClass="w-full"
-            className="hidden sm:flex mb-2"
-          />
-          <VocabBlitzScoreboard
-            currentTurn={PlayerRole.HOST}
-            myRole={myRole}
-            winner={winner}
-            scores={scores}
-            roundIndex={roundIndex}
-            totalRounds={totalRounds}
-            myProfile={myProfile}
-            opponentProfile={opponentProfile}
-            isOpponentOnline={isOpponentOnline}
-            timeLeft={timeLeft}
-            timeFraction={timeFraction}
-            isTimerWarning={isWarning}
-            isGameStarted={isGameStarted}
-            isHost={isHost}
-            onStartGame={handleStartGame}
-          />
-        </>
+      scoreboard={
+        <VocabBlitzScoreboard
+          currentTurn={PlayerRole.HOST}
+          myRole={myRole}
+          winner={winner}
+          scores={scores}
+          roundIndex={roundIndex}
+          totalRounds={totalRounds}
+          myProfile={myProfile}
+          opponentProfile={opponentProfile}
+          isOpponentOnline={isOpponentOnline}
+          timeLeft={timeLeft}
+          timeFraction={timeFraction}
+          isTimerWarning={isWarning}
+          isGameStarted={isGameStarted}
+          isHost={isHost}
+          onStartGame={handleStartGame}
+        />
       }
     >
       {/* Pending status while waiting for the opponent to join */}
       {!isGameStarted ? (
-        <div className="w-full p-8 rounded-2xl bg-card border-none shadow-none flex items-center justify-center">
+        <div className="w-full flex-1 p-8 rounded-2xl bg-card border-none shadow-none flex items-center justify-center">
           <LoadingDots />
         </div>
       ) : (
         <>
           {/* Question Card */}
-          <div className="w-full p-5 rounded-2xl bg-card border-none shadow-none flex flex-col items-center text-center gap-2">
+          <div className="w-full min-h-[84px] flex-1 overflow-y-auto p-4 rounded-2xl bg-card border-none shadow-none flex flex-col items-center [justify-content:safe_center] text-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Vocabulary Challenge
             </span>
@@ -148,7 +137,7 @@ export function VocabBlitzPlayPage() {
           </div>
 
           {/* 4 Answer Options */}
-          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="w-full shrink-0 grid grid-cols-1 sm:grid-cols-2 side:grid-cols-1 gap-2.5 side:gap-1.5">
             {currentQuestion.options.map((option, index) => {
               const isSelected = selectedOption === index;
               const isCorrect = currentQuestion.correctIndex === index;
@@ -179,7 +168,7 @@ export function VocabBlitzPlayPage() {
                     !isOpponentOnline
                   }
                   onClick={() => handleSelectOption(index, timeLeft)}
-                  className={`w-full h-auto justify-between p-3.5 rounded-xl text-xs sm:text-sm text-left transition-all duration-150 disabled:opacity-100 focus-visible:ring-0 ${optionClass}`}
+                  className={`w-full h-auto justify-between p-3.5 side:py-2 rounded-xl text-xs sm:text-sm text-left transition-all duration-150 disabled:opacity-100 focus-visible:ring-0 ${optionClass}`}
                 >
                   <span className="font-semibold">{option}</span>
                   <span className="text-[10px] font-mono opacity-60">

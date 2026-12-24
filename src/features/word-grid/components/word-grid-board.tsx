@@ -17,19 +17,19 @@ export function WordGridBoard({
   onSelectCell,
   disabled,
 }: WordGridBoardProps) {
-  const isSelected = (r: number, c: number) =>
-    selectedPath.some((p) => p.row === r && p.col === c);
+  const isSelected = (row: number, col: number) =>
+    selectedPath.some((cell) => cell.row === row && cell.col === col);
 
-  const getSelectionIndex = (r: number, c: number) =>
-    selectedPath.findIndex((p) => p.row === r && p.col === c);
+  const getSelectionIndex = (row: number, col: number) =>
+    selectedPath.findIndex((cell) => cell.row === row && cell.col === col);
 
   return (
-    <div className="w-full aspect-square mx-auto p-3 sm:p-4 rounded-2xl bg-card border-none shadow-none select-none">
+    <div className="h-full w-full p-(--board-frame) rounded-2xl bg-card border-none shadow-none select-none">
       <div className="w-full h-full grid grid-cols-5 grid-rows-5 gap-2 sm:gap-2.5">
-        {grid.map((row, r) =>
-          row.map((cell, c) => {
-            const selected = isSelected(r, c);
-            const order = getSelectionIndex(r, c);
+        {grid.map((row, rowIndex) =>
+          row.map((cell, colIndex) => {
+            const selected = isSelected(rowIndex, colIndex);
+            const order = getSelectionIndex(rowIndex, colIndex);
             const isPlayerX = cell.owner === PlayerRole.HOST;
             const isPlayerO = cell.owner === PlayerRole.GUEST;
 
@@ -47,13 +47,14 @@ export function WordGridBoard({
 
             return (
               <Button
-                key={`${r}-${c}`}
+                key={`${rowIndex}-${colIndex}`}
                 type="button"
                 variant="ghost"
+                size="cell"
                 enableRipple={false}
                 disabled={disabled}
-                onClick={() => onSelectCell(r, c)}
-                className={`relative h-full w-full p-0 rounded-xl text-lg sm:text-2xl font-bold uppercase transition-all duration-100 shadow-none active:scale-100 focus-visible:ring-0 disabled:opacity-100 ${ownerStyle}`}
+                onClick={() => onSelectCell(rowIndex, colIndex)}
+                className={`rounded-xl text-lg sm:text-2xl font-bold uppercase transition-all duration-100 active:scale-100 disabled:opacity-100 ${ownerStyle}`}
               >
                 {cell.letter}
                 {selected && (

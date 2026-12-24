@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { GameStage } from "@/shared/components/game-stage";
-import { GameActionBar } from "@/shared/components/game-action-bar";
 import {
   GameType,
   GameWinner,
@@ -12,7 +11,10 @@ import {
 } from "@/shared/types/room";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
-import { DEFAULT_ANIMAL_CHESS_CONFIG } from "../config/animal-chess-config";
+import {
+  ANIMAL_CHESS_BOARD_GRID,
+  DEFAULT_ANIMAL_CHESS_CONFIG,
+} from "../config/animal-chess-config";
 import { useAnimalChessGame } from "../hooks/use-animal-chess-game";
 import { AnimalChessBoard } from "../components/animal-chess-board";
 import { AnimalChessScoreboard } from "../components/animal-chess-scoreboard";
@@ -217,30 +219,22 @@ export function AnimalChessPlayPage() {
       isOpponentOnline={isOpponentOnline}
       isGameActive={!winner && isOpponentOnline}
       onSurrender={promptSurrender}
-      hud={
-        <>
-          <GameActionBar
-            canSurrender={Boolean(isOpponentOnline && !winner)}
-            onSurrender={promptSurrender}
-            maxWidthClass="w-full"
-            className="hidden sm:flex mb-2"
-          />
-
-          <AnimalChessScoreboard
-            myRole={myRole}
-            myProfile={myProfile}
-            opponentProfile={opponentProfile}
-            currentTurn={currentTurn}
-            isOpponentOnline={isOpponentOnline}
-            timeLeft={timeLeft}
-            timeFraction={timeFraction}
-            isTimerWarning={isWarning}
-            winner={winner}
-            capturedByBlue={capturedByBlue}
-            capturedByRed={capturedByRed}
-          />
-        </>
+      scoreboard={
+        <AnimalChessScoreboard
+          myRole={myRole}
+          myProfile={myProfile}
+          opponentProfile={opponentProfile}
+          currentTurn={currentTurn}
+          isOpponentOnline={isOpponentOnline}
+          timeLeft={timeLeft}
+          timeFraction={timeFraction}
+          isTimerWarning={isWarning}
+          winner={winner}
+          capturedByBlue={capturedByBlue}
+          capturedByRed={capturedByRed}
+        />
       }
+      boardGrid={ANIMAL_CHESS_BOARD_GRID}
     >
       <AnimalChessBoard
         board={board}

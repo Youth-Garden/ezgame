@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { GameStage } from "@/shared/components/game-stage";
-import { GameActionBar } from "@/shared/components/game-action-bar";
 import {
   GameType,
   GameWinner,
@@ -13,7 +12,7 @@ import {
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { ChessRealtimeEventType, type ChessRealtimeEvent } from "../types";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
-import { DEFAULT_CHESS_CONFIG } from "../config/chess-config";
+import { CHESS_BOARD_GRID, DEFAULT_CHESS_CONFIG } from "../config/chess-config";
 import { useChessGame } from "../hooks/use-chess-game";
 import { ChessBoard } from "../components/chess-board";
 import { ChessScoreboard } from "../components/chess-scoreboard";
@@ -209,31 +208,23 @@ export function ChessPlayPage() {
       isOpponentOnline={isOpponentOnline}
       isGameActive={!winner && isOpponentOnline}
       onSurrender={promptSurrender}
-      hud={
-        <>
-          <GameActionBar
-            canSurrender={Boolean(isOpponentOnline && !winner)}
-            onSurrender={promptSurrender}
-            maxWidthClass="w-full"
-            className="hidden sm:flex mb-2"
-          />
-
-          <ChessScoreboard
-            myRole={myRole}
-            myProfile={myProfile}
-            opponentProfile={opponentProfile}
-            currentTurn={currentTurn}
-            isOpponentOnline={isOpponentOnline}
-            timeLeft={timeLeft}
-            timeFraction={timeFraction}
-            isTimerWarning={isWarning}
-            winner={winner}
-            isInCheckColor={isInCheckColor}
-            capturedWhite={capturedWhite}
-            capturedBlack={capturedBlack}
-          />
-        </>
+      scoreboard={
+        <ChessScoreboard
+          myRole={myRole}
+          myProfile={myProfile}
+          opponentProfile={opponentProfile}
+          currentTurn={currentTurn}
+          isOpponentOnline={isOpponentOnline}
+          timeLeft={timeLeft}
+          timeFraction={timeFraction}
+          isTimerWarning={isWarning}
+          winner={winner}
+          isInCheckColor={isInCheckColor}
+          capturedWhite={capturedWhite}
+          capturedBlack={capturedBlack}
+        />
       }
+      boardGrid={CHESS_BOARD_GRID}
     >
       <ChessBoard
         board={board}

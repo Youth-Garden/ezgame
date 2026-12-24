@@ -37,3 +37,15 @@ export interface BaseGameBoardProps<
   lastMove?: TMove | null;
   disabled?: boolean;
 }
+
+/**
+ * Size contract between a board and the play-page shell. The shell derives the
+ * square cell (`--board-cell`) from it, so the drawn frame must be exactly as
+ * thick as declared here.
+ */
+export interface BoardGrid {
+  columns: number;
+  rows: number;
+  /** Frame thickness on one side in CSS px; `wide` applies from 768px. */
+  frame: { narrow: number; wide: number };
+}

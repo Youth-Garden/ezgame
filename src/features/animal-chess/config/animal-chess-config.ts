@@ -1,4 +1,5 @@
 import { type BaseGameConfig } from "@/shared/constants/game-config";
+import { type BoardGrid } from "@/shared/types/board";
 import { GameType } from "@/shared/types/room";
 
 export interface AnimalChessGameConfig extends BaseGameConfig {
@@ -18,4 +19,10 @@ export const DEFAULT_ANIMAL_CHESS_CONFIG: AnimalChessGameConfig = {
   timeoutDefeat: true,
   boardRows: 9,
   boardCols: 7,
+};
+
+export const ANIMAL_CHESS_BOARD_GRID: BoardGrid = {
+  columns: DEFAULT_ANIMAL_CHESS_CONFIG.boardCols,
+  rows: DEFAULT_ANIMAL_CHESS_CONFIG.boardRows,
+  frame: { narrow: 18, wide: 24 },
 };

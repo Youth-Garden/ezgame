@@ -10,7 +10,6 @@ import { CaroPieceMark } from "./caro-piece-mark";
 interface CaroCellProps {
   row: number;
   col: number;
-  totalSize?: number;
   value: CellValue;
   isLastMove: boolean;
   isWinningCell: boolean;
@@ -22,7 +21,6 @@ interface CaroCellProps {
 export const CaroCell = memo(function CaroCell({
   row,
   col,
-  totalSize = 15,
   value,
   isLastMove,
   isWinningCell,
@@ -44,24 +42,20 @@ export const CaroCell = memo(function CaroCell({
         : CaroPlayer.O
       : null;
 
-  // Responsive dynamic cell size: ensures the entire 15x15 (or 12x12) board has comfortable breathing room from screen edges
-  const cellSizeStyle = {
-    width: `min(calc((100vw - 52px) / ${totalSize}), calc(500px / ${totalSize}))`,
-    height: `min(calc((100vw - 52px) / ${totalSize}), calc(500px / ${totalSize}))`,
-  };
-
   return (
     <Button
       type="button"
       variant="ghost"
+      size="cell"
       enableRipple={false}
       onClick={handleClick}
       disabled={Boolean(value) || !canClick}
-      style={cellSizeStyle}
       aria-label={`Row ${row + 1}, Column ${col + 1}${value ? `, piece ${value}` : ""}`}
       className={cn(
-        "relative flex rounded-none p-0 transition-colors duration-100 group shrink-0 disabled:opacity-100 active:scale-100 focus-visible:ring-0",
+        "flex rounded-none transition-colors duration-100 group active:scale-100",
         "border-solid border-r border-b border-[#A67848]/70 bg-transparent",
+        row === 0 && "border-t",
+        col === 0 && "border-l",
         !value && canClick && "hover:bg-amber-400/20 cursor-pointer",
         !value && !canClick && "cursor-default",
         value && "cursor-default",
@@ -78,7 +72,7 @@ export const CaroCell = memo(function CaroCell({
 
       {/* Hover preview ghost piece for active player */}
       {!value && canClick && previewRole && (
-        <div className="opacity-0 group-hover:opacity-40 transition-opacity flex items-center justify-center pointer-events-none scale-90">
+        <div className="opacity-0 group-hover:opacity-40 transition-opacity w-full h-full pointer-events-none scale-90">
           <CaroPieceMark value={previewRole} size="md" />
         </div>
       )}

@@ -58,238 +58,234 @@ export function AnimalChessBoard({
     return set;
   }, [validMoves]);
 
+  // The foliage stays inside the frame, strictly outside the 7x9 grid.
   return (
-    <div className="w-full flex flex-col items-center select-none relative">
-      {/* Outer Jungle Frame Container (foliage confined strictly outside 7x9 grid) */}
-      <div className="w-full p-3.5 sm:p-5 rounded-3xl border-2 border-[#5B8532] shadow-[0_12px_32px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.08),inset_0_2px_6px_rgba(0,0,0,0.25)] flex flex-col items-center relative overflow-hidden bg-[#2D4A1D]">
-        {/* Base canopy ground texture */}
+    <div className="h-full w-full p-[calc(var(--board-frame)-4px)] rounded-3xl border-2 border-[#5B8532] shadow-[0_12px_32px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.08),inset_0_2px_6px_rgba(0,0,0,0.25)] relative overflow-hidden select-none bg-[#2D4A1D]">
+      {/* Base canopy ground texture */}
+      <div
+        className="absolute inset-0 pointer-events-none z-0 opacity-40"
+        style={{
+          backgroundImage: "url('/games/animal-chess/terrain-grass.png')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      />
+
+      {/* Decorative Foliage Frame Layer (z-[1], strictly beneath inner z-10 playing grid) */}
+      <div className="absolute inset-0 pointer-events-none z-[1] overflow-hidden">
+        {/* Left Edge Foliage Strip */}
         <div
-          className="absolute inset-0 pointer-events-none z-0 opacity-40"
+          className="absolute inset-y-0 left-0 w-(--board-frame) opacity-90"
           style={{
-            backgroundImage: "url('/games/animal-chess/terrain-grass.png')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
+            backgroundImage:
+              "url('/games/animal-chess/board-foliage-left.png')",
+            backgroundSize: "contain",
+            backgroundRepeat: "repeat-y",
+          }}
+        />
+        {/* Right Edge Foliage Strip */}
+        <div
+          className="absolute inset-y-0 right-0 w-(--board-frame) opacity-90"
+          style={{
+            backgroundImage:
+              "url('/games/animal-chess/board-foliage-right.png')",
+            backgroundSize: "contain",
+            backgroundRepeat: "repeat-y",
+          }}
+        />
+        {/* Top Edge Foliage Strip */}
+        <div
+          className="absolute inset-x-0 top-0 h-(--board-frame) opacity-90"
+          style={{
+            backgroundImage: "url('/games/animal-chess/board-foliage-top.png')",
+            backgroundSize: "contain",
+            backgroundRepeat: "repeat-x",
+          }}
+        />
+        {/* Bottom Edge Foliage Strip */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-(--board-frame) opacity-90"
+          style={{
+            backgroundImage:
+              "url('/games/animal-chess/board-foliage-bottom.png')",
+            backgroundSize: "contain",
+            backgroundRepeat: "repeat-x",
           }}
         />
 
-        {/* Decorative Foliage Frame Layer (z-[1], strictly beneath inner z-10 playing grid) */}
-        <div className="absolute inset-0 pointer-events-none z-[1] overflow-hidden">
-          {/* Left Edge Foliage Strip */}
-          <div
-            className="absolute inset-y-0 left-0 w-3.5 sm:w-5 opacity-90"
-            style={{
-              backgroundImage:
-                "url('/games/animal-chess/board-foliage-left.png')",
-              backgroundSize: "contain",
-              backgroundRepeat: "repeat-y",
-            }}
-          />
-          {/* Right Edge Foliage Strip */}
-          <div
-            className="absolute inset-y-0 right-0 w-3.5 sm:w-5 opacity-90"
-            style={{
-              backgroundImage:
-                "url('/games/animal-chess/board-foliage-right.png')",
-              backgroundSize: "contain",
-              backgroundRepeat: "repeat-y",
-            }}
-          />
-          {/* Top Edge Foliage Strip */}
-          <div
-            className="absolute inset-x-0 top-0 h-3.5 sm:h-5 opacity-90"
-            style={{
-              backgroundImage:
-                "url('/games/animal-chess/board-foliage-top.png')",
-              backgroundSize: "contain",
-              backgroundRepeat: "repeat-x",
-            }}
-          />
-          {/* Bottom Edge Foliage Strip */}
-          <div
-            className="absolute inset-x-0 bottom-0 h-3.5 sm:h-5 opacity-90"
-            style={{
-              backgroundImage:
-                "url('/games/animal-chess/board-foliage-bottom.png')",
-              backgroundSize: "contain",
-              backgroundRepeat: "repeat-x",
-            }}
-          />
+        {/* Compact Corner Leaf Clusters tucked into outer corners */}
+        <Image
+          src="/games/animal-chess/leaf-cluster-1.png"
+          alt=""
+          width={80}
+          height={80}
+          className="absolute -top-4 -left-4 w-16 sm:w-20 h-auto object-contain opacity-90"
+        />
+        <Image
+          src="/games/animal-chess/leaf-cluster-2.png"
+          alt=""
+          width={80}
+          height={80}
+          className="absolute -top-4 -right-4 w-16 sm:w-20 h-auto object-contain opacity-90 scale-x-[-1]"
+        />
+        <Image
+          src="/games/animal-chess/leaf-cluster-2.png"
+          alt=""
+          width={80}
+          height={80}
+          className="absolute -bottom-4 -left-4 w-16 sm:w-20 h-auto object-contain opacity-90 rotate-180"
+        />
+        <Image
+          src="/games/animal-chess/leaf-cluster-1.png"
+          alt=""
+          width={80}
+          height={80}
+          className="absolute -bottom-4 -right-4 w-16 sm:w-20 h-auto object-contain opacity-90 scale-x-[-1] rotate-180"
+        />
+      </div>
 
-          {/* Compact Corner Leaf Clusters tucked into outer corners */}
-          <Image
-            src="/games/animal-chess/leaf-cluster-1.png"
-            alt=""
-            width={80}
-            height={80}
-            className="absolute -top-4 -left-4 w-16 sm:w-20 h-auto object-contain opacity-90"
-          />
-          <Image
-            src="/games/animal-chess/leaf-cluster-2.png"
-            alt=""
-            width={80}
-            height={80}
-            className="absolute -top-4 -right-4 w-16 sm:w-20 h-auto object-contain opacity-90 scale-x-[-1]"
-          />
-          <Image
-            src="/games/animal-chess/leaf-cluster-2.png"
-            alt=""
-            width={80}
-            height={80}
-            className="absolute -bottom-4 -left-4 w-16 sm:w-20 h-auto object-contain opacity-90 rotate-180"
-          />
-          <Image
-            src="/games/animal-chess/leaf-cluster-1.png"
-            alt=""
-            width={80}
-            height={80}
-            className="absolute -bottom-4 -right-4 w-16 sm:w-20 h-auto object-contain opacity-90 scale-x-[-1] rotate-180"
-          />
-        </div>
+      {/* Inner 7x9 Playing Field (z-10 guarantees 100% visibility & access for all cells) */}
+      <div
+        className="h-full w-full grid grid-cols-7 grid-rows-9 rounded-2xl overflow-hidden border-2 border-[#5B8532] shadow-[inset_0_3px_8px_rgba(0,0,0,0.3)] relative z-10 bg-[#3B6224]"
+        style={{
+          backgroundImage: "url('/games/animal-chess/terrain-grass.png')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        {rowIndices.map((actualRow) =>
+          colIndices.map((actualCol) => {
+            const piece = board[actualRow][actualCol];
+            const terrain = getTerrainType(actualRow, actualCol);
+            const denInfo = isDen(actualRow, actualCol);
 
-        {/* Inner 7x9 Playing Field (z-10 guarantees 100% visibility & access for all cells) */}
-        <div
-          className="w-full aspect-[7/9] grid grid-cols-7 grid-rows-9 rounded-2xl overflow-hidden border-2 border-[#5B8532] shadow-[inset_0_3px_8px_rgba(0,0,0,0.3)] relative z-10 bg-[#3B6224]"
-          style={{
-            backgroundImage: "url('/games/animal-chess/terrain-grass.png')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        >
-          {rowIndices.map((actualRow) =>
-            colIndices.map((actualCol) => {
-              const piece = board[actualRow][actualCol];
-              const terrain = getTerrainType(actualRow, actualCol);
-              const denInfo = isDen(actualRow, actualCol);
+            const isSelected =
+              selectedPos?.row === actualRow && selectedPos?.col === actualCol;
+            const isValidTarget = validTargetsSet.has(
+              `${actualRow}-${actualCol}`,
+            );
+            const isLastMoveCell =
+              lastMove &&
+              ((lastMove.from.row === actualRow &&
+                lastMove.from.col === actualCol) ||
+                (lastMove.to.row === actualRow &&
+                  lastMove.to.col === actualCol));
 
-              const isSelected =
-                selectedPos?.row === actualRow &&
-                selectedPos?.col === actualCol;
-              const isValidTarget = validTargetsSet.has(
-                `${actualRow}-${actualCol}`,
-              );
-              const isLastMoveCell =
-                lastMove &&
-                ((lastMove.from.row === actualRow &&
-                  lastMove.from.col === actualCol) ||
-                  (lastMove.to.row === actualRow &&
-                    lastMove.to.col === actualCol));
+            // Subtle tactile checker tint overlay to keep grid coordinate readable
+            const isCheckerLight = (actualRow + actualCol) % 2 === 0;
 
-              // Subtle tactile checker tint overlay to keep grid coordinate readable
-              const isCheckerLight = (actualRow + actualCol) % 2 === 0;
+            let terrainOverlay = null;
 
-              let terrainOverlay = null;
-
-              if (terrain === TerrainType.RIVER) {
-                terrainOverlay = (
-                  <div
-                    className="absolute inset-0 pointer-events-none z-0 border border-sky-300/40 shadow-[inset_0_2px_8px_rgba(2,132,199,0.5)]"
-                    style={{
-                      backgroundImage:
-                        "url('/games/animal-chess/terrain-river.png')",
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                    }}
-                  />
-                );
-              } else if (terrain === TerrainType.TRAP) {
-                terrainOverlay = (
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-1 z-0">
-                    <Image
-                      src="/games/animal-chess/terrain-trap.png"
-                      alt=""
-                      width={256}
-                      height={256}
-                      className="w-full h-full object-contain filter drop-shadow-[0_3px_5px_rgba(0,0,0,0.3)]"
-                    />
-                  </div>
-                );
-              } else if (terrain === TerrainType.DEN) {
-                const isBlueDen = denInfo.owner === AnimalColor.BLUE;
-                // Den artwork is drawn off-center in its 512px canvas
-                // (alpha bbox: +7% right, +8.5% down) — nudge it back so
-                // the cave sits centered in its square.
-                terrainOverlay = (
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
-                    <Image
-                      src={
-                        isBlueDen
-                          ? "/games/animal-chess/terrain-den-blue.png"
-                          : "/games/animal-chess/terrain-den-red.png"
-                      }
-                      alt="Hang"
-                      width={256}
-                      height={256}
-                      className="w-full h-full object-contain filter drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)] scale-110 -translate-x-[7%] -translate-y-[8.5%]"
-                    />
-                  </div>
-                );
-              }
-
-              return (
+            if (terrain === TerrainType.RIVER) {
+              terrainOverlay = (
                 <div
-                  key={`${actualRow}-${actualCol}`}
-                  onClick={() => !disabled && onCellClick(actualRow, actualCol)}
-                  className={`relative flex items-center justify-center cursor-pointer border border-[#528A25]/35 transition-colors ${
-                    isCheckerLight ? "bg-white/[0.04]" : "bg-black/[0.06]"
-                  } ${
-                    isSelected
-                      ? "!bg-amber-300/80 ring-3 ring-amber-400 z-20 shadow-md"
-                      : ""
-                  } ${isLastMoveCell && !isSelected ? "!bg-amber-200/50 ring-2 ring-amber-300/80" : ""}`}
-                >
-                  {/* Terrain visual overlay */}
-                  {terrainOverlay}
-
-                  {/* Organic Grass Tufts & Stepping Pebbles for playable land & trap/den cells */}
-                  {terrain !== TerrainType.RIVER && (
-                    <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-                      {/* Sỏi nhẹ tự nhiên (Stepping Pebbles) rải nhẹ ở các góc ô xen kẽ */}
-                      {(actualRow + actualCol * 2) % 2 === 0 && (
-                        <Icons
-                          name={`animal-pebbles-${(actualRow * 2 + actualCol * 3) % 3}`}
-                          size={13}
-                          className={`absolute ${(actualRow + actualCol) % 4 < 2 ? "bottom-1.5 right-1.5" : "top-1.5 left-1.5"} opacity-85`}
-                        />
-                      )}
-
-                      {/* Khóm cỏ vi mô tự nhiên */}
-                      <Icons
-                        name={`animal-grass-${(actualRow * 3 + actualCol * 5) % 3}`}
-                        size={12}
-                        className={`absolute ${(actualRow + actualCol) % 2 === 0 ? "bottom-1 left-1.5" : "bottom-1 right-2"} opacity-70`}
-                      />
-                      {(actualRow * 3 + actualCol) % 5 === 0 && (
-                        <Icons
-                          name={`animal-grass-${(actualRow * 2 + actualCol) % 3}`}
-                          size={10}
-                          className="absolute top-1 right-1.5 opacity-45"
-                        />
-                      )}
-                    </div>
-                  )}
-
-                  {/* Animal Piece Component: Scaled nicely to fill cell */}
-                  {piece && (
-                    <div className="w-[96%] h-[96%] relative z-10 flex items-center justify-center">
-                      <AnimalPieceView type={piece.type} color={piece.color} />
-                    </div>
-                  )}
-
-                  {/* Valid Move Target Highlight */}
-                  {isValidTarget && (
-                    <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
-                      {piece ? (
-                        <div className="w-full h-full border-4 border-rose-500 rounded-2xl scale-95 animate-pulse shadow-[inset_0_0_12px_rgba(244,63,94,0.55)]" />
-                      ) : (
-                        <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 bg-emerald-300 rounded-full ring-2 ring-white shadow-[0_2px_6px_rgba(16,185,129,0.8)]" />
-                      )}
-                    </div>
-                  )}
+                  className="absolute inset-0 pointer-events-none z-0 border border-sky-300/40 shadow-[inset_0_2px_8px_rgba(2,132,199,0.5)]"
+                  style={{
+                    backgroundImage:
+                      "url('/games/animal-chess/terrain-river.png')",
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                  }}
+                />
+              );
+            } else if (terrain === TerrainType.TRAP) {
+              terrainOverlay = (
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-1 z-0">
+                  <Image
+                    src="/games/animal-chess/terrain-trap.png"
+                    alt=""
+                    width={256}
+                    height={256}
+                    className="w-full h-full object-contain filter drop-shadow-[0_3px_5px_rgba(0,0,0,0.3)]"
+                  />
                 </div>
               );
-            }),
-          )}
-        </div>
+            } else if (terrain === TerrainType.DEN) {
+              const isBlueDen = denInfo.owner === AnimalColor.BLUE;
+              // Den artwork is drawn off-center in its 512px canvas
+              // (alpha bbox: +7% right, +8.5% down) — nudge it back so
+              // the cave sits centered in its square.
+              terrainOverlay = (
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
+                  <Image
+                    src={
+                      isBlueDen
+                        ? "/games/animal-chess/terrain-den-blue.png"
+                        : "/games/animal-chess/terrain-den-red.png"
+                    }
+                    alt="Hang"
+                    width={256}
+                    height={256}
+                    className="w-full h-full object-contain filter drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)] scale-110 -translate-x-[7%] -translate-y-[8.5%]"
+                  />
+                </div>
+              );
+            }
+
+            return (
+              <div
+                key={`${actualRow}-${actualCol}`}
+                onClick={() => !disabled && onCellClick(actualRow, actualCol)}
+                className={`relative flex items-center justify-center cursor-pointer border border-[#528A25]/35 transition-colors ${
+                  isCheckerLight ? "bg-white/[0.04]" : "bg-black/[0.06]"
+                } ${
+                  isSelected
+                    ? "!bg-amber-300/80 ring-3 ring-amber-400 z-20 shadow-md"
+                    : ""
+                } ${isLastMoveCell && !isSelected ? "!bg-amber-200/50 ring-2 ring-amber-300/80" : ""}`}
+              >
+                {/* Terrain visual overlay */}
+                {terrainOverlay}
+
+                {/* Organic Grass Tufts & Stepping Pebbles for playable land & trap/den cells */}
+                {terrain !== TerrainType.RIVER && (
+                  <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+                    {/* Sỏi nhẹ tự nhiên (Stepping Pebbles) rải nhẹ ở các góc ô xen kẽ */}
+                    {(actualRow + actualCol * 2) % 2 === 0 && (
+                      <Icons
+                        name={`animal-pebbles-${(actualRow * 2 + actualCol * 3) % 3}`}
+                        size={13}
+                        className={`absolute ${(actualRow + actualCol) % 4 < 2 ? "bottom-1.5 right-1.5" : "top-1.5 left-1.5"} opacity-85`}
+                      />
+                    )}
+
+                    {/* Khóm cỏ vi mô tự nhiên */}
+                    <Icons
+                      name={`animal-grass-${(actualRow * 3 + actualCol * 5) % 3}`}
+                      size={12}
+                      className={`absolute ${(actualRow + actualCol) % 2 === 0 ? "bottom-1 left-1.5" : "bottom-1 right-2"} opacity-70`}
+                    />
+                    {(actualRow * 3 + actualCol) % 5 === 0 && (
+                      <Icons
+                        name={`animal-grass-${(actualRow * 2 + actualCol) % 3}`}
+                        size={10}
+                        className="absolute top-1 right-1.5 opacity-45"
+                      />
+                    )}
+                  </div>
+                )}
+
+                {/* Animal Piece Component: Scaled nicely to fill cell */}
+                {piece && (
+                  <div className="w-[96%] h-[96%] relative z-10 flex items-center justify-center">
+                    <AnimalPieceView type={piece.type} color={piece.color} />
+                  </div>
+                )}
+
+                {/* Valid Move Target Highlight */}
+                {isValidTarget && (
+                  <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
+                    {piece ? (
+                      <div className="w-full h-full border-4 border-rose-500 rounded-2xl scale-95 animate-pulse shadow-[inset_0_0_12px_rgba(244,63,94,0.55)]" />
+                    ) : (
+                      <div className="size-[24%] bg-emerald-300 rounded-full ring-2 ring-white shadow-[0_2px_6px_rgba(16,185,129,0.8)]" />
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          }),
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import { type BaseGameConfig } from "@/shared/constants/game-config";
+import { type BoardGrid } from "@/shared/types/board";
 import { GameType } from "@/shared/types/room";
 
 export interface WordGridGameConfig extends BaseGameConfig {
@@ -18,4 +19,10 @@ export const DEFAULT_WORD_GRID_CONFIG: WordGridGameConfig = {
   timeOptions: [15, 20, 30, 45] as const,
   gridSize: 5,
   minWordLength: 3,
+};
+
+export const WORD_GRID_BOARD_GRID: BoardGrid = {
+  columns: DEFAULT_WORD_GRID_CONFIG.gridSize,
+  rows: DEFAULT_WORD_GRID_CONFIG.gridSize,
+  frame: { narrow: 12, wide: 16 },
 };
