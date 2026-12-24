@@ -29,7 +29,7 @@ import {
   type CueInputResult,
   type CuePointer,
 } from "../utils/bida-cue-input";
-import { screenToTable } from "../utils/bida-view-transform";
+import { screenToTable, type Point } from "../utils/bida-view-transform";
 
 export interface UseBidaCueInteractionParams {
   isVertical: boolean;
@@ -85,7 +85,6 @@ export function useBidaCueInteraction({
   onPlaceCueBall,
 }: UseBidaCueInteractionParams) {
   const [input, setInput] = useState(INITIAL_CUE_INPUT);
-  const [english, setEnglish] = useState({ x: 0, y: 0 });
   // Several pointer events can arrive before React renders, so handlers read
   // and write the ref; the state copy only drives rendering.
   const inputRef = useRef(INITIAL_CUE_INPUT);
@@ -97,7 +96,12 @@ export function useBidaCueInteraction({
     inputRef.current = state;
     setInput(state);
     if (effect?.type === CueInputEffectType.SHOOT) {
-      onFireShot(effect.angle, effect.power, english.x, english.y);
+      onFireShot(
+        effect.angle,
+        effect.power,
+        effect.english.x,
+        effect.english.y,
+      );
     } else if (effect?.type === CueInputEffectType.PLACE_CUE_BALL) {
       onPlaceCueBall?.(effect.point.x, effect.point.y);
     }
@@ -151,10 +155,20 @@ export function useBidaCueInteraction({
         return;
       }
       event.preventDefault();
-      const { effect } = releaseKeyCharge(inputRef.current, chargeContext);
+      const { state, effect } = releaseKeyCharge(
+        inputRef.current,
+        chargeContext,
+      );
       cancelShot();
+      inputRef.current = state;
+      setInput(state);
       if (effect?.type === CueInputEffectType.SHOOT) {
-        onFireShot(effect.angle, effect.power, english.x, english.y);
+        onFireShot(
+          effect.angle,
+          effect.power,
+          effect.english.x,
+          effect.english.y,
+        );
       }
     };
 
@@ -168,7 +182,7 @@ export function useBidaCueInteraction({
         clearInterval(spaceChargeIntervalRef.current);
       }
     };
-  }, [balls, cueBall, canPlay, turnState, english, onFireShot, cancelShot]);
+  }, [balls, cueBall, canPlay, turnState, onFireShot, cancelShot]);
 
   const tableHandlers = {
     onContextMenu: (event: MouseEvent<HTMLElement>) => {
@@ -239,13 +253,16 @@ export function useBidaCueInteraction({
     onLostPointerCapture: cancelShot,
   };
 
+  const setEnglish = (english: Point) =>
+    apply({ state: { ...inputRef.current, english } });
+
   const nudgeAim = (steps: number) =>
     apply({ state: nudgeCueAim(inputRef.current, steps, context) });
 
   return {
     effectiveCueAngle: input.angle,
     power: input.power,
-    english,
+    english: input.english,
     setEnglish,
     isCharging:
       input.mode === CueInputMode.PULLING ||

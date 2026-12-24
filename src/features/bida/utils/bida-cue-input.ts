@@ -21,13 +21,20 @@ export enum CueInputEffectType {
 }
 
 export type CueInputEffect =
-  | { type: CueInputEffectType.SHOOT; angle: number; power: number }
+  | {
+      type: CueInputEffectType.SHOOT;
+      angle: number;
+      power: number;
+      english: Point;
+    }
   | { type: CueInputEffectType.PLACE_CUE_BALL; point: Point };
 
 export interface CueInputState {
   mode: CueInputMode;
   angle: number;
   power: number;
+  /** Chosen contact point on the cue ball, inside the unit disc. */
+  english: Point;
   pointerId: number | null;
   pressPoint: Point | null;
   pressRatio: number;
@@ -68,6 +75,7 @@ export const INITIAL_CUE_INPUT: CueInputState = {
   mode: CueInputMode.IDLE,
   angle: 0,
   power: 0,
+  english: { x: 0, y: 0 },
   pointerId: null,
   pressPoint: null,
   pressRatio: 0,
@@ -122,10 +130,14 @@ function aimAt(
   };
 }
 
-/** Drops any press or charge without shooting; the aim is kept. */
+/** Drops any press or charge without shooting; aim and spin are kept. */
 export function cancelCueInput(state: CueInputState): CueInputState {
   if (state.mode === CueInputMode.IDLE) return state;
-  return { ...INITIAL_CUE_INPUT, angle: state.angle };
+  return {
+    ...INITIAL_CUE_INPUT,
+    angle: state.angle,
+    english: state.english,
+  };
 }
 
 function releaseShot(
@@ -137,11 +149,12 @@ function releaseShot(
     return { state: nextState };
   }
   return {
-    state: nextState,
+    state: { ...nextState, english: INITIAL_CUE_INPUT.english },
     effect: {
       type: CueInputEffectType.SHOOT,
       angle: state.angle,
       power: state.power,
+      english: state.english,
     },
   };
 }

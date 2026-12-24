@@ -114,6 +114,7 @@ describe("touch input (AC-37, AC-38)", () => {
       type: CueInputEffectType.SHOOT,
       angle: 0.4,
       power: 65,
+      english: { x: 0, y: 0 },
     });
     expect(shootWithPowerBar(aimed, 1.4).effect).toMatchObject({ power: 100 });
 
@@ -132,6 +133,20 @@ describe("touch input (AC-37, AC-38)", () => {
     const nudged = nudgeAim(INITIAL_CUE_INPUT, 1, context);
     expect(nudged.angle).toBeCloseTo((FINE_AIM_STEP_DEGREES * Math.PI) / 180);
     expect(nudgeAim(nudged, -1, context).angle).toBeCloseTo(0);
+  });
+});
+
+describe("spin (AC-42)", () => {
+  const spun = { ...INITIAL_CUE_INPUT, english: { x: 0.5, y: -0.6 } };
+
+  it("is used by the shot and returns to the centre afterwards", () => {
+    const { state, effect } = shootWithPowerBar(spun, 0.5);
+    expect(effect).toMatchObject({ english: { x: 0.5, y: -0.6 } });
+    expect(state.english).toEqual({ x: 0, y: 0 });
+  });
+
+  it("survives a cancelled shot", () => {
+    expect(shootWithPowerBar(spun, 0).state.english).toEqual(spun.english);
   });
 });
 
