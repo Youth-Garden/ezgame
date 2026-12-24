@@ -36,27 +36,26 @@ Limit: turn order and move legality for Caro live inside the `useCaroGame` hook.
 
 ## 2. Responsive check
 
-**Status: written, not yet run to completion.** Two attempts on 2026-12-24 stopped on Aside functions that do not exist. The script was corrected, but the machine was handed to other teams before a third run. Treat it as unproven until `qa-baseline.md` contains its table.
-
-`tests/e2e/run-responsive.mjs` starts an Aside run for one page group and prints a table.
+`tests/e2e/run-responsive.mjs` starts an Aside run for one page group and prints a table. Measured results are in `qa-baseline.md`.
 
 ```bash
 bun tests/e2e/run-responsive.mjs site --base=http://localhost:3110 --out=result.json
 ```
 
-Groups: `site`, `dialogs`, `board`, `board2`, `words`. They are separate because Aside stops a script after 120 seconds.
+Groups: `site`, `dialogs`, `board`, `board2`, `words`. They are separate because Aside stops a script after 120 seconds. Run them one after another: parallel Aside tabs slow each other down until they reach that limit.
 
-At each of seven sizes it loads the page again and measures:
+Each page is loaded once, resized through seven sizes, and measured at each size. It is then loaded again at the last size, and the two results are compared, so a layout that is only right after a reload is found. It measures:
 
 - horizontal overflow of the document;
-- the board and the scoreboard: size, and pixels that no scrolling can reveal because a parent hides them or they lie above the page;
-- whether both fit without scrolling;
+- the board and the scoreboard: size, pixels that no scrolling can reveal, and pixels below the screen;
 - controls smaller than 44x44 px, and the smallest board cell;
-- after a rotation without reloading: whether the page and board content stayed the same.
+- whether the page and board content stayed the same through every resize.
 
 It also collects console errors and warnings, failed requests and HTTP errors. Aside gives no access to uncaught exceptions: a deliberate `throw` in a test page appeared in none of its logs. An empty message list therefore does not prove that a page has no errors.
 
 Limits: the board is found by `data-game-type` and the scoreboard as the element before it. The browser is a resized desktop window, so safe areas, a moving browser bar and a real touch screen are not covered. Whether a match survives rotation needs a running match, which needs two clients.
+
+Screenshots: Aside recolours light pages into dark ones, so black chess pieces look white. Before judging colours, add `<meta name="darkreader-lock">` to the page and wait until no `style.darkreader` is left.
 
 ## 3. Two clients without Supabase
 

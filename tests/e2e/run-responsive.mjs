@@ -32,9 +32,17 @@ const GROUPS = {
     { name: "not-found", path: "/qa-missing-page" },
   ],
   dialogs: [
-    { name: "room-create", path: "/?dialog=room&game=bida&tab=create" },
-    { name: "room-join", path: "/?dialog=room&game=bida&tab=join" },
-    { name: "search", path: "/?dialog=search" },
+    {
+      name: "room-create",
+      path: "/?dialog=room&game=bida&tab=create",
+      isDialog: true,
+    },
+    {
+      name: "room-join",
+      path: "/?dialog=room&game=bida&tab=join",
+      isDialog: true,
+    },
+    { name: "search", path: "/?dialog=search", isDialog: true },
   ],
   board: [play("caro"), play("chess"), play("xiangqi")],
   board2: [play("animal-chess"), play("bida"), play("werewolf")],
@@ -99,7 +107,7 @@ function describeCell(layout) {
   if (!layout) return "not run";
   const problems = [];
   if (layout.overflowX > 1) problems.push(`overflow ${layout.overflowX}px`);
-  for (const part of ["scoreboard", "board"]) {
+  for (const part of ["scoreboard", "board", "dialog"]) {
     const hidden = layout[part]?.hidden;
     if (hidden && (hidden.x > 1 || hidden.y > 1)) {
       problems.push(`${part} cut ${Math.max(hidden.x, hidden.y)}px`);

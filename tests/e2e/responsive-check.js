@@ -71,6 +71,22 @@ function measureLayout() {
     };
   };
 
+  /* Dialogs carry no role, so the portal markup is the only way to find one. */
+  const dialogElement = [
+    ...document.querySelectorAll(
+      "body > div.fixed.inset-0 > div.absolute > div.pointer-events-auto",
+    ),
+  ].at(-1)?.firstElementChild;
+  const dialog = summarize(dialogElement);
+  if (dialog) {
+    const box = toBox(dialogElement);
+    dialog.hidden.x = Math.round(
+      Math.max(0, -box.left, box.right - window.innerWidth),
+    );
+    dialog.hidden.y = Math.round(
+      Math.max(0, -box.top, box.bottom - window.innerHeight),
+    );
+  }
   const boardElement = document.querySelector("[data-game-type]");
   const board = summarize(boardElement);
   const scoreboard = summarize(boardElement?.previousElementSibling);
@@ -84,7 +100,9 @@ function measureLayout() {
     ...document.querySelectorAll(
       "button, a[href], input, select, textarea, [role='button']",
     ),
-  ].filter(isRendered);
+  ]
+    .filter(isRendered)
+    .filter((element) => !dialog || dialogElement.contains(element));
   const isBoardCell = (element) => boardElement?.contains(element) ?? false;
   const smallestSide = (element) => {
     const box = toBox(element);
@@ -105,6 +123,7 @@ function measureLayout() {
     overflowX: Math.max(0, root.scrollWidth - root.clientWidth),
     scrollY: Math.max(0, root.scrollHeight - window.innerHeight),
     board,
+    dialog,
     scoreboard,
     fitsWithoutScroll:
       parts.length === 0
@@ -169,7 +188,22 @@ async function load(target) {
   await tab.goto(url, { waitUntil: "domcontentloaded" });
   await tab.waitForSelector("button, main", { timeout: 15_000 });
   await sleep(500);
+  if (target.isDialog) {
+    /* A fresh load ignores the dialog in the address; going back in history does not. */
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      await tab.evaluate(() =>
+        window.dispatchEvent(new PopStateEvent("popstate")),
+      );
+      await sleep(1000);
+      if ((await tab.evaluate(measureLayout)).dialog) break;
+    }
+    /* The opening spring is not a CSS animation, so settle() cannot see it. */
+    await sleep(800);
+  }
   await settle();
+  if (target.isDialog && !(await tab.evaluate(measureLayout)).dialog) {
+    throw new Error("The dialog did not open");
+  }
 }
 
 const results = [];
@@ -234,9 +268,10 @@ try {
       await recordConsole();
 
       await load(target);
+      const freshLayout = await tab.evaluate(measureLayout);
       currentPage.freshLoadMatches =
-        JSON.stringify(lastLayout) ===
-        JSON.stringify(await tab.evaluate(measureLayout));
+        JSON.stringify(lastLayout) === JSON.stringify(freshLayout);
+      if (!currentPage.freshLoadMatches) currentPage.freshLayout = freshLayout;
       await recordConsole();
     } catch (error) {
       currentPage.error = String(error?.message ?? error);
