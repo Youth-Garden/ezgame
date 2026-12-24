@@ -171,6 +171,7 @@ export enum MatchActionType {
   PLACE_CUE_BALL = "PLACE_CUE_BALL",
   SHOOT = "SHOOT",
   SHOT_SETTLED = "SHOT_SETTLED",
+  SHOT_VOIDED = "SHOT_VOIDED",
   CHOOSE_GROUP = "CHOOSE_GROUP",
   BREAK_DECISION = "BREAK_DECISION",
   TIME_EXPIRED = "TIME_EXPIRED",
@@ -194,6 +195,11 @@ export type MatchAction =
       calledPocket?: PocketId | null;
     } & ShotInput)
   | { type: MatchActionType.SHOT_SETTLED; shotId: number; report: ShotReport }
+  /**
+   * The shot could not be settled (AC-86): the table, turn and phase go back
+   * to what they were when it was fired.
+   */
+  | { type: MatchActionType.SHOT_VOIDED; shotId: number }
   | { type: MatchActionType.CHOOSE_GROUP; seat: SeatRole; group: BallGroup }
   | {
       type: MatchActionType.BREAK_DECISION;
