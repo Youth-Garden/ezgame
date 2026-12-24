@@ -15,6 +15,7 @@ import {
   TABLE_HEIGHT,
   TABLE_WIDTH,
 } from "../utils/bida-physics";
+import { screenToTable } from "../utils/bida-view-transform";
 
 export interface UseBidaCueInteractionParams {
   containerRef: RefObject<HTMLDivElement | null>;
@@ -133,8 +134,10 @@ export function useBidaCueInteraction({
         onPlaceCueBall
       ) {
         const rect = container.getBoundingClientRect();
-        const pointerX = (clientX - rect.left) * (TABLE_WIDTH / rect.width);
-        const pointerY = (clientY - rect.top) * (TABLE_HEIGHT / rect.height);
+        const { x: pointerX, y: pointerY } = screenToTable(
+          { x: clientX - rect.left, y: clientY - rect.top },
+          rect,
+        );
         const distanceToCue = Math.hypot(
           pointerX - cueBall.x,
           pointerY - cueBall.y,
@@ -194,13 +197,11 @@ export function useBidaCueInteraction({
       const rect = container.getBoundingClientRect();
 
       if (!isDraggingRef.current) {
-        const pointerX = clientX - rect.left;
-        const pointerY = clientY - rect.top;
-        const scaleX = TABLE_WIDTH / rect.width;
-        const scaleY = TABLE_HEIGHT / rect.height;
-        const deltaX = pointerX - cueBall.x / scaleX;
-        const deltaY = pointerY - cueBall.y / scaleY;
-        setCueAngle(Math.atan2(deltaY, deltaX));
+        const pointer = screenToTable(
+          { x: clientX - rect.left, y: clientY - rect.top },
+          rect,
+        );
+        setCueAngle(Math.atan2(pointer.y - cueBall.y, pointer.x - cueBall.x));
       } else {
         const deltaX = clientX - dragStartPosRef.current.x;
         const deltaY = clientY - dragStartPosRef.current.y;

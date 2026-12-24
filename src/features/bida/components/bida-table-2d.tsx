@@ -16,6 +16,9 @@ import { computeAimGuides } from "../utils/bida-aim";
 import {
   VIEW_WIDTH,
   VIEW_HEIGHT,
+  getViewMatrix,
+} from "../utils/bida-view-transform";
+import {
   TABLE_BLEED,
   createTableCanvas,
   drawAimGuides,
@@ -296,13 +299,12 @@ export function BidaTable2D({
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssWidth, cssHeight);
-      const scale = state.isVertical
-        ? Math.min(cssWidth / VIEW_HEIGHT, cssHeight / VIEW_WIDTH)
-        : Math.min(cssWidth / VIEW_WIDTH, cssHeight / VIEW_HEIGHT);
-      ctx.translate(cssWidth / 2, cssHeight / 2);
-      ctx.scale(scale, scale);
-      if (state.isVertical) ctx.rotate(Math.PI / 2);
-      ctx.translate(-VIEW_WIDTH / 2, -VIEW_HEIGHT / 2);
+      ctx.transform(
+        ...getViewMatrix(
+          { width: cssWidth, height: cssHeight },
+          state.isVertical,
+        ),
+      );
 
       ctx.drawImage(
         tableCanvas,

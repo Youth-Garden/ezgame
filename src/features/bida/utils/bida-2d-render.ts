@@ -7,17 +7,16 @@ import {
   TABLE_HEIGHT,
   TABLE_WIDTH,
 } from "./bida-physics";
+import {
+  PLAY_OFFSET_X,
+  PLAY_OFFSET_Y,
+  VIEW_HEIGHT,
+  VIEW_WIDTH,
+} from "./bida-view-transform";
 
-// View coordinates match the old 3D camera framing: the table's visual outer
-// frame (~930x530) fills the viewport, the 840x440 play area sits centered
-// inside it with a 50-unit margin on every side.
-export const VIEW_WIDTH = 940;
-export const VIEW_HEIGHT = 540;
 // Wood bleed around the table: the offscreen canvas is bigger than the view
 // so wood fills the container's letterbox bars instead of black.
 export const TABLE_BLEED = 200;
-const PLAY_OFFSET_X = (VIEW_WIDTH - TABLE_WIDTH) / 2;
-const PLAY_OFFSET_Y = (VIEW_HEIGHT - TABLE_HEIGHT) / 2;
 
 const CUE_LENGTH = 480;
 const GRIP_START = 360;
