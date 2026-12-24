@@ -23,8 +23,8 @@ import {
   releaseKeyCharge,
   releasePowerBar,
   releaseTable,
-  setKeyCharge,
   startKeyCharge,
+  tickKeyCharge,
   type CueInputContext,
   type CueInputResult,
   type CuePointer,
@@ -88,7 +88,6 @@ export function useBidaCueInteraction({
   // Several pointer events can arrive before React renders, so handlers read
   // and write the ref; the state copy only drives rendering.
   const inputRef = useRef(INITIAL_CUE_INPUT);
-  const spaceChargeIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const context: CueInputContext = { balls, cueBall, canPlay, turnState };
 
@@ -108,10 +107,6 @@ export function useBidaCueInteraction({
   };
 
   const cancelShot = useCallback(() => {
-    if (spaceChargeIntervalRef.current) {
-      clearInterval(spaceChargeIntervalRef.current);
-      spaceChargeIntervalRef.current = null;
-    }
     inputRef.current = cancelCueInput(inputRef.current);
     setInput(inputRef.current);
   }, []);
@@ -125,26 +120,42 @@ export function useBidaCueInteraction({
     };
   }, [canPlay, cancelShot]);
 
+  // The key listeners live as long as the page and read the latest render
+  // through this ref: the turn clock re-renders every frame, and re-attaching
+  // them each time used to kill the charge.
+  const latestRef = useRef({ apply, context });
   useEffect(() => {
-    const chargeContext = { balls, cueBall, canPlay, turnState };
+    latestRef.current = { apply, context };
+  });
+
+  useEffect(() => {
+    let frameId = 0;
+    const tick = () => {
+      if (inputRef.current.mode !== CueInputMode.KEY_CHARGING) return;
+      latestRef.current.apply({
+        state: tickKeyCharge(inputRef.current, performance.now()),
+      });
+      frameId = requestAnimationFrame(tick);
+    };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         cancelShot();
         return;
       }
-      if (event.code !== "Space" || !canPlay) return;
+      const { apply: applyInput, context: latestContext } = latestRef.current;
+      if (event.code !== "Space" || !latestContext.canPlay) return;
       event.preventDefault();
-      if (inputRef.current.mode !== CueInputMode.IDLE) return;
-      inputRef.current = startKeyCharge(inputRef.current, chargeContext);
-      setInput(inputRef.current);
-      spaceChargeIntervalRef.current = setInterval(() => {
-        inputRef.current = setKeyCharge(
+      // Auto-repeat after a cancel must not start a new charge.
+      if (event.repeat || inputRef.current.mode !== CueInputMode.IDLE) return;
+      applyInput({
+        state: startKeyCharge(
           inputRef.current,
-          inputRef.current.power + 2,
-        );
-        setInput(inputRef.current);
-      }, 16);
+          performance.now(),
+          latestContext,
+        ),
+      });
+      frameId = requestAnimationFrame(tick);
     };
 
     const handleKeyUp = (event: KeyboardEvent) => {
@@ -155,34 +166,20 @@ export function useBidaCueInteraction({
         return;
       }
       event.preventDefault();
-      const { state, effect } = releaseKeyCharge(
-        inputRef.current,
-        chargeContext,
+      const { apply: applyInput, context: latestContext } = latestRef.current;
+      applyInput(
+        releaseKeyCharge(inputRef.current, performance.now(), latestContext),
       );
-      cancelShot();
-      inputRef.current = state;
-      setInput(state);
-      if (effect?.type === CueInputEffectType.SHOOT) {
-        onFireShot(
-          effect.angle,
-          effect.power,
-          effect.english.x,
-          effect.english.y,
-        );
-      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
-
     return () => {
+      cancelAnimationFrame(frameId);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
-      if (spaceChargeIntervalRef.current) {
-        clearInterval(spaceChargeIntervalRef.current);
-      }
     };
-  }, [balls, cueBall, canPlay, turnState, onFireShot, cancelShot]);
+  }, [cancelShot]);
 
   const tableHandlers = {
     onContextMenu: (event: MouseEvent<HTMLElement>) => {

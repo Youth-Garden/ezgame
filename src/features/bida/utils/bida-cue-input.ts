@@ -39,6 +39,7 @@ export interface CueInputState {
   pressPoint: Point | null;
   pressRatio: number;
   hasMoved: boolean;
+  chargeStartedAt: number;
 }
 
 export interface CueInputContext {
@@ -64,6 +65,8 @@ export const MIN_SHOT_POWER = 2;
 export const FINE_AIM_STEP_DEGREES = 0.25;
 /** Pull-back for full power, in table units (120 px on the 720 px table). */
 export const FULL_POWER_PULL = 157;
+/** Holding Space this long gives full power. */
+const FULL_CHARGE_MS = 800;
 /** A touch that travels less than this is a tap, in table units. */
 const TAP_SLOP = 12;
 /** A press on the power bar only arms after this share of its length. */
@@ -80,6 +83,7 @@ export const INITIAL_CUE_INPUT: CueInputState = {
   pressPoint: null,
   pressRatio: 0,
   hasMoved: false,
+  chargeStartedAt: 0,
 };
 
 const distanceBetween = (from: Point, to: Point) =>
@@ -303,8 +307,10 @@ export function nudgeAim(
   };
 }
 
+/** Times are in milliseconds from any one monotonic clock. */
 export function startKeyCharge(
   state: CueInputState,
+  now: number,
   context: CueInputContext,
 ): CueInputState {
   if (
@@ -314,21 +320,32 @@ export function startKeyCharge(
   ) {
     return state;
   }
-  return { ...state, mode: CueInputMode.KEY_CHARGING, power: 0 };
+  return {
+    ...state,
+    mode: CueInputMode.KEY_CHARGING,
+    power: 0,
+    chargeStartedAt: now,
+  };
 }
 
-export function setKeyCharge(
+/**
+ * Power follows the time the key was held, so a missed or late tick changes
+ * only what is shown, never the shot.
+ */
+export function tickKeyCharge(
   state: CueInputState,
-  power: number,
+  now: number,
 ): CueInputState {
   if (state.mode !== CueInputMode.KEY_CHARGING) return state;
-  return { ...state, power: clampPower(power) };
+  const heldMs = now - state.chargeStartedAt;
+  return { ...state, power: clampPower((heldMs / FULL_CHARGE_MS) * 100) };
 }
 
 export function releaseKeyCharge(
   state: CueInputState,
+  now: number,
   context: CueInputContext,
 ): CueInputResult {
   if (state.mode !== CueInputMode.KEY_CHARGING) return { state };
-  return releaseShot(state, context);
+  return releaseShot(tickKeyCharge(state, now), context);
 }

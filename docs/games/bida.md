@@ -41,7 +41,7 @@ Input is a pure state machine (`utils/bida-cue-input.ts`) fed by pointer events 
 - **Touch and pen**: drag on the table to aim, tap to aim at that point. With ball in hand, a tap on a free spot places the cue ball. The table never shoots by touch.
 - **Power bar** (any pointer): power is the position along the bar. Release shoots, returning to the start cancels, and a tap without a drag does nothing.
 - **Fine adjustment**: two buttons turn the aim by 0.25 degrees.
-- **Keyboard**: hold Space to charge, release to shoot.
+- **Keyboard**: hold Space to charge (full power after 0.8 s), release to shoot.
 - **Spin**: chosen in a dialog, used by the next shot only, then back to the centre.
 - **Cancel**: Escape, right click, a second finger, a cancelled pointer, losing window focus or losing the turn. A cancelled shot keeps the aim and the spin.
 - **Orientation**: upright phones start with the table rotated 90 degrees and suggest turning the phone. The orientation button overrides this. On landscape phones the controls stand beside the table.

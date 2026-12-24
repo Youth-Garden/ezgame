@@ -13,8 +13,10 @@ import {
   nudgeAim,
   pressPowerBar,
   pressTable,
+  releaseKeyCharge,
   releasePowerBar,
   releaseTable,
+  startKeyCharge,
   type CueInputContext,
   type CueInputState,
   type CuePointer,
@@ -147,6 +149,24 @@ describe("spin (AC-42)", () => {
 
   it("survives a cancelled shot", () => {
     expect(shootWithPowerBar(spun, 0).state.english).toEqual(spun.english);
+  });
+});
+
+describe("Space charge (AC-40)", () => {
+  const chargeFor = (milliseconds: number) =>
+    releaseKeyCharge(
+      startKeyCharge(INITIAL_CUE_INPUT, 1000, context),
+      1000 + milliseconds,
+      context,
+    ).effect;
+
+  it("depends on how long the key is held, not on renders in between", () => {
+    expect(chargeFor(400)).toMatchObject({ power: 50 });
+    expect(chargeFor(5000)).toMatchObject({ power: 100 });
+  });
+
+  it("a quick press does not shoot", () => {
+    expect(chargeFor(10)).toBeUndefined();
   });
 });
 
