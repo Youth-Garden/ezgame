@@ -105,8 +105,12 @@ function describeCell(layout) {
       problems.push(`${part} cut ${Math.max(hidden.x, hidden.y)}px`);
     }
   }
-  if (layout.fitsWithoutScroll === false && problems.length === 0) {
-    problems.push("needs scroll");
+  const bottom = Math.max(
+    layout.scoreboard?.bottom ?? 0,
+    layout.board?.bottom ?? 0,
+  );
+  if (bottom > layout.viewport.height + 1) {
+    problems.push(`${bottom - layout.viewport.height}px below the screen`);
   }
   problems.push(`${layout.smallControls}/${layout.controls} small`);
   if (layout.smallestCell !== null)

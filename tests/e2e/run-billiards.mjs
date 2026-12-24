@@ -13,11 +13,13 @@ const GROUPS = {
     { width: 1366, height: 768, checks: ["mouse", "last-ball", "refresh"] },
     { width: 1366, height: 768, isRotated: true, checks: ["mouse"] },
   ],
+  pair: [],
   phone: [
     { width: 844, height: 390, checks: ["mouse", "touch"] },
     { width: 390, height: 844, isRotated: true, checks: ["mouse", "touch"] },
   ],
 };
+const SCRIPTS = { pair: "billiards-two-clients.js" };
 const [groupName, ...flags] = process.argv.slice(2);
 const option = (name, fallback) =>
   flags.find((flag) => flag.startsWith(`--${name}=`))?.slice(name.length + 3) ??
@@ -36,7 +38,7 @@ const directory = mkdtempSync(join(tmpdir(), "ezgame-billiards-"));
 const scriptPath = join(directory, "script.js");
 writeFileSync(
   scriptPath,
-  `const CHECK = ${JSON.stringify(check)};\n${readFileSync(join(import.meta.dir, "billiards-input-check.js"), "utf8")}`,
+  `const CHECK = ${JSON.stringify(check)};\n${readFileSync(join(import.meta.dir, SCRIPTS[groupName] ?? "billiards-input-check.js"), "utf8")}`,
 );
 const run = spawnSync(
   "aside",
