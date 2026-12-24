@@ -26,26 +26,33 @@ The goal is done when every item in sections 3 to 7 is done, one full match of e
 
 ## 3. P0: foundation
 
-Items are `Todo` unless listed here. **In progress:** QA-01 and QA-02 (QA), BIDA-00 (GAME).
+Spec for FND-03, FND-02 and FND-05: `foundation/spec.md`.
+
+| Status | Items |
+|---|---|
+| In progress, as last reported by the Lead | QA-01, QA-02 (QA); BIDA-00 (GAME) |
+| Ready to build, waiting for free RAM | FND-03 (FE) |
+| Spec ready, waiting for the item before it | FND-02 (after FND-03), FND-05 (after FND-02) |
+| Todo | Everything else |
 
 | ID | Work | Role | Depends on | Parallel with |
 |---|---|---|---|---|
 | QA-01 | Baseline: install, lint, type check, tests, build in the team copy, one heavy command at a time. Record existing failures separately from later regressions. | QA | - | FND-01, BIDA-01 |
 | QA-02 | Billiards `test-plan.md` from the spec, before UI work is finished | QA | spec | all |
 | FND-01 | Test harness: `test`, `test:sim`, `typecheck` scripts; type-check test files; seeded RNG; generic bot-versus-bot runner that enforces a turn limit and saves failing seeds to `tests/seeds/` | GAME | - | QA-01, FND-03 |
-| FND-02 | Local realtime transport with BroadcastChannel, including presence, used when Supabase is not configured. Makes two-tab play and testing possible without a service, as README promises | FE | - | FND-01, BIDA-01 |
-| FND-03 | Responsive shell: scoreboard in normal flow, board bounded by width and height, `dvh`, safe areas, landscape layout, 44 px targets | UI spec, FE | - | FND-01, BIDA-01 |
+| FND-02 | Local realtime transport with BroadcastChannel, including presence, used when Supabase is not configured. Makes two-tab play and testing possible without a service, as README promises. AC: FND-AC-17 to 34 | FE | FND-03 | FND-01, BIDA-01 |
+| FND-03 | Responsive shell: scoreboard in normal flow, board bounded by width and height, `dvh`, safe areas, landscape layout, 44 px targets. AC: FND-AC-01 to 16 | UI, FE | - | FND-01, BIDA-01 |
 | FND-04 | Aside scripts for the responsive matrix and an FPS probe, stored in `tests/e2e/` | QA | FND-03 | BIDA-02 |
-| FND-05 | Shared match flow: start payload in the auto-start path, room options reach the game and meaningless ones are hidden (table below), two-player capacity, surrender and rematch handled once, host-side validation of remote events, timeout agreed by both clients | FE | FND-02 | BIDA items |
+| FND-05 | Shared match flow: start payload in the auto-start path, room options reach the game and meaningless ones are hidden (table below), two-player capacity, surrender and rematch handled once, host-side validation of remote events, timeout agreed by both clients. AC: FND-AC-35 to 62 | FE | FND-02 | BIDA items |
 
-FND-02, FND-03 and FND-05 all touch shared files. One FE agent does them in that order, or they use separate worktrees.
+FND-02, FND-03 and FND-05 all touch shared files. One FE agent does them in the order FND-03, FND-02, FND-05. Their billiards parts wait for BIDA-00 and are done in BIDA-03, BIDA-04 and BIDA-07.
 
 Room options per game:
 
 | Game | Turn time | Timeout means defeat | Board size |
 |---|---|---|---|
 | Caro | Connect | Connect | Connect (12, 15) |
-| Billiards | Connect | Hide: a timeout is a foul | Hide |
+| Billiards | Connect in BIDA-04; hidden until then | Hide: a timeout is a foul | Hide |
 | Xiangqi, Chess, Animal Chess | Connect | Hide: always defeat | Hide |
 | Word Duel | Connect | Hide: a timeout costs a life | Hide |
 | Word Grid | Connect | Hide: a timeout passes the turn | Hide |
@@ -63,7 +70,7 @@ Spec: `billiards/spec.md`. Contract: `billiards/api-contract.md`.
 | BIDA-01 | Pure match state machine and complete rules | 01-23 | GAME | BIDA-00 | FND-03, FND-02 |
 | BIDA-02 | Engine additions: contact report, jaws, frozen balls, spin snapshot, property and hand-calculated tests | 24-35 | GAME | BIDA-01 types | BIDA-03 |
 | BIDA-03 | Controls on top of the BIDA-00 input fix: power control, fine adjust, spin, keyboard, cancel cases | 36-45, 83 | UI, FE | BIDA-00, FND-03 | BIDA-01, BIDA-02 |
-| BIDA-04 | Connect the page to the state machine: shot runner, `GAME_OVER`, hidden tab, double release | 23, 46-47 | FE | BIDA-01 | BIDA-02 |
+| BIDA-04 | Connect the page to the state machine: shot runner, `GAME_OVER`, hidden tab, double release. Move billiards to the shared match flow and turn time, then delete the legacy flow | 23, 46-47 | FE | BIDA-01, FND-05 | BIDA-02 |
 | BIDA-05 | Lobby mode choice, setup, solo and shared-device page, resume | 48-52, 84 | UI, FE | BIDA-01, BIDA-04 | BIDA-06 |
 | BIDA-06 | Bot with three levels, seeded; bot-versus-bot runs | 53-59 | GAME | BIDA-01, BIDA-02, FND-01 | BIDA-05 |
 | BIDA-07 | Visual polish, sound by impact, responsive, performance | 60-73 | UI, FE | BIDA-03, BIDA-04 | BIDA-08 |
@@ -84,7 +91,7 @@ Each needs a short spec before it starts. WORD items start only after billiards 
 | CHESS-01 | Chess: restore turn and history, agreed timeout | D-05, D-06, D-08 | FE | FND-05 |
 | ANIMAL-01 | Animal Chess: same, plus no-move and draw rules | D-05, D-06, D-08, D-09 | GAME, FE | FND-05 |
 | XIANGQI-01 | Xiangqi: resync, remote validation, repetition rule | D-07, D-09 | GAME, FE | FND-05 |
-| CARO-01 | Caro: board size, remote validation, draw display | D-09, D-10, D-11 | FE | FND-05 |
+| CARO-01 | Caro: remote validation, draw display, confirm-tap for small cells. Board size is connected in FND-05 | D-09, D-10, D-11 | FE | FND-05 |
 | WOLF-01 | Werewolf: play-test, responsive, docs match 6-16 players, no event payloads in production logs | - | QA, FE | FND-03 |
 | BOT-01 | Solo and shared-device mode for Caro, Chess, Xiangqi, Animal Chess using the billiards entry pattern | - | GAME, FE | BIDA-05, the game's own fix |
 
@@ -131,6 +138,6 @@ Solo, shared-device, rules, simulation and responsive work need no variable.
 
 1. **QA: QA-01**, then QA-02 (in progress). Later results are measured against this baseline.
 2. **GAME: BIDA-00** (in progress), then BIDA-01 and FND-01. BIDA-00 touches the input hook, table component and frame loop, so FE stays out of `src/features/bida/` until it is merged.
-3. **FE with UI: FND-03**, then FND-02 and FND-05, all in `src/shared/` and the lobby.
+3. **FE with UI: FND-03**, then FND-02 and FND-05, following `foundation/spec.md`. They touch `src/shared/`, the lobby and the other game pages, but not `src/features/bida/`.
 
 These run in parallel without editing the same files. GAME owns `package.json` in this round.

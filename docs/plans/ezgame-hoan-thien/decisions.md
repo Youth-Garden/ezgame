@@ -159,3 +159,33 @@ Reverse: tell the Lead which project rule should win.
 - Chosen: Word Duel, Word Grid and Vocab Blitz are finished after billiards.
 - Why: billiards is the owner's stated priority.
 - Reverse: move the WORD items up; they depend only on FND-05.
+
+### D-21 Board cells and the 44 px rule
+
+- Chosen: controls are at least 44 px on touch screens; board cells and letter keys are exempt and have their own minimums.
+- Why: a 15-column Caro board on a 360 px phone allows about 21 px per cell.
+- Reverse: add zoom, or offer only 12x12 on phones.
+
+### D-22 No fallback from Supabase to the local transport
+
+- Chosen: the transport is chosen once from configuration. A Supabase failure retries and is shown to the player.
+- Why: falling back could put two players in separate rooms with the same code.
+- Reverse: change the selection function.
+
+### D-23 The host decides timeouts and disputed results
+
+- Chosen: in the seven non-billiards two-player games, the host rules on timeouts, and its result wins if the clients disagree.
+- Why: two independent clocks cannot always agree, and there is no server for these games. A modified host can still cheat.
+- Reverse: move the ruling to a server, as billiards does in BIDA-08.
+
+### D-24 A full room
+
+- Chosen: a third visitor sees that the room is full. Watching is added only for billiards.
+- Why: the play pages have no spectator view, and today a third visitor can disturb the match.
+- Reverse: show the board read-only for visitors without a seat.
+
+### D-25 Legacy match flow for billiards
+
+- Chosen: the shared hook keeps its old behaviour by default until billiards moves in BIDA-04.
+- Why: FE must stay out of `src/features/bida/` while GAME works there.
+- Reverse: not needed; the old flow is deleted in BIDA-04.
