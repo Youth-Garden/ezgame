@@ -3,6 +3,7 @@ import {
   BALL_RADIUS,
   CUSHION_HEIGHT,
   CUSHION_WIDTH,
+  PLAY_AREA,
   POCKETS,
   TABLE_HEIGHT,
   TABLE_WIDTH,
@@ -387,40 +388,58 @@ export function createBidaSimulation(initialBalls: BidaBall[]): BidaSimulation {
   };
 }
 
-export function respawnCueBall(balls: BidaBall[]): BidaBall[] {
-  const headStringX = TABLE_WIDTH * 0.25;
-  const centerY = TABLE_HEIGHT / 2;
-
-  return balls.map((b) => {
-    if (b.type === BidaBallType.CUE) {
-      return {
-        ...b,
-        x: headStringX,
-        y: centerY,
-        vx: 0,
-        vy: 0,
-        isPocketed: false,
-      };
-    }
-    return b;
+/**
+ * Nearest free position to the spot on the long axis: toward the foot cushion
+ * first, then toward the head. Only the spot itself and the points touching
+ * another ball can be nearest, so those are the only candidates.
+ */
+function findFreeSpotX(balls: BidaBall[], ballId: number, spotX: number) {
+  const axisY = TABLE_HEIGHT / 2;
+  const clearance = BALL_RADIUS * 2 + 0.1;
+  const others = balls.filter((ball) => ball.id !== ballId && !ball.isPocketed);
+  const candidates = [spotX];
+  others.forEach((ball) => {
+    const offsetY = Math.abs(ball.y - axisY);
+    if (offsetY >= clearance) return;
+    const offsetX = Math.sqrt(clearance ** 2 - offsetY ** 2);
+    candidates.push(ball.x + offsetX, ball.x - offsetX);
   });
+  const free = candidates.filter(
+    (x) =>
+      x >= PLAY_AREA.left + BALL_RADIUS &&
+      x <= PLAY_AREA.right - BALL_RADIUS &&
+      others.every(
+        (ball) => Math.hypot(ball.x - x, ball.y - axisY) >= clearance - 1e-6,
+      ),
+  );
+  const towardFoot = free.filter((x) => x >= spotX);
+  if (towardFoot.length > 0) return Math.min(...towardFoot);
+  return free.length > 0 ? Math.max(...free) : spotX;
+}
+
+function respotBall(
+  balls: BidaBall[],
+  type: BidaBallType,
+  spotX: number,
+): BidaBall[] {
+  return balls.map((ball) =>
+    ball.type === type
+      ? {
+          ...ball,
+          x: findFreeSpotX(balls, ball.id, spotX),
+          y: TABLE_HEIGHT / 2,
+          vx: 0,
+          vy: 0,
+          isPocketed: false,
+        }
+      : ball,
+  );
+}
+
+export function respawnCueBall(balls: BidaBall[]): BidaBall[] {
+  return respotBall(balls, BidaBallType.CUE, TABLE_WIDTH * 0.25);
 }
 
 export function respotEightBall(balls: BidaBall[]): BidaBall[] {
-  const footSpotX = TABLE_WIDTH * 0.68;
-  const footSpotY = TABLE_HEIGHT / 2;
-
-  return balls.map((b) => {
-    if (b.type === BidaBallType.EIGHT_BALL) {
-      return {
-        ...b,
-        x: footSpotX,
-        y: footSpotY,
-        vx: 0,
-        vy: 0,
-        isPocketed: false,
-      };
-    }
-    return b;
-  });
+  return respotBall(balls, BidaBallType.EIGHT_BALL, TABLE_WIDTH * 0.68);
 }
