@@ -184,7 +184,7 @@ export function createPoolSimulation(
     const { ux, uy } = slipOf(b);
     const slip = Math.hypot(ux, uy);
     // Slip removed per substep while sliding is (7/2) * SLIDING_DECEL * dt;
-    // below that remainder we snap straight to pure rolling.
+    // below that remainder the last of the slide ends within this substep.
     if (slip > C.SLIDING_DECEL * dt * 3.5) {
       // Both the friction force and its torque act along the UNIT slip
       // direction; using the raw slip vector here would over-torque the
@@ -201,6 +201,10 @@ export function createPoolSimulation(
       b.wy += uxu * k;
     } else {
       // Pure rolling: spin follows velocity, constant rolling deceleration.
+      // The slip that is left costs the centre 2/7 of it. Setting the spin
+      // without that would add energy (AC-26).
+      b.vx -= (2 / 7) * ux;
+      b.vy -= (2 / 7) * uy;
       const speed = Math.hypot(b.vx, b.vy);
       if (speed <= C.STOP_SPEED) {
         b.vx = 0;

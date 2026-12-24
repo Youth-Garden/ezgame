@@ -462,6 +462,8 @@ function integrateCueBallPath(
       curSpinX += -unitY * torqueStep;
       curSpinY += unitX * torqueStep;
     } else {
+      curVelX -= (2 / 7) * slipX;
+      curVelY -= (2 / 7) * slipY;
       const speed = Math.hypot(curVelX, curVelY);
       if (speed <= PHYSICS.STOP_SPEED) break;
       const newSpeed = Math.max(0, speed - PHYSICS.ROLLING_DECEL * dt);
