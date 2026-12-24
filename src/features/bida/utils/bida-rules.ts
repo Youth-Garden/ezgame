@@ -50,6 +50,13 @@ export function evaluate8BallShot(params: {
 
   const myGroup = assignedGroups[activePlayer];
   const isTableOpen = myGroup === null;
+  // Legal targets are judged from the table before the shot: currentBalls
+  // already has this shot's balls down, so they are counted back in.
+  const groupBallsBeforeShot = currentBalls.filter(
+    (ball) =>
+      ball.type === myGroup &&
+      (!ball.isPocketed || pocketedIds.includes(ball.id)),
+  ).length;
 
   // 1. Cue Ball Scratch
   if (cueScratch) {
@@ -105,16 +112,9 @@ export function evaluate8BallShot(params: {
 
   // 3. Normal Shot: Check 8-Ball Pocketed
   if (eightBallPocketed) {
-    const remainingMyTargets = isTableOpen
-      ? 7
-      : settledBalls.filter((b) => b.type === myGroup && !b.isPocketed).length;
+    const hadGroupBallsLeft = isTableOpen || groupBallsBeforeShot > 0;
 
-    if (
-      !isTableOpen &&
-      remainingMyTargets === 0 &&
-      !cueScratch &&
-      firstContact === 8
-    ) {
+    if (!hadGroupBallsLeft && !cueScratch && firstContact === 8) {
       // Clean legitimate win!
       winner =
         activePlayer === PlayerRole.HOST ? GameWinner.HOST : GameWinner.GUEST;
@@ -124,7 +124,7 @@ export function evaluate8BallShot(params: {
         activePlayer === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       foulMessage = cueScratch
         ? "Foul: 8-ball pocketed with cue ball scratch! Opponent wins."
-        : remainingMyTargets > 0
+        : hadGroupBallsLeft
           ? "Foul: 8-ball pocketed before clearing all object balls! Opponent wins."
           : "Foul: Illegal contact on 8-ball! Opponent wins.";
     }
@@ -146,11 +146,8 @@ export function evaluate8BallShot(params: {
     } else if (!isTableOpen) {
       const firstBall = settledBalls.find((b) => b.id === firstContact);
       if (firstBall) {
-        const remainingMine = settledBalls.filter(
-          (b) => b.type === myGroup && !b.isPocketed,
-        ).length;
         const legalType =
-          remainingMine === 0 ? BidaBallType.EIGHT_BALL : myGroup;
+          groupBallsBeforeShot === 0 ? BidaBallType.EIGHT_BALL : myGroup;
         if (firstBall.type !== legalType) {
           foulMessage = `Foul: Hit opponent's ball (#${firstContact}) first!`;
           shouldSwitchTurn = true;

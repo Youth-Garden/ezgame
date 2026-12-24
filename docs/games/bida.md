@@ -17,13 +17,13 @@
 2. **Continuing Turn**: As long as a player legally pockets a ball belonging to their assigned group, their turn continues.
 3. **Fouls (Lỗi bi cái / Scratch)**:
    - Pocketing the cue ball (scratch).
-   - Failing to hit a legal ball first.
+   - Failing to hit a legal ball first. The legal target is judged from the table before the shot: a player who still had a group ball must hit that group first, so pocketing the last group ball is legal and keeps the turn.
    - Failing to drive any ball to a rail after contact.
    - Consequence: Turn ends, opponent receives Ball-in-Hand (can place the cue ball anywhere on the table).
 4. **Win Condition**:
    - Clearing all 7 object balls of assigned group, followed by legally pocketing the 8-ball in any pocket.
 5. **Loss Conditions**:
-   - Pocketing the 8-ball prematurely while own group balls remain on the table.
+   - Pocketing the 8-ball while own group balls were still on the table before the shot, including on the same shot as the last group ball.
    - Scratching the cue ball while pocketing the 8-ball on the same shot.
    - Knocking the 8-ball off the table.
 

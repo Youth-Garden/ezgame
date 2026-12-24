@@ -11,7 +11,7 @@ function createMockBalls(): BidaBall[] {
     x: 200,
     y: 300,
     isPocketed: false,
-    type: BidaBallType.CUE_BALL,
+    type: BidaBallType.CUE,
   });
   // Solids 1-7
   for (let i = 1; i <= 7; i++) {
@@ -142,5 +142,71 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
     // Player X wins
     expect(result.winner).toBe(GameWinner.HOST);
     expect(result.foulMessage).toBeNull();
+  });
+});
+
+describe("Last ball of the group (AC-11, AC-20)", () => {
+  const groups = {
+    [PlayerRole.HOST]: BidaBallType.SOLIDS,
+    [PlayerRole.GUEST]: BidaBallType.STRIPES,
+  };
+
+  /** Table after the shot: only the listed solids are still up. */
+  function ballsWithSolidsLeft(solidsLeft: number[]): BidaBall[] {
+    return createMockBalls().map((ball) =>
+      ball.type === BidaBallType.SOLIDS && !solidsLeft.includes(ball.id)
+        ? { ...ball, isPocketed: true }
+        : ball,
+    );
+  }
+
+  function shoot(
+    currentBalls: BidaBall[],
+    pocketedIds: number[],
+    firstContactBallId: number,
+  ) {
+    return evaluate8BallShot({
+      isBreakShot: false,
+      activePlayer: PlayerRole.HOST,
+      assignedGroups: groups,
+      currentBalls,
+      stepResult: {
+        pocketedIds,
+        firstContactBallId,
+        cushionHitAfterContact: true,
+        hasCollisions: false,
+        isStillMoving: false,
+      },
+    });
+  }
+
+  it("pocketing the last ball of the group is legal and keeps the turn", () => {
+    const result = shoot(ballsWithSolidsLeft([]), [3], 3);
+
+    expect(result.foulMessage).toBeNull();
+    expect(result.isBallInHand).toBe(false);
+    expect(result.nextTurn).toBe(PlayerRole.HOST);
+    expect(result.winner).toBeNull();
+  });
+
+  it("hitting the 8-ball first is a foul while the last group ball was still up", () => {
+    const result = shoot(ballsWithSolidsLeft([]), [3], 8);
+
+    expect(result.foulMessage).not.toBeNull();
+    expect(result.nextTurn).toBe(PlayerRole.GUEST);
+  });
+
+  it("must hit the 8-ball first once the group was cleared before the shot", () => {
+    expect(shoot(ballsWithSolidsLeft([]), [], 8).foulMessage).toBeNull();
+    expect(shoot(ballsWithSolidsLeft([]), [], 9).foulMessage).not.toBeNull();
+  });
+
+  it("loses when the 8-ball drops on the same shot as the last group ball", () => {
+    expect(shoot(ballsWithSolidsLeft([]), [3, 8], 3).winner).toBe(
+      GameWinner.GUEST,
+    );
+    expect(shoot(ballsWithSolidsLeft([]), [3, 8], 8).winner).toBe(
+      GameWinner.GUEST,
+    );
   });
 });
