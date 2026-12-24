@@ -14,6 +14,7 @@ import {
   type BidaSimulation,
   type SimulationStepResult,
 } from "../utils/bida-simulation";
+import { createShotRunner, stopAllBalls } from "../utils/bida-shot-runner";
 import { evaluate8BallShot } from "../utils/bida-rules";
 import { FALL_PHASE_1_MS } from "../utils/bida-2d-render";
 
@@ -119,19 +120,13 @@ export function useBidaGame({
       ) => void,
     ) => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-      const allPocketedThisTurn: number[] = [];
-      const startTime = Date.now();
+      const simulation = simulationRef.current;
+      if (!simulation) return;
+      const runner = createShotRunner(simulation, liveBallsRef.current);
 
-      const tick = () => {
-        const sim = simulationRef.current;
-        if (!sim) return;
-
-        // Keep the previous step's snapshot so the renderer can
-        // interpolate between the two most recent physics steps.
-        prevBallsRef.current = liveBallsRef.current;
-        const result = sim.step();
-        if (result.pocketedIds.length > 0) {
-          allPocketedThisTurn.push(...result.pocketedIds);
+      const tick = (frameTime: number) => {
+        const frame = runner.advance(frameTime);
+        if (frame.pocketedIds.length > 0) {
           // The fall animation slides to the pocket centre first; time
           // the pocket sound to the sink phase, not the capture instant.
           window.setTimeout(
@@ -139,34 +134,21 @@ export function useBidaGame({
             FALL_PHASE_1_MS,
           );
         }
-        if (result.hasCollisions) sounds.playBallCollisionSound();
+        if (frame.hasCollisions) sounds.playBallCollisionSound();
 
-        // Build the new snapshot on top of the previous live snapshot so
-        // balls pocketed this turn keep their last simulated position.
-        const currentSimBalls = liveBallsRef.current.map((b) => ({ ...b }));
-        sim.syncBallPositions(currentSimBalls);
-        allPocketedThisTurn.forEach((id) => {
-          const ball = currentSimBalls.find((b) => b.id === id);
-          if (ball) ball.isPocketed = true;
-        });
-        liveBallsRef.current = currentSimBalls;
-        lastStepAtRef.current = performance.now();
+        // The renderer blends the two latest snapshots by the time since the
+        // last step, which is the frame time minus what is left over.
+        prevBallsRef.current = runner.getPreviousBalls();
+        liveBallsRef.current = runner.getBalls();
+        lastStepAtRef.current = frameTime - frame.leftoverMs;
 
         // React state is dispatched only once, when the shot settles;
         // while balls roll, the table renders from the live refs.
-        if (!result.isStillMoving) {
-          setBalls(currentSimBalls);
-        }
-
-        // Watchdog: after 7.5s, force settled even if small collision vibrations continue
-        const elapsed = Date.now() - startTime;
-        if (result.isStillMoving && elapsed < 7500) {
-          animFrameRef.current = requestAnimationFrame(tick);
+        if (frame.isSettled) {
+          animFrameRef.current = null;
+          onSettled(runner.getResult(), runner.getBalls());
         } else {
-          onSettled(
-            { ...result, pocketedIds: allPocketedThisTurn },
-            currentSimBalls,
-          );
+          animFrameRef.current = requestAnimationFrame(tick);
         }
       };
       animFrameRef.current = requestAnimationFrame(tick);
@@ -288,8 +270,9 @@ export function useBidaGame({
       isBallInHand?: boolean;
     }) => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      const incomingBalls = stopAllBalls(payload.balls);
       setBalls((prev) =>
-        payload.balls.map((b) => {
+        incomingBalls.map((b) => {
           const existing = prev.find((p) => p.id === b.id);
           return {
             ...existing,
@@ -327,10 +310,10 @@ export function useBidaGame({
         });
       }
       simulationRef.current?.destroy();
-      simulationRef.current = createBidaSimulation(payload.balls);
+      simulationRef.current = createBidaSimulation(incomingBalls);
       syncLiveSnapshot(
         stateRef.current.balls.map((b) => {
-          const incoming = payload.balls.find((p) => p.id === b.id);
+          const incoming = incomingBalls.find((p) => p.id === b.id);
           return incoming ? { ...b, ...incoming } : b;
         }),
       );

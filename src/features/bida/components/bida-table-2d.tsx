@@ -7,6 +7,7 @@ import { BidaBall, BidaBallType, BidaTurnState } from "../types";
 import { useBidaCueInteraction } from "../hooks/use-bida-cue-interaction";
 import { POCKETS } from "../utils/bida-physics";
 import { computeAimGuides } from "../utils/bida-aim";
+import { STEP_MS } from "../utils/bida-shot-runner";
 import {
   VIEW_WIDTH,
   VIEW_HEIGHT,
@@ -261,10 +262,7 @@ export function BidaTable2D({
       const prevBalls = state.prevBallsRef?.current;
       const lastStepAt = state.lastStepAtRef?.current ?? 0;
       if (liveBalls && prevBalls && lastStepAt > 0 && now - lastStepAt < 150) {
-        const alpha = Math.min(
-          1,
-          Math.max(0, (now - lastStepAt) / (1000 / 60)),
-        );
+        const alpha = Math.min(1, Math.max(0, (now - lastStepAt) / STEP_MS));
         if (alpha >= 1) {
           displayBalls = liveBalls;
         } else {
