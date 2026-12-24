@@ -1,52 +1,26 @@
 import { describe, it, expect } from "bun:test";
+import { createInitialRack } from "./bida-physics";
 import { evaluate8BallShot } from "./bida-rules";
+import type { SimulationStepResult } from "./bida-simulation";
 import { BidaBall, BidaBallType, BidaFoulCode } from "../types";
 import { GameWinner, PlayerRole } from "@/shared/types";
 
-function createMockBalls(): BidaBall[] {
-  const balls: BidaBall[] = [];
-  // Cue ball
-  balls.push({
-    id: 0,
-    x: 200,
-    y: 300,
-    isPocketed: false,
-    type: BidaBallType.CUE,
-  });
-  // Solids 1-7
-  for (let i = 1; i <= 7; i++) {
-    balls.push({
-      id: i,
-      x: 400 + i * 20,
-      y: 300,
-      isPocketed: false,
-      type: BidaBallType.SOLIDS,
-    });
-  }
-  // 8-ball
-  balls.push({
-    id: 8,
-    x: 600,
-    y: 300,
-    isPocketed: false,
-    type: BidaBallType.EIGHT_BALL,
-  });
-  // Stripes 9-15
-  for (let i = 9; i <= 15; i++) {
-    balls.push({
-      id: i,
-      x: 700 + (i - 8) * 20,
-      y: 300,
-      isPocketed: false,
-      type: BidaBallType.STRIPES,
-    });
-  }
-  return balls;
+function createStepResult(
+  overrides: Partial<SimulationStepResult>,
+): SimulationStepResult {
+  return {
+    pocketedIds: [],
+    hasCollisions: true,
+    isStillMoving: false,
+    firstContactBallId: null,
+    cushionHitAfterContact: false,
+    ...overrides,
+  };
 }
 
 describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
   it("Scenario 1: Cue ball scratch -> Foul and switch turn", () => {
-    const balls = createMockBalls();
+    const balls = createInitialRack();
     const result = evaluate8BallShot({
       isBreakShot: false,
       activePlayer: PlayerRole.HOST,
@@ -55,12 +29,10 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
         [PlayerRole.GUEST]: BidaBallType.STRIPES,
       },
       currentBalls: balls,
-      stepResult: {
-        pocketedIds: [0], // Cue ball scratched
+      stepResult: createStepResult({
+        pocketedIds: [0],
         firstContactBallId: 1,
-        totalCollisions: 3,
-        cueBallFinalPosition: { x: 0, y: 0 },
-      },
+      }),
     });
 
     expect(result.foulCode).toBe(BidaFoulCode.CUE_BALL_POCKETED);
@@ -69,18 +41,16 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
   });
 
   it("Scenario 2: Making a valid solid ball on Open Table assigns group and retains turn", () => {
-    const balls = createMockBalls();
+    const balls = createInitialRack();
     const result = evaluate8BallShot({
       isBreakShot: false,
       activePlayer: PlayerRole.HOST,
       assignedGroups: { [PlayerRole.HOST]: null, [PlayerRole.GUEST]: null }, // Open table
       currentBalls: balls,
-      stepResult: {
-        pocketedIds: [3], // Pocketed solid ball 3
+      stepResult: createStepResult({
+        pocketedIds: [3],
         firstContactBallId: 3,
-        totalCollisions: 2,
-        cueBallFinalPosition: { x: 250, y: 300 },
-      },
+      }),
     });
 
     expect(result.foulCode).toBeNull();
@@ -91,7 +61,7 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
   });
 
   it("Scenario 3: Prematurely pocketing 8-ball when solids remain -> Immediate Loss", () => {
-    const balls = createMockBalls();
+    const balls = createInitialRack();
     // Player X still has solids on the table
     const result = evaluate8BallShot({
       isBreakShot: false,
@@ -101,12 +71,10 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
         [PlayerRole.GUEST]: BidaBallType.STRIPES,
       },
       currentBalls: balls,
-      stepResult: {
-        pocketedIds: [8], // 8-ball made early
+      stepResult: createStepResult({
+        pocketedIds: [8],
         firstContactBallId: 8,
-        totalCollisions: 1,
-        cueBallFinalPosition: { x: 400, y: 300 },
-      },
+      }),
     });
 
     // Player X loses, Player O wins
@@ -115,7 +83,7 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
   });
 
   it("Scenario 4: Pocketing 8-ball after clearing all balls without scratch -> Victory", () => {
-    const balls = createMockBalls();
+    const balls = createInitialRack();
     // Mark all solids (1-7) as already pocketed
     balls.forEach((b) => {
       if (b.type === BidaBallType.SOLIDS) {
@@ -131,12 +99,10 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
         [PlayerRole.GUEST]: BidaBallType.STRIPES,
       },
       currentBalls: balls,
-      stepResult: {
-        pocketedIds: [8], // 8-ball made legally
+      stepResult: createStepResult({
+        pocketedIds: [8],
         firstContactBallId: 8,
-        totalCollisions: 1,
-        cueBallFinalPosition: { x: 400, y: 300 },
-      },
+      }),
     });
 
     // Player X wins
@@ -153,7 +119,7 @@ describe("Last ball of the group (AC-11, AC-20)", () => {
 
   /** Table after the shot: only the listed solids are still up. */
   function ballsWithSolidsLeft(solidsLeft: number[]): BidaBall[] {
-    return createMockBalls().map((ball) =>
+    return createInitialRack().map((ball) =>
       ball.type === BidaBallType.SOLIDS && !solidsLeft.includes(ball.id)
         ? { ...ball, isPocketed: true }
         : ball,
@@ -170,13 +136,11 @@ describe("Last ball of the group (AC-11, AC-20)", () => {
       activePlayer: PlayerRole.HOST,
       assignedGroups: groups,
       currentBalls,
-      stepResult: {
+      stepResult: createStepResult({
         pocketedIds,
         firstContactBallId,
         cushionHitAfterContact: true,
-        hasCollisions: false,
-        isStillMoving: false,
-      },
+      }),
     });
   }
 
@@ -219,14 +183,8 @@ describe("Break without contact (AC-04)", () => {
       isBreakShot: true,
       activePlayer: PlayerRole.HOST,
       assignedGroups: { [PlayerRole.HOST]: null, [PlayerRole.GUEST]: null },
-      currentBalls: createMockBalls(),
-      stepResult: {
-        pocketedIds: [],
-        firstContactBallId: null,
-        cushionHitAfterContact: false,
-        hasCollisions: true,
-        isStillMoving: false,
-      },
+      currentBalls: createInitialRack(),
+      stepResult: createStepResult({}),
     });
     expect(result.foulCode).toBe(BidaFoulCode.NO_BALL_HIT);
     expect(result.isBallInHand).toBe(true);
