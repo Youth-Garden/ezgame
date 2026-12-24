@@ -186,9 +186,9 @@ Reverse: tell the Lead which project rule should win.
 
 ### D-25 Legacy match flow for billiards
 
-- Chosen: the shared hook keeps its old behaviour by default until billiards moves in BIDA-04.
+- Chosen: the shared hook keeps its old behaviour by default until billiards moves in BIDA-04b.
 - Why: FE must stay out of `src/features/bida/` while GAME works there.
-- Reverse: not needed; the old flow is deleted in BIDA-04.
+- Reverse: not needed; the old flow is deleted in BIDA-04b.
 
 ### D-26 Icons go through the project wrapper
 
@@ -196,3 +196,42 @@ Reverse: tell the Lead which project rule should win.
 - Chosen: every icon is rendered with `<Icons name="..." />`. Only `src/shared/icons/` may import an icon library, and lint enforces it. Lucide stays as the base; custom icons in a modern style are added behind the wrapper with the same grid and stroke, and the Lucide licence notice is kept.
 - State: the wrapper and registry exist. Five files bypass it, names are untyped, and there is no lint rule. ICON-01 fixes this step by step.
 - Applies now: new or changed UI in every item follows the rule, including billiards.
+
+### D-27 Rule details settled in BIDA-01
+
+- Chosen: all seven choices GAME made where the spec was open are confirmed, without a code change.
+  1. A break that hits the rack but reaches no cushion is a weak break, not a foul.
+  2. A clock that expires during a restricted ball in hand gives ball in hand anywhere.
+  3. After a re-rack, the player who broke it counts as the breaker for the rematch.
+  4. A replay after 20 dry turns takes priority over the weak-break choice.
+  5. An early 8-ball is reported as early even with a foul.
+  6. Two rematch requests are an agreement.
+  7. A pocket sent without need is ignored.
+- Why: each follows from an existing criterion, and none can leave a match stuck.
+- Reverse: each is one place in `utils/match/`, with a test.
+
+### D-28 Saving local billiards matches
+
+- Chosen: one unfinished match and the last settings are kept in `localStorage` under `bida_local_match` and `bida_local_settings`. The last tab to open the match controls it.
+- Why: matches must survive a reload without a server. AGENTS.md lists the allowed keys and forbids an `ezgame_` prefix, so these two are added without one.
+- Reverse: remove the keys; local matches then end on reload.
+
+### D-29 The bot searches a fixed number of shots
+
+- Chosen: search effort is a count per level, not a time limit, and runs outside the page's main thread.
+- Why: with a time limit, the same seed would give different shots on different devices, and failures could not be replayed.
+- Reverse: change the counts in `bot-levels.ts`.
+
+### D-30 BIDA-04 is split
+
+- Chosen: BIDA-04a connects the rules to the table; BIDA-04b moves the online page to the shared flow.
+- Why: solo play is the first thing players get from the new rules and should not wait for FND-02 and FND-05.
+- Reverse: do both in one item.
+
+### D-31 Placing a Caro piece on small cells
+
+- Chosen: by touch, on cells smaller than 32 px, the first tap shows a preview. A second tap on that cell or a "Place" button makes the move. Mouse, pen, keyboard and larger cells keep one action.
+- Why: cells are 21 to 29 px on phones, a Caro move cannot be undone, and one wrong tap can lose the match. A wrong first tap now costs nothing.
+- Not chosen: zooming the board, which hides part of it, and offering only 12x12 on phones, where cells are still under 30 px.
+- When: CARO-01. Until then phones place with one tap.
+- Reverse: change the 32 px limit, or set it to 0 to turn this off.

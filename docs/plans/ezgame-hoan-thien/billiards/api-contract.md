@@ -82,7 +82,7 @@ Every action has `actionId` (UUID) and `expectedVersion` (integer >= 0). Repeati
 
 | Type | Fields | Allowed when |
 |---|---|---|
-| `SHOOT` | `angle` finite radians, normalised by the server; `power` above 0 to 100; `spinX`, `spinY` with length at most 1; `cueBall` `{ x, y }` only with ball in hand; `calledPocket` when required | `BREAK`, `AIMING`, `BALL_IN_HAND` |
+| `SHOOT` | `angle` finite radians, normalised by the server; `power` above 0 to 100; `spinX`, `spinY` with length at most 1; `cueBall` `{ x, y }` only with ball in hand; `calledPocket` when required, ignored when not; an unknown pocket ID is `INVALID_INPUT` | `BREAK`, `AIMING`, `BALL_IN_HAND` |
 | `CHOOSE_GROUP` | `group` | `CHOOSING_GROUP` |
 | `BREAK_DECISION` | `choice`: `PLAY_ON` or `RERACK` | `BREAK_DECISION`, by the player offered the choice |
 | `SURRENDER` | - | `PLAYING` |
@@ -114,3 +114,4 @@ Existing channel `room-<CODE>`, event `{ type: "BIDA_VERSION", payload: { versio
 |---|---|---|
 | 2026-12-24 | First draft | FE, BE, QA, GAME |
 | 2026-12-24 | Shot clock off removed online; illegal placement is a rejection, not a foul | FE, BE, QA, GAME |
+| 2026-12-24 | A pocket sent without need is ignored | BE, GAME |

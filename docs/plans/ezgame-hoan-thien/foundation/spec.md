@@ -7,7 +7,7 @@ Code: `D:/learn/ezgame-team`, branch `ezgame-hoan-thien`. Paths below are relati
 
 Every game fits the screen with its scoreboard visible, two tabs can play without Supabase, and both players always agree on how a match starts, runs out of time, ends and restarts.
 
-Build order: **FND-03, FND-02, FND-05**. Each is merged and checked before the next starts, because they share files.
+Build order: **FND-03, FND-02, FND-05**. FND-06 (section 11.2) follows FND-03 and can run beside FND-02. Each is merged and checked before the next starts, because they share files.
 
 ## 2. Scope
 
@@ -448,8 +448,8 @@ Recorded in `../decisions.md`: D-21 board cells and 44 px, D-22 no fallback from
 | Work | Where it is done |
 |---|---|
 | Billiards page in the new shell: `dvh`, safe areas, Side layout, controls beside the table | BIDA-03 and BIDA-07, AC-66 to AC-69 |
-| Billiards turn time from the room, timeout as a foul | BIDA-04 |
-| Billiards on `SHARED`: start payload, surrender, rematch with the other player breaking (B-10, AC-23) | BIDA-04, then delete `LEGACY` |
+| Billiards turn time from the room, timeout as a foul | BIDA-04b |
+| Billiards on `SHARED`: start payload, surrender, rematch with the other player breaking (B-10, AC-23) | BIDA-04b, then delete `LEGACY` |
 
 Until then QA only checks that billiards has not become worse. FND-03, FND-02 and FND-05 can be finished without these three rows.
 
@@ -457,14 +457,66 @@ Until then QA only checks that billiards has not become worse. FND-03, FND-02 an
 
 1. **Real phones.** Safe areas, keyboard and installed-app rotation (FND-AC-10, 11, 15) cannot be proven by resizing a desktop browser. Without a phone they are reported as not tested.
 2. **Coarse pointer in Aside.** It is not known whether Aside can emulate it. If not, FND-AC-07 needs a phone, or a check of the CSS rule only.
-3. **Caro 15x15 on a phone.** Cells are about 21 px, so wrong taps are likely. A confirm-tap is proposed for CARO-01, not included here.
+3. **Caro 15x15 on a phone.** Cells are about 21 px, so wrong taps are likely. CARO-01 adds two-step placing by touch (section 11.3). Until then wrong taps remain possible.
 4. **Hidden tabs.** Browsers may freeze a tab hidden for several minutes. The opponent is then treated as gone and returns on the next message.
 5. **Supabase is untested.** The adapter is tested against a fake channel only, until credentials exist.
 6. **Room options live in server memory.** A restart or a second server process loses them and defaults apply.
 7. **Size table is calculated.** If real frames differ, the rules in 3.2 win and the table is corrected.
+
+## 11. Additions from the QA baseline
+
+Source: `qa-baseline.md`, commit `98ee151`. These criteria continue the same numbering.
+
+### 11.1 FND-03: add to the current work
+
+| Code | Criterion | Check |
+|---|---|---|
+| FND-AC-69 | When the pointer is coarse, then FND-AC-07 also holds on the lobby, about, not-found and error pages, in the site header and in dialogs. Links inside a sentence are exempt | A |
+
+**List for FE:**
+
+1. Add FND-AC-69. Still too small in the branch when read on 2026-12-25: `shared/components/ui/tabs.tsx` (own button, not the shared one), the logo link in `shared/components/site-header.tsx`, the "About" link in `features/lobby/pages/lobby-page.tsx`, and the back link in `app/about/page.tsx`. A separate commit at the end of FND-03 is fine.
+2. Q-08 needs nothing new. It is covered by FND-AC-01 to 06 and 12; QA repeats its measurements against them.
+3. Do not build the Caro two-step placing now. Only keep the shell's `tray` slot usable for Caro: a 52 px tray in Stack, and in the rail in Side.
+4. Leave Q-07, Q-10 and Q-11 out of this branch. They are FND-06.
+
+### 11.2 FND-06: lobby and dialogs
+
+| Code | Criterion | Check |
+|---|---|---|
+| FND-AC-63 | When the lobby is used by keyboard, then Tab reaches every available game in reading order with visible focus, Enter and Space open it, and its name is the game title. An unavailable game is announced as unavailable and does not open | A |
+| FND-AC-64 | When a link the app writes is opened in a new tab (`room` with each tab or none, `search`, `profile`), then that dialog opens once. An unknown dialog or game shows the lobby without an error | U, A |
+| FND-AC-65 | When a dialog opened by a link is closed, then its parameters leave the URL and a reload does not open it again | A |
+| FND-AC-66 | When a dialog or sheet is open, then it has the role `dialog`, is modal, and is named by its title. A dialog without a visible title has a translated label | A |
+| FND-AC-67 | When a dialog opens, then focus moves into it and Tab stays inside. When it closes, focus returns to the control that opened it, if that still exists | A |
+| FND-AC-68 | When dialogs are stacked and Escape is pressed, then only the top one closes. A dialog that may not be dismissed stays open | A |
+
+Notes for FE:
+
+- **Q-07:** use a real button for the card, not a `div` with a role. `features/lobby/components/game-card.tsx`.
+- **Q-10:** the dispatcher should keep a request until its handler registers, then deliver it once. Do not depend on component order or a delay. `profile` has no registered handler at all, so it needs one. `rules` is parsed but the app never writes it; remove it or register it.
+- **Q-11:** solve it once in `shared/components/ui/dialog.tsx`, `ui/sheet.tsx` and `shared/components/portal/portal-renderer.tsx`, not per dialog.
+- **Escape** is handled both by `Dialog` and by the portal renderer, so stacked dialogs can close together. Keep one handler.
+- The about and not-found pages put a button inside a link, which AGENTS.md forbids and which gives two Tab stops. Fix them here.
+- `ui/dialog.tsx` and `ui/sheet.tsx` are changed in FND-03, so start after it is merged. ICON-01 follows FND-06 for the same reason.
+
+### 11.3 CARO-01: placing on small cells
+
+Decision D-31. Built in CARO-01, not in FND-03.
+
+| Code | Criterion | Check |
+|---|---|---|
+| FND-AC-70 | When a player taps an empty Caro cell by touch and cells are smaller than 32 px, then a preview piece appears with its row and column marked, and no move is made or sent | U, A |
+| FND-AC-71 | When a preview is shown, then tapping another empty cell moves it, and tapping the same cell or the "Place" button (at least 44x44 px) makes the move exactly once | U, A |
+| FND-AC-72 | When a mouse, pen or keyboard is used, or cells are at least 32 px, then one action places the piece as today | U, A |
+| FND-AC-73 | When the turn ends for any reason, including time, or the match ends, then the preview disappears and is not played | U |
+| FND-AC-74 | When the phone rotates, then the preview stays on the same cell. If cells are now at least 32 px, "Place" still works | A |
+
+The input type is read from the pointer event, not from the device, so a laptop with a touch screen behaves correctly for both.
 
 ## Changes
 
 | Date | Change | Tell |
 |---|---|---|
 | 2026-12-24 | First version, FND-AC-01 to FND-AC-62 | FE, UI, QA, GAME |
+| 2026-12-25 | Section 11 from the QA baseline: FND-AC-69 for FND-03, new item FND-06 with FND-AC-63 to 68, Caro placing FND-AC-70 to 74 | FE, UI, QA |

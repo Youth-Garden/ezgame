@@ -35,7 +35,7 @@ Match phases: `BREAK`, `BALL_IN_HAND`, `AIMING`, `ROLLING`, `CHOOSING_GROUP`, `B
 
 - AC-01: When a match starts, then 15 balls are racked with the 8-ball in the centre and one solid and one stripe in the rear corners. The breaker may place the cue ball anywhere behind the head string.
 - AC-02: When a break pockets an object ball or drives at least four object balls to a cushion, then the break is legal. The breaker continues only if an object ball was pocketed without a foul.
-- AC-03: When a break has no foul but is not legal, then the opponent chooses to play the table as it is or to re-rack and break.
+- AC-03: When a break has no foul but is not legal, then the opponent chooses to play the table as it is or to re-rack and break. A break that hits the rack but sends no ball to a cushion belongs here; it is not a foul.
 - AC-04: When a break touches no ball or pockets the cue ball, then it is a foul. Pocketed object balls stay down and the opponent has ball in hand behind the head string.
 - AC-05: When the 8-ball is pocketed on the break, then it is respotted and nobody loses. Without a foul the breaker continues; with a foul AC-04 applies.
 - AC-06: When the break ends, then the table is open whatever was pocketed.
@@ -52,7 +52,7 @@ Match phases: `BREAK`, `BALL_IN_HAND`, `AIMING`, `ROLLING`, `CHOOSING_GROUP`, `B
 
 - AC-12: When any of these happens, then it is a foul with its own code: cue ball pocketed; no ball hit; wrong ball hit first; no ball pocketed and no ball reaches a cushion after contact; first contact behind the head string (AC-16); shot clock expired. An illegal cue-ball position is never a foul: it is rejected before the shot (AC-15).
 - AC-13: When an object ball was touching a cushion before the shot, then being pushed into that cushion does not satisfy the cushion requirement. It must leave and return, or another ball must reach a cushion.
-- AC-14: When a foul happens after the break, then the opponent has ball in hand anywhere. A shot-clock foul before the break shot passes the break to the opponent.
+- AC-14: When a foul happens after the break, then the opponent has ball in hand anywhere. A shot-clock foul before the break shot passes the break to the opponent. A clock that expires while the cue ball is restricted to behind the head string also gives ball in hand anywhere.
 - AC-15: When a player has ball in hand, then they can move the cue ball repeatedly until they shoot. Overlapping, out-of-table and, when restricted, beyond-head-string positions are rejected visibly and the last legal position is kept. Touching a ball or cushion without overlap is allowed. A shot from an illegal position is rejected in every mode: state, turn and clock stay as they were.
 - AC-16: When ball in hand is restricted to behind the head string, then the first object ball hit must be beyond it, unless the cue ball crosses the line first. Otherwise it is a foul.
 - AC-17: When a ball is respotted on an occupied spot, then it goes to the nearest free position on the long axis toward the foot cushion, or toward the head if none is free. It never overlaps another ball.
@@ -61,10 +61,10 @@ Match phases: `BREAK`, `BALL_IN_HAND`, `AIMING`, `ROLLING`, `CHOOSING_GROUP`, `B
 ### Rules: 8-ball and result
 
 - AC-19: When a player whose group was cleared before the shot legally pockets the 8-ball in the called pocket, then they win.
-- AC-20: When the 8-ball is pocketed early, in the wrong pocket, on the same shot as the player's last group ball, or together with a foul, then the shooter loses. The break is the only exception.
-- AC-21: When a player is on the 8-ball, then they must choose a pocket before shooting. "Call the 8-ball pocket" is on by default and can be turned off before the match.
-- AC-22: When 20 consecutive turns, counted over both players, pass without a pocketed object ball, then the rack is replayed with the same breaker. If this happens again after three replays, the match is a draw. A turn is one visit to the table, however many shots it has; a visit ended by the clock counts. An object ball that stays down resets the count, even on a foul. A re-rack or replay also resets it.
-- AC-23: When a match ends or a player surrenders, then the phase is `GAME_OVER`, further actions are rejected, and one result appears with the reason. In a rematch the other player breaks, and all clients agree.
+- AC-20: When the 8-ball is pocketed early, in the wrong pocket, on the same shot as the player's last group ball, or together with a foul, then the shooter loses. The break is the only exception. If a ball counts as early, that reason is shown even when the shot was also a foul. Otherwise a foul is shown before a wrong pocket.
+- AC-21: When a player is on the 8-ball, then they must choose a pocket before shooting. "Call the 8-ball pocket" is on by default and can be turned off before the match. A pocket sent when no call is needed is ignored.
+- AC-22: When 20 consecutive turns, counted over both players, pass without a pocketed object ball, then the rack is replayed with the same breaker. If this happens again after three replays, the match is a draw. A turn is one visit to the table, however many shots it has; a visit ended by the clock counts. An object ball that stays down resets the count, even on a foul. A re-rack or replay also resets it. A replay takes priority over the choice in AC-03: if the 20th dry turn is also a weak break, the rack is replayed and no choice is offered.
+- AC-23: When a match ends or a player surrenders, then the phase is `GAME_OVER`, further actions are rejected, and one result appears with the reason. In a rematch the other player breaks, and all clients agree. "The other player" means the one who did not break the last rack; after a re-rack or a passed break, the player who actually broke it counts. If both players ask for a rematch, that is an agreement.
 
 ### Physics
 
@@ -121,7 +121,7 @@ Derivations: sliding distance is `(v0^2 - (5/7 v0)^2) / (2 * 450)` = 49.0; rolli
 ### Interface and sound
 
 - AC-60: When it is a player's turn, then turn, group, balls left, clock, foul and legal target are understandable without the rules page.
-- AC-61: When a foul or result occurs, then the message uses its code and appears in the active language: en, vi or ja.
+- AC-61: When a foul or result occurs, then the message uses its code and appears in the active language: en, vi or ja. The same applies to every match end reason, to a refused cue-ball position and to a missing pocket call. Other refusals are not shown; the client returns to the valid state.
 - AC-62: When balls, cushions, pockets or the cue make contact, then the matching licensed sound plays. Volume follows impact speed, and simultaneous sounds are limited so a break does not distort.
 - AC-63: When sound is off, then nothing plays and the choice survives a reload.
 - AC-64: When reduced motion is requested, then decorative animation stops while ball movement remains.
@@ -152,7 +152,7 @@ Details: `api-contract.md`.
 - AC-78: When a player reloads or reconnects, then seat, phase, ball in hand, groups, clock and result are restored.
 - AC-79: When a third person opens a full match, then they can only watch.
 - AC-80: When the shot clock expires, then the server applies one foul, even if the active client is closed.
-- AC-81: When a player is absent for 60 s after the match has started, then the opponent may claim the win. Returning earlier cancels it.
+- AC-81: When a player is absent for 60 s after the match has started, then the opponent may claim the win. Returning earlier cancels it. The caller checks the 60 s; the rules machine does not.
 - AC-82: When realtime messages are unavailable, then polling keeps the match playable and the page shows that the connection is limited.
 
 ### Added criteria
@@ -160,8 +160,17 @@ Details: `api-contract.md`.
 - AC-83: When a player needs a small correction, then a fine-adjust control beside the table changes the aim by at most 0.1 degree per step, works by touch, mouse and keyboard, and never fires a shot.
 - AC-84: When a player selects billiards in the lobby, then the first choice is "Play the bot", "Same device" or "Online". The first two open the setup in AC-49 and go straight to the table without a room code. Online keeps the current create and join tabs. Back returns to the mode choice, and each mode has a link that can be opened directly.
 - AC-85: When the clock expires in `CHOOSING_GROUP`, then the shooter gets the group of the first ball pocketed in that shot and continues. When it expires in `BREAK_DECISION`, then the table is played as it is. Neither is a foul, and the clock restarts.
+- AC-86: When a shot cannot be settled (the balls do not stop in time or the report is refused), then it is simulated once more. If that fails too, the match returns to the state before the shot, the player is told and can shoot again, and the input is logged. A match never stays in `ROLLING`.
+- AC-87: When the tab is hidden, or the menu, rules, names or surrender dialog is open in a local match, then the shot clock and the bot pause and continue afterwards. The spin dialog and pocket choice do not pause. Online matches never pause.
+- AC-88: When an unfinished local match exists, then starting another one asks before discarding it, and opening a different mode asks which to play. A finished match is not offered again. Damaged data is discarded with a notice. Leaving needs no confirmation unless the match cannot be saved.
+- AC-89: When the same local match is open in two tabs, then only one can play. The other is locked and can take over without losing a shot.
+- AC-90: When a local match ends, then one press starts a rematch and the other player breaks. In same-device mode the result names the winner instead of showing victory or defeat.
+- AC-91: When the bot's search fails or gives no answer in 5 s, then the bot still plays a legal action and the match continues.
+- AC-92: When the bot shoots, then the player sees the cue aim and pull back first. Table input is off during the bot's turn; the menu still works.
 
 ## Entry flow from the lobby
+
+Details: `local-play-spec.md`.
 
 1. Game card opens the existing game dialog, now starting with the mode choice.
 2. Bot or same device: setup (level or names, breaker, clock, 8-ball call), then `/play/bida/solo` with the mode and settings in the query.
@@ -210,7 +219,8 @@ Criterion codes are stable. New criteria take the next number; removed ones are 
 | 2026-12-24 | First version, AC-01 to AC-82 | GAME, FE, BE, UI, QA |
 | 2026-12-24 | AC-67 reworded to prefer landscape; AC-83 and AC-84 added | UI, FE, QA |
 | 2026-12-24 | QA questions answered in AC-12, AC-15, AC-22, AC-49, AC-50 and AC-52. AC-16 foul listed in AC-12 and AC-18. AC-39 confirms the BIDA-00 mouse pull. AC-85 added | GAME, FE, BE, QA |
+| 2026-12-24 | Seven choices made in BIDA-01 confirmed in AC-03, AC-14, AC-20 to AC-23. AC-61 and AC-81 clarified. AC-86 to AC-92 added; details for local play in `local-play-spec.md` | GAME, FE, UI, QA |
 
 ## Decisions
 
-All dated 2026-12-24, made by the lead BA: `../decisions.md`, D-04 to D-11. Rules follow common World Standardised 8-ball practice from the author's knowledge, simplified where recorded. The official text was not consulted in this round; QA should not treat this spec as a certified rule book.
+All dated 2026-12-24, made by the lead BA: `../decisions.md`, D-04 to D-11 and D-27 to D-30. Rules follow common World Standardised 8-ball practice from the author's knowledge, simplified where recorded. The official text was not consulted in this round; QA should not treat this spec as a certified rule book.
