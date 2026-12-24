@@ -44,6 +44,7 @@ Spec for FND-03, FND-02 and FND-05: `foundation/spec.md`.
 | FND-03 | Responsive shell: scoreboard in normal flow, board bounded by width and height, `dvh`, safe areas, landscape layout, 44 px targets. AC: FND-AC-01 to 16 | UI, FE | - | FND-01, BIDA-01 |
 | FND-04 | Aside scripts for the responsive matrix and an FPS probe, stored in `tests/e2e/` | QA | FND-03 | BIDA-02 |
 | FND-05 | Shared match flow: start payload in the auto-start path, room options reach the game and meaningless ones are hidden (table below), two-player capacity, surrender and rematch handled once, host-side validation of remote events, timeout agreed by both clients. AC: FND-AC-35 to 62 | FE | FND-02 | BIDA items |
+| ICON-01 | One icon wrapper: move the 5 files that import `lucide-react` directly to `<Icons name>` (`werewolf-test-panel.tsx`, `werewolf-chat.tsx`, `image-viewer.tsx`, `ui/dialog.tsx`, `ui/sheet.tsx`); typed names from the registry instead of any string; drop the `import *` fallback after registering every name in use; wrapper sets size, stroke, token colour and an optional accessible label; ESLint `no-restricted-imports` allows icon libraries only in `src/shared/icons/`; keep the Lucide licence notice. Then refine or draw icons behind the wrapper on the same grid and stroke. Small commits, never mixed with other work. D-26 | FE, UI | FND-03 | BIDA-01, BIDA-02 |
 
 FND-02, FND-03 and FND-05 all touch shared files. One FE agent does them in the order FND-03, FND-02, FND-05. Their billiards parts wait for BIDA-00 and are done in BIDA-03, BIDA-04 and BIDA-07.
 

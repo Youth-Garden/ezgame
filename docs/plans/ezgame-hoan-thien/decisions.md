@@ -189,3 +189,10 @@ Reverse: tell the Lead which project rule should win.
 - Chosen: the shared hook keeps its old behaviour by default until billiards moves in BIDA-04.
 - Why: FE must stay out of `src/features/bida/` while GAME works there.
 - Reverse: not needed; the old flow is deleted in BIDA-04.
+
+### D-26 Icons go through the project wrapper
+
+- Status: **owner's rule of 2026-12-24.**
+- Chosen: every icon is rendered with `<Icons name="..." />`. Only `src/shared/icons/` may import an icon library, and lint enforces it. Lucide stays as the base; custom icons in a modern style are added behind the wrapper with the same grid and stroke, and the Lucide licence notice is kept.
+- State: the wrapper and registry exist. Five files bypass it, names are untyped, and there is no lint rule. ICON-01 fixes this step by step.
+- Applies now: new or changed UI in every item follows the rule, including billiards.

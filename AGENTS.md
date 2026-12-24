@@ -48,6 +48,8 @@
   - They MUST be re-exported through `@/shared/icons/svgs/index.ts`.
   - They MUST be registered into `iconRegistry` in `@/shared/icons/registry.ts`.
   - In feature components, ALWAYS render icons uniformly via `<Icons name="..." />`.
+  - NEVER import `lucide-react` or another icon library outside `@/shared/icons/`. Register the icon there first.
+  - Custom icons share the grid and stroke of the base set. Keep the licence notice of the base set.
 - **Strictly No Re-styling / Overriding Button (MUST USE VARIANT)**: Absolutely DO NOT manually re-style or override classes (`bg-*`, `border-*`, `rounded-*`, `shadow-*`, padding, etc.) on the `<Button>` component. The `Button` component already has standard `variant`s (`default`, `secondary`, `outline`, `ghost`, `subtle`, `destructive`) and `size`s (`default`, `sm`, `lg`, `icon`, `icon-sm`). You MUST ONLY use the `variant` and `size` props; do not pass custom override classes that break the design system.
 - **Respect User Code**: Absolutely DO NOT automatically modify, interfere with, or re-style components/files that the user is currently opening or manually adjusting.
 - **No Buttons Inside Links**: Absolutely DO NOT nest a `<button>` tag inside a `<Link>` or vice versa to avoid hydration errors and focus ring issues.
