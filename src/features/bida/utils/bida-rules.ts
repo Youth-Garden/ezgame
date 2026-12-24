@@ -89,6 +89,10 @@ export function evaluate8BallShot(params: {
       }
     }
 
+    if (!cueScratch && firstContact === null) {
+      foulMessage = "Foul: Cue ball failed to hit any object ball!";
+    }
+
     if (shouldSwitchTurn && !winner) {
       return {
         settledBalls,

@@ -210,3 +210,24 @@ describe("Last ball of the group (AC-11, AC-20)", () => {
     );
   });
 });
+
+describe("Break without contact (AC-04)", () => {
+  it("is a foul and gives the opponent ball in hand", () => {
+    const result = evaluate8BallShot({
+      isBreakShot: true,
+      activePlayer: PlayerRole.HOST,
+      assignedGroups: { [PlayerRole.HOST]: null, [PlayerRole.GUEST]: null },
+      currentBalls: createMockBalls(),
+      stepResult: {
+        pocketedIds: [],
+        firstContactBallId: null,
+        cushionHitAfterContact: false,
+        hasCollisions: true,
+        isStillMoving: false,
+      },
+    });
+    expect(result.foulMessage).not.toBeNull();
+    expect(result.isBallInHand).toBe(true);
+    expect(result.nextTurn).toBe(PlayerRole.GUEST);
+  });
+});
