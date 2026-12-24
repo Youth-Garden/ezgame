@@ -439,6 +439,17 @@
     "aimRight": "Turn aim right slightly",
     "powerBarHint": "Drag to set the power, release to shoot, return to the start to cancel",
     "rotateForLargerTable": "Turn your phone sideways for a larger table",
+    "eightBallPocketed": "8-ball pocketed",
+    "bidaFoul": {
+      "CUE_BALL_POCKETED": "Foul: cue ball pocketed",
+      "NO_BALL_HIT": "Foul: no ball hit",
+      "WRONG_BALL_FIRST": "Foul: wrong ball hit first",
+      "NO_CUSHION": "Foul: no ball reached a cushion",
+      "SHOT_CLOCK": "Turn passed: time ran out",
+      "EIGHT_BALL_EARLY": "8-ball pocketed too early",
+      "EIGHT_BALL_WITH_SCRATCH": "8-ball and cue ball pocketed together",
+      "EIGHT_BALL_WRONG_CONTACT": "8-ball pocketed after hitting the wrong ball first"
+    },
     "connectingMatch": "Connecting match session...",
     "red": "Red",
     "black": "Black",

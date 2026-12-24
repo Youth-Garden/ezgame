@@ -14,6 +14,18 @@ export enum BidaTurnState {
   GAME_OVER = "GAME_OVER",
 }
 
+/** Each code has a text under `game.bidaFoul` in every language. */
+export enum BidaFoulCode {
+  CUE_BALL_POCKETED = "CUE_BALL_POCKETED",
+  NO_BALL_HIT = "NO_BALL_HIT",
+  WRONG_BALL_FIRST = "WRONG_BALL_FIRST",
+  NO_CUSHION = "NO_CUSHION",
+  SHOT_CLOCK = "SHOT_CLOCK",
+  EIGHT_BALL_EARLY = "EIGHT_BALL_EARLY",
+  EIGHT_BALL_WITH_SCRATCH = "EIGHT_BALL_WITH_SCRATCH",
+  EIGHT_BALL_WRONG_CONTACT = "EIGHT_BALL_WRONG_CONTACT",
+}
+
 export interface BidaBall {
   id: number; // 0 to 15
   type: BidaBallType;
@@ -49,7 +61,7 @@ export interface BidaSyncPayload {
     [PlayerRole.GUEST]: string | null;
   };
   winner?: PlayerRole | null;
-  foulMessage?: string | null;
+  foulCode?: BidaFoulCode | null;
   isBallInHand?: boolean;
   isBreakShot?: boolean;
   /** Who broke this rack; a client that reloads needs it for the rematch. */

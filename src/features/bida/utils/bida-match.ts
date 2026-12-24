@@ -3,6 +3,7 @@ import {
   BidaTurnState,
   type BidaBall,
   type BidaBallType,
+  type BidaFoulCode,
   type BidaSyncPayload,
 } from "../types";
 
@@ -14,7 +15,7 @@ export interface BidaMatchSnapshot {
   turnState: BidaTurnState;
   assignedGroups: Record<SeatRole, BidaBallType | null>;
   isBreakShot: boolean;
-  lastFoul: string | null;
+  lastFoul: BidaFoulCode | null;
   winner: GameWinner | null;
   breaker: SeatRole;
 }
@@ -97,7 +98,7 @@ export function buildSyncPayload(
     currentTurn: snapshot.currentTurn,
     assignedGroups: snapshot.assignedGroups,
     winner: toWinnerRole(snapshot.winner),
-    foulMessage: snapshot.lastFoul,
+    foulCode: snapshot.lastFoul,
     isBallInHand: snapshot.turnState === BidaTurnState.BALL_IN_HAND,
     isBreakShot: snapshot.isBreakShot,
     breaker: snapshot.breaker,

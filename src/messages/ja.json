@@ -439,6 +439,17 @@
     "aimRight": "狙いを少し右に回す",
     "powerBarHint": "ドラッグで強さを調整、離すとショット、始点に戻すとキャンセル",
     "rotateForLargerTable": "端末を横向きにするとテーブルが大きくなります",
+    "eightBallPocketed": "8番がポケットに入りました",
+    "bidaFoul": {
+      "CUE_BALL_POCKETED": "ファウル：手球がポケットに落ちました",
+      "NO_BALL_HIT": "ファウル：どの球にも当たっていません",
+      "WRONG_BALL_FIRST": "ファウル：違う球に先に当たりました",
+      "NO_CUSHION": "ファウル：どの球もクッションに届いていません",
+      "SHOT_CLOCK": "時間切れで交代です",
+      "EIGHT_BALL_EARLY": "8番を早く落としました",
+      "EIGHT_BALL_WITH_SCRATCH": "8番と手球が同時に落ちました",
+      "EIGHT_BALL_WRONG_CONTACT": "違う球に先に当てて8番を落としました"
+    },
     "connectingMatch": "対戦セッションに接続中...",
     "red": "赤",
     "black": "黒",

@@ -4,6 +4,7 @@ import { sounds } from "@/shared/lib/sound-effects";
 import {
   BidaBall,
   BidaBallType,
+  BidaFoulCode,
   BidaTurnState,
   BidaRealtimeEventType,
   type BidaRealtimeEvent,
@@ -45,7 +46,7 @@ export function useBidaGame({
   const [turnState, setTurnState] = useState<BidaTurnState>(
     BidaTurnState.AIMING,
   );
-  const [lastFoul, setLastFoul] = useState<string | null>(null);
+  const [lastFoul, setLastFoul] = useState<BidaFoulCode | null>(null);
   const [isBreakShot, setIsBreakShot] = useState(true);
   const [winner, setWinner] = useState<GameWinner | null>(null);
   const [assignedGroups, setAssignedGroups] = useState<{
@@ -221,7 +222,7 @@ export function useBidaGame({
       syncLiveSnapshot(evaluation.settledBalls);
       setCurrentTurn(evaluation.nextTurn);
       setAssignedGroups(evaluation.assignedGroups);
-      setLastFoul(evaluation.foulMessage);
+      setLastFoul(evaluation.foulCode);
       setIsBreakShot(false);
       setWinner(evaluation.winner);
       setPhase(getPhaseAfterShot(evaluation));
@@ -236,7 +237,7 @@ export function useBidaGame({
           sounds.playWinFanfare();
         else sounds.playLoseTone();
         onShowResultDialog(evaluation.winner);
-      } else if (evaluation.foulMessage) {
+      } else if (evaluation.foulCode) {
         sounds.playLoseTone();
       }
 
@@ -250,7 +251,7 @@ export function useBidaGame({
               turnState: getPhaseAfterShot(evaluation),
               assignedGroups: evaluation.assignedGroups,
               isBreakShot: false,
-              lastFoul: evaluation.foulMessage,
+              lastFoul: evaluation.foulCode,
               winner: evaluation.winner,
               breaker: breakerRef.current,
             },
@@ -305,7 +306,7 @@ export function useBidaGame({
         [PlayerRole.GUEST]: string | null;
       };
       winner?: PlayerRole | null;
-      foulMessage?: string | null;
+      foulCode?: BidaFoulCode | null;
       isBallInHand?: boolean;
       isBreakShot?: boolean;
       breaker?: SeatRole;
@@ -351,7 +352,7 @@ export function useBidaGame({
           isBallInHand: payload.isBallInHand,
         }),
       );
-      setLastFoul(payload.foulMessage ?? null);
+      setLastFoul(payload.foulCode ?? null);
       setIsBreakShot(payload.isBreakShot ?? false);
 
       if (payload.assignedGroups) {
@@ -432,7 +433,7 @@ export function useBidaGame({
     passTurnTimeout: (nextTurnPlayer: PlayerRole.HOST | PlayerRole.GUEST) => {
       if (stateRef.current.turnState === BidaTurnState.GAME_OVER) return;
       setCurrentTurn(nextTurnPlayer);
-      setLastFoul("Lượt chuyển do hết thời gian");
+      setLastFoul(BidaFoulCode.SHOT_CLOCK);
       setPhase(BidaTurnState.AIMING);
       // Ensure cue ball is unpocketed and active if it was accidentally marked pocketed
       setBalls((prev) =>

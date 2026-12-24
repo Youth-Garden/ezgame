@@ -1,6 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import { evaluate8BallShot } from "./bida-rules";
-import { BidaBall, BidaBallType } from "../types";
+import { BidaBall, BidaBallType, BidaFoulCode } from "../types";
 import { GameWinner, PlayerRole } from "@/shared/types";
 
 function createMockBalls(): BidaBall[] {
@@ -63,7 +63,7 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
       },
     });
 
-    expect(result.foulMessage).toContain("scratched");
+    expect(result.foulCode).toBe(BidaFoulCode.CUE_BALL_POCKETED);
     expect(result.nextTurn).toBe(PlayerRole.GUEST);
     expect(result.winner).toBeNull();
   });
@@ -83,7 +83,7 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
       },
     });
 
-    expect(result.foulMessage).toBeNull();
+    expect(result.foulCode).toBeNull();
     expect(result.assignedGroups[PlayerRole.HOST]).toBe(BidaBallType.SOLIDS);
     expect(result.assignedGroups[PlayerRole.GUEST]).toBe(BidaBallType.STRIPES);
     expect(result.nextTurn).toBe(PlayerRole.HOST); // Keeps turn
@@ -111,7 +111,7 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
 
     // Player X loses, Player O wins
     expect(result.winner).toBe(GameWinner.GUEST);
-    expect(result.foulMessage).toContain("before clearing all object balls");
+    expect(result.foulCode).toBe(BidaFoulCode.EIGHT_BALL_EARLY);
   });
 
   it("Scenario 4: Pocketing 8-ball after clearing all balls without scratch -> Victory", () => {
@@ -141,7 +141,7 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
 
     // Player X wins
     expect(result.winner).toBe(GameWinner.HOST);
-    expect(result.foulMessage).toBeNull();
+    expect(result.foulCode).toBeNull();
   });
 });
 
@@ -183,7 +183,7 @@ describe("Last ball of the group (AC-11, AC-20)", () => {
   it("pocketing the last ball of the group is legal and keeps the turn", () => {
     const result = shoot(ballsWithSolidsLeft([]), [3], 3);
 
-    expect(result.foulMessage).toBeNull();
+    expect(result.foulCode).toBeNull();
     expect(result.isBallInHand).toBe(false);
     expect(result.nextTurn).toBe(PlayerRole.HOST);
     expect(result.winner).toBeNull();
@@ -192,13 +192,15 @@ describe("Last ball of the group (AC-11, AC-20)", () => {
   it("hitting the 8-ball first is a foul while the last group ball was still up", () => {
     const result = shoot(ballsWithSolidsLeft([]), [3], 8);
 
-    expect(result.foulMessage).not.toBeNull();
+    expect(result.foulCode).toBe(BidaFoulCode.WRONG_BALL_FIRST);
     expect(result.nextTurn).toBe(PlayerRole.GUEST);
   });
 
   it("must hit the 8-ball first once the group was cleared before the shot", () => {
-    expect(shoot(ballsWithSolidsLeft([]), [], 8).foulMessage).toBeNull();
-    expect(shoot(ballsWithSolidsLeft([]), [], 9).foulMessage).not.toBeNull();
+    expect(shoot(ballsWithSolidsLeft([]), [], 8).foulCode).toBeNull();
+    expect(shoot(ballsWithSolidsLeft([]), [], 9).foulCode).toBe(
+      BidaFoulCode.WRONG_BALL_FIRST,
+    );
   });
 
   it("loses when the 8-ball drops on the same shot as the last group ball", () => {
@@ -226,7 +228,7 @@ describe("Break without contact (AC-04)", () => {
         isStillMoving: false,
       },
     });
-    expect(result.foulMessage).not.toBeNull();
+    expect(result.foulCode).toBe(BidaFoulCode.NO_BALL_HIT);
     expect(result.isBallInHand).toBe(true);
     expect(result.nextTurn).toBe(PlayerRole.GUEST);
   });

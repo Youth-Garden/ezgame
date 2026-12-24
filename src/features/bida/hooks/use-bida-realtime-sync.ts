@@ -5,6 +5,7 @@ import { GameWinner, PlayerRole, RealtimeEventType } from "@/shared/types/room";
 import {
   BidaRealtimeEventType,
   type BidaBall,
+  type BidaFoulCode,
   type BidaRealtimeEvent,
 } from "../types";
 import {
@@ -39,7 +40,7 @@ export interface UseBidaRealtimeSyncParams {
       [PlayerRole.GUEST]: string | null;
     };
     winner?: PlayerRole | null;
-    foulMessage?: string | null;
+    foulCode?: BidaFoulCode | null;
     isBallInHand?: boolean;
     isBreakShot?: boolean;
     breaker?: SeatRole;
@@ -84,7 +85,7 @@ export function useBidaRealtimeSync({
           currentTurn: event.payload.currentTurn,
           assignedGroups: event.payload.assignedGroups,
           winner: event.payload.winner,
-          foulMessage: event.payload.foulMessage,
+          foulCode: event.payload.foulCode,
           isBallInHand: event.payload.isBallInHand,
           isBreakShot: event.payload.isBreakShot,
           breaker: event.payload.breaker,

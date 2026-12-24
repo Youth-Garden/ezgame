@@ -1,5 +1,5 @@
 import { GameWinner, PlayerRole } from "@/shared/types";
-import { BidaBall, BidaBallType } from "../types";
+import { BidaBall, BidaBallType, BidaFoulCode } from "../types";
 import {
   respotEightBall,
   respawnCueBall,
@@ -9,7 +9,7 @@ import {
 export interface ShotSettledResult {
   settledBalls: BidaBall[];
   nextTurn: PlayerRole.HOST | PlayerRole.GUEST;
-  foulMessage: string | null;
+  foulCode: BidaFoulCode | null;
   winner: GameWinner | null;
   isBallInHand?: boolean;
   assignedGroups: {
@@ -39,7 +39,7 @@ export function evaluate8BallShot(params: {
   const firstContact = stepResult.firstContactBallId;
 
   let settledBalls = currentBalls;
-  let foulMessage: string | null = null;
+  let foulCode: BidaFoulCode | null = null;
   let shouldSwitchTurn = true;
   let winner: GameWinner | null = null;
 
@@ -60,7 +60,7 @@ export function evaluate8BallShot(params: {
 
   // 1. Cue Ball Scratch
   if (cueScratch) {
-    foulMessage = "Foul: Cue ball scratched!";
+    foulCode = BidaFoulCode.CUE_BALL_POCKETED;
     settledBalls = respawnCueBall(settledBalls);
   }
 
@@ -71,7 +71,7 @@ export function evaluate8BallShot(params: {
         // Scratch + 8-ball on break = Loss in standard competitive pool
         winner =
           activePlayer === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
-        foulMessage = "Foul: Pocketed 8-ball and scratched on break!";
+        foulCode = BidaFoulCode.EIGHT_BALL_WITH_SCRATCH;
       } else {
         // Respot 8-ball without loss, continue if other balls were made
         settledBalls = respotEightBall(settledBalls);
@@ -90,16 +90,16 @@ export function evaluate8BallShot(params: {
     }
 
     if (!cueScratch && firstContact === null) {
-      foulMessage = "Foul: Cue ball failed to hit any object ball!";
+      foulCode = BidaFoulCode.NO_BALL_HIT;
     }
 
     if (shouldSwitchTurn && !winner) {
       return {
         settledBalls,
         nextTurn: opponentRole,
-        foulMessage,
+        foulCode,
         winner: null,
-        isBallInHand: Boolean(foulMessage || cueScratch),
+        isBallInHand: Boolean(foulCode || cueScratch),
         assignedGroups,
       };
     }
@@ -107,9 +107,9 @@ export function evaluate8BallShot(params: {
     return {
       settledBalls,
       nextTurn: shouldSwitchTurn ? opponentRole : activePlayer,
-      foulMessage,
+      foulCode,
       winner,
-      isBallInHand: Boolean(foulMessage || cueScratch),
+      isBallInHand: Boolean(foulCode || cueScratch),
       assignedGroups,
     };
   }
@@ -126,17 +126,17 @@ export function evaluate8BallShot(params: {
       // Illegal 8-ball potting (before clearing suit, or scratch, or wrong ball first) = Instant Loss
       winner =
         activePlayer === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
-      foulMessage = cueScratch
-        ? "Foul: 8-ball pocketed with cue ball scratch! Opponent wins."
+      foulCode = cueScratch
+        ? BidaFoulCode.EIGHT_BALL_WITH_SCRATCH
         : hadGroupBallsLeft
-          ? "Foul: 8-ball pocketed before clearing all object balls! Opponent wins."
-          : "Foul: Illegal contact on 8-ball! Opponent wins.";
+          ? BidaFoulCode.EIGHT_BALL_EARLY
+          : BidaFoulCode.EIGHT_BALL_WRONG_CONTACT;
     }
 
     return {
       settledBalls,
       nextTurn: opponentRole,
-      foulMessage,
+      foulCode,
       winner,
       assignedGroups,
     };
@@ -145,7 +145,7 @@ export function evaluate8BallShot(params: {
   // 4. Contact & Cushion Foul Checks (WPA & Miniclip standard)
   if (!cueScratch) {
     if (firstContact === null) {
-      foulMessage = "Foul: Cue ball failed to hit any object ball!";
+      foulCode = BidaFoulCode.NO_BALL_HIT;
       shouldSwitchTurn = true;
     } else if (!isTableOpen) {
       const firstBall = settledBalls.find((b) => b.id === firstContact);
@@ -153,23 +153,23 @@ export function evaluate8BallShot(params: {
         const legalType =
           groupBallsBeforeShot === 0 ? BidaBallType.EIGHT_BALL : myGroup;
         if (firstBall.type !== legalType) {
-          foulMessage = `Foul: Hit opponent's ball (#${firstContact}) first!`;
+          foulCode = BidaFoulCode.WRONG_BALL_FIRST;
           shouldSwitchTurn = true;
         }
       }
     } else if (firstContact === 8) {
       // On an open table, hitting 8-ball first is a foul
-      foulMessage = "Foul: Cannot hit 8-ball first on an open table!";
+      foulCode = BidaFoulCode.WRONG_BALL_FIRST;
       shouldSwitchTurn = true;
     }
 
     // Cushion after contact rule (if no ball pocketed and no rail reached)
     if (
-      !foulMessage &&
+      !foulCode &&
       pocketedIds.length === 0 &&
       !stepResult.cushionHitAfterContact
     ) {
-      foulMessage = "Foul: No ball reached a cushion after contact!";
+      foulCode = BidaFoulCode.NO_CUSHION;
       shouldSwitchTurn = true;
     }
   }
@@ -180,7 +180,7 @@ export function evaluate8BallShot(params: {
     (id) => id >= 1 && id <= 15 && id !== 8,
   );
 
-  if (!foulMessage && validTargetPockets.length > 0) {
+  if (!foulCode && validTargetPockets.length > 0) {
     if (isTableOpen) {
       // Assign group based on first ball potted
       const firstPottedId = validTargetPockets[0];
@@ -213,9 +213,9 @@ export function evaluate8BallShot(params: {
   return {
     settledBalls,
     nextTurn: shouldSwitchTurn ? opponentRole : activePlayer,
-    foulMessage,
+    foulCode,
     winner,
-    isBallInHand: Boolean(foulMessage || cueScratch),
+    isBallInHand: Boolean(foulCode || cueScratch),
     assignedGroups: updatedGroups,
   };
 }

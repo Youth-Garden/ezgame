@@ -21,6 +21,7 @@
    - Failing to drive any ball to a rail after contact. This is not checked on the break, but a break that touches no ball is a foul.
    - Consequence: Turn ends, opponent receives Ball-in-Hand (can place the cue ball anywhere on the table).
    - A cue ball or 8-ball put back on its spot never overlaps another ball: it goes to the nearest free place on the long axis toward the foot cushion, or toward the head if there is none.
+   - The rules return a `BidaFoulCode`; its text comes from `game.bidaFoul` in each language file.
 4. **Win Condition**:
    - Clearing all 7 object balls of assigned group, followed by legally pocketing the 8-ball in any pocket.
 5. **Loss Conditions**:
