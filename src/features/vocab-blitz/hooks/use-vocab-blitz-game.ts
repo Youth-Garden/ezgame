@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { PlayerRole, GameWinner, RealtimeEventType } from "@/shared/types/room";
 import {
-  PlayerRole,
-  GameWinner,
-  RealtimeEventType,
-  type RealtimeEvent,
-} from "@/shared/types/room";
+  VocabBlitzRealtimeEventType,
+  type VocabBlitzRealtimeEvent,
+} from "../types";
 import {
   generateRandomVocabQuestions,
   VocabQuestion,
@@ -15,7 +14,7 @@ import { sounds } from "@/shared/lib/sound-effects";
 
 interface UseVocabBlitzGameProps {
   myRole: PlayerRole;
-  sendEvent: (event: RealtimeEvent) => Promise<void>;
+  sendEvent: (event: VocabBlitzRealtimeEvent) => Promise<void>;
   onShowResultDialog: (winner: GameWinner) => void;
 }
 
@@ -31,14 +30,15 @@ export function useVocabBlitzGame({
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [isAnswerRevealed, setIsAnswerRevealed] = useState(false);
   const [scores, setScores] = useState<
-    Record<PlayerRole.X | PlayerRole.O, number>
+    Record<PlayerRole.HOST | PlayerRole.GUEST, number>
   >({
-    [PlayerRole.X]: 0,
-    [PlayerRole.O]: 0,
+    [PlayerRole.HOST]: 0,
+    [PlayerRole.GUEST]: 0,
   });
   const [winner, setWinner] = useState<GameWinner | null>(null);
 
-  const currentRole = myRole === PlayerRole.O ? PlayerRole.O : PlayerRole.X;
+  const currentRole =
+    myRole === PlayerRole.GUEST ? PlayerRole.GUEST : PlayerRole.HOST;
   const currentQuestion: VocabQuestion = questions[roundIndex] ??
     questions[roundIndex % questions.length] ?? {
       id: "q_empty",
@@ -60,7 +60,7 @@ export function useVocabBlitzGame({
     setSelectedOption(null);
     setIsAnswerRevealed(false);
     setWinner(null);
-    setScores({ [PlayerRole.X]: 0, [PlayerRole.O]: 0 });
+    setScores({ [PlayerRole.HOST]: 0, [PlayerRole.GUEST]: 0 });
     return newQuestions;
   }, []);
 
@@ -84,7 +84,7 @@ export function useVocabBlitzGame({
       }));
 
       await sendEvent({
-        type: RealtimeEventType.GAME_MOVE,
+        type: VocabBlitzRealtimeEventType.GAME_MOVE,
         payload: {
           row: 0,
           col: 0,
@@ -100,14 +100,16 @@ export function useVocabBlitzGame({
       setTimeout(() => {
         if (roundIndex + 1 >= 8) {
           const finalScoreX =
-            scores[PlayerRole.X] + (currentRole === PlayerRole.X ? points : 0);
+            scores[PlayerRole.HOST] +
+            (currentRole === PlayerRole.HOST ? points : 0);
           const finalScoreO =
-            scores[PlayerRole.O] + (currentRole === PlayerRole.O ? points : 0);
+            scores[PlayerRole.GUEST] +
+            (currentRole === PlayerRole.GUEST ? points : 0);
           const matchWinner =
             finalScoreX > finalScoreO
-              ? GameWinner.X
+              ? GameWinner.HOST
               : finalScoreX < finalScoreO
-                ? GameWinner.O
+                ? GameWinner.GUEST
                 : GameWinner.DRAW;
           setWinner(matchWinner);
           onShowResultDialog(matchWinner);
@@ -131,10 +133,10 @@ export function useVocabBlitzGame({
     ],
   );
 
-  const handleRealtimeEvent = useCallback((event: RealtimeEvent) => {
-    if (event.type === RealtimeEventType.GAME_MOVE) {
+  const handleRealtimeEvent = useCallback((event: VocabBlitzRealtimeEvent) => {
+    if (event.type === VocabBlitzRealtimeEventType.GAME_MOVE) {
       const payload = event.payload as unknown as {
-        player: PlayerRole.X | PlayerRole.O;
+        player: PlayerRole.HOST | PlayerRole.GUEST;
         points: number;
       };
       setScores((prev) => ({
@@ -152,7 +154,7 @@ export function useVocabBlitzGame({
         setSelectedOption(null);
         setIsAnswerRevealed(false);
         setWinner(null);
-        setScores({ [PlayerRole.X]: 0, [PlayerRole.O]: 0 });
+        setScores({ [PlayerRole.HOST]: 0, [PlayerRole.GUEST]: 0 });
       }
     }
   }, []);

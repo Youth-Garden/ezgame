@@ -14,6 +14,7 @@ import {
 import {
   applyWerewolfAction,
   createWerewolfMatch,
+  isPackRole,
   resolveDayVote,
 } from "@/features/werewolf/utils/werewolf-rules";
 
@@ -104,6 +105,27 @@ function runBotTurnIfNeeded(
       continue;
     }
 
+    if (workingState.phase === WerewolfPhase.NIGHT_GUARDIAN) {
+      const guardian = alivePlayers.find(
+        (player) => player.role === WerewolfRole.GUARDIAN,
+      );
+      if (!guardian || guardian.id === localPlayerId || !guardian.isBot) {
+        break;
+      }
+      const chosen =
+        alivePlayers.find((player) => player.id !== guardian.id) ?? guardian;
+      const step = applyWerewolfAction(workingState, {
+        actionType: WerewolfActionType.PROTECT,
+        actorId: guardian.id,
+        targetId: chosen?.id ?? null,
+      });
+      if (!step.ok) {
+        break;
+      }
+      workingState = step.state;
+      continue;
+    }
+
     if (workingState.phase === WerewolfPhase.NIGHT_WEREWOLF) {
       const wolf = alivePlayers.find(
         (player) => player.role === WerewolfRole.WEREWOLF,
@@ -112,8 +134,10 @@ function runBotTurnIfNeeded(
         break;
       }
       const prey =
-        alivePlayers.find((player) => player.role !== WerewolfRole.WEREWOLF) ??
-        alivePlayers[0];
+        alivePlayers.find(
+          (player) =>
+            !isPackRole(player.role) && player.role !== WerewolfRole.DREAM_WOLF,
+        ) ?? alivePlayers[0];
       const step = applyWerewolfAction(workingState, {
         actionType: WerewolfActionType.KILL_VOTE,
         actorId: wolf.id,
@@ -147,7 +171,10 @@ function runBotTurnIfNeeded(
         break;
       }
       workingState = step.state;
-      if (step.data) {
+      if (
+        step.data === WerewolfSeerResult.WEREWOLF ||
+        step.data === WerewolfSeerResult.VILLAGER
+      ) {
         seerResult = step.data;
       }
       continue;
@@ -238,7 +265,10 @@ export function useWerewolfGame({
         return false;
       }
 
-      if (step.data) {
+      if (
+        step.data === WerewolfSeerResult.WEREWOLF ||
+        step.data === WerewolfSeerResult.VILLAGER
+      ) {
         setLastSeerResult(step.data);
       }
 

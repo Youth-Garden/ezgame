@@ -4,7 +4,11 @@ import { useCallback, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { CaroBoard } from "../components/caro-board";
 import { CaroScoreboard } from "../components/caro-scoreboard";
-import { CaroPlayer } from "../types";
+import {
+  CaroPlayer,
+  CaroRealtimeEventType,
+  type CaroRealtimeEvent,
+} from "../types";
 import { GameStage } from "@/shared/components/game-stage";
 
 import { GameActionBar } from "@/shared/components/game-action-bar";
@@ -14,7 +18,6 @@ import {
   GameType,
   PlayerRole,
   RealtimeEventType,
-  type RealtimeEvent,
 } from "@/shared/types";
 import { useCaroGame } from "../hooks/use-caro-game";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
@@ -45,10 +48,10 @@ export function CaroPlayPage() {
     gameType: GameType.CARO,
     defaultRoomCode: DEFAULT_CARO_CONFIG.defaultRoomCode,
     onResetGame: () => resetGame(CaroPlayer.X),
-    onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
+    onEventReceived: (event: CaroRealtimeEvent) => handleRealtimeEvent(event),
     onSurrenderConfirmed: async () => {
       const winner: GameWinner =
-        myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       setGameState((prev) => ({ ...prev, winner }));
       showResultDialog(winner);
       await sendEvent({
@@ -72,13 +75,13 @@ export function CaroPlayPage() {
 
   // Handle incoming broadcast events from peer
   const handleRealtimeEvent = useCallback(
-    (event: RealtimeEvent) => {
+    (event: CaroRealtimeEvent) => {
       switch (event.type) {
         case RealtimeEventType.REQUEST_ROOM_SYNC: {
           const current = latestGameStateRef.current;
           if (current.moveCount > 0) {
             sendEventRef.current({
-              type: RealtimeEventType.RESPONSE_CARO_SYNC,
+              type: CaroRealtimeEventType.RESPONSE_CARO_SYNC,
               payload: {
                 board: current.board,
                 currentTurn: current.currentTurn,
@@ -93,7 +96,7 @@ export function CaroPlayPage() {
           break;
         }
 
-        case RealtimeEventType.RESPONSE_CARO_SYNC: {
+        case CaroRealtimeEventType.RESPONSE_CARO_SYNC: {
           const {
             board,
             currentTurn,
@@ -113,17 +116,17 @@ export function CaroPlayPage() {
           break;
         }
 
-        case RealtimeEventType.GAME_MOVE: {
+        case CaroRealtimeEventType.GAME_MOVE: {
           const { row, col, player } = event.payload;
           const caroPlayer =
-            player === PlayerRole.X ? CaroPlayer.X : CaroPlayer.O;
+            player === PlayerRole.HOST ? CaroPlayer.X : CaroPlayer.O;
           applyMove(row, col, caroPlayer);
           break;
         }
 
         case RealtimeEventType.GAME_TIMEOUT_PASS_TURN: {
           const nextCaroTurn =
-            event.payload.nextTurn === PlayerRole.X
+            event.payload.nextTurn === PlayerRole.HOST
               ? CaroPlayer.X
               : CaroPlayer.O;
           setGameState((prev) => ({
@@ -142,7 +145,9 @@ export function CaroPlayPage() {
 
         case RealtimeEventType.PLAYER_SURRENDER: {
           const winner =
-            event.payload.player === PlayerRole.X ? GameWinner.O : GameWinner.X;
+            event.payload.player === PlayerRole.HOST
+              ? GameWinner.GUEST
+              : GameWinner.HOST;
           setGameState((prev) => ({ ...prev, winner }));
           showResultDialog(winner);
           break;
@@ -156,7 +161,7 @@ export function CaroPlayPage() {
   );
 
   // Turn permission calculation
-  const isMeX = myRole !== PlayerRole.O;
+  const isMeX = myRole !== PlayerRole.GUEST;
   const myTurnRole = isMeX ? CaroPlayer.X : CaroPlayer.O;
   const isMyTurn = gameState.currentTurn === myTurnRole;
 
@@ -179,9 +184,10 @@ export function CaroPlayPage() {
     onTimeOut: () => {
       // Turn timeout: switch turn to opponent without losing
       if (isMyTurn && !gameState.winner && isOpponentOnline) {
-        const nextTurn = myRole === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+        const nextTurn =
+          myRole === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
         const nextCaroTurn =
-          nextTurn === PlayerRole.X ? CaroPlayer.X : CaroPlayer.O;
+          nextTurn === PlayerRole.HOST ? CaroPlayer.X : CaroPlayer.O;
         setGameState((prev) => ({
           ...prev,
           currentTurn: nextCaroTurn,
@@ -219,7 +225,7 @@ export function CaroPlayPage() {
             myRole={myRole}
             winner={
               gameState.winner
-                ? gameState.winner === GameWinner.X
+                ? gameState.winner === GameWinner.HOST
                   ? CaroPlayer.X
                   : CaroPlayer.O
                 : null

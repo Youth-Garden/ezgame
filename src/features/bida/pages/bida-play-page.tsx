@@ -12,7 +12,6 @@ import {
   PlayerRole,
   RealtimeEventType,
   GameWinner,
-  type RealtimeEvent,
 } from "@/shared/types/room";
 import { BidaTable2D } from "../components/bida-table-2d";
 import { BidaScoreboard } from "../components/bida-scoreboard";
@@ -22,14 +21,20 @@ import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { DEFAULT_BIDA_CONFIG } from "../config/bida-config";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
 import { PageTransition } from "@/shared/components/page-transition";
-import { BidaTurnState } from "../types";
+import {
+  BidaTurnState,
+  BidaRealtimeEventType,
+  type BidaRealtimeEvent,
+} from "../types";
 
 export function BidaPlayPage() {
   const t = useTranslations("game");
   const tGames = useTranslations("games");
   const [isVertical, setIsVertical] = useState(false);
 
-  const realtimeHandlerRef = useRef<(event: RealtimeEvent) => void>(() => {});
+  const realtimeHandlerRef = useRef<(event: BidaRealtimeEvent) => void>(
+    () => {},
+  );
   const rematchHandlersRef = useRef<{
     onRequest: () => void;
     onAccept: () => void;
@@ -53,11 +58,11 @@ export function BidaPlayPage() {
     gameTitle: tGames("bida.title"),
     gameType: GameType.BIDA,
     defaultRoomCode: DEFAULT_BIDA_CONFIG.defaultRoomCode,
-    onEventReceived: (event: RealtimeEvent) =>
+    onEventReceived: (event: BidaRealtimeEvent) =>
       realtimeHandlerRef.current(event),
     onSurrenderConfirmed: async () => {
       const winner: GameWinner =
-        myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       showResultDialog(
         winner,
         false,
@@ -74,6 +79,9 @@ export function BidaPlayPage() {
 
   const {
     balls,
+    liveBallsRef,
+    prevBallsRef,
+    lastStepAtRef,
     currentTurn,
     turnState,
     lastFoul,
@@ -142,7 +150,8 @@ export function BidaPlayPage() {
     warningThresholdSeconds: DEFAULT_BIDA_CONFIG.warningThresholdSeconds,
     onTimeOut: () => {
       if (isMyTurn && isGameActive) {
-        const nextTurn = myRole === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+        const nextTurn =
+          myRole === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
         passTurnTimeout(nextTurn);
         sendEvent({
           type: RealtimeEventType.GAME_TIMEOUT_PASS_TURN,
@@ -174,7 +183,7 @@ export function BidaPlayPage() {
         <GameActionBar
           canSurrender={Boolean(isOpponentOnline)}
           onSurrender={promptSurrender}
-          maxWidthClass="max-w-[1360px]"
+          maxWidthClass="max-w-[720px]"
           leftContent={
             <Button
               variant="secondary"
@@ -191,7 +200,7 @@ export function BidaPlayPage() {
           }
         />
 
-        <div className="w-full max-w-[1360px]">
+        <div className="w-full max-w-[720px]">
           <BidaScoreboard
             currentTurn={currentTurn}
             myRole={myRole}
@@ -213,11 +222,14 @@ export function BidaPlayPage() {
         <GameBoard gameType={GameType.BIDA}>
           <BidaTable2D
             balls={balls}
+            liveBallsRef={liveBallsRef}
+            prevBallsRef={prevBallsRef}
+            lastStepAtRef={lastStepAtRef}
             isMyTurn={currentTurn === myRole}
             turnState={turnState}
             currentRole={myRole}
             myGroup={
-              myRole === PlayerRole.X || myRole === PlayerRole.O
+              myRole === PlayerRole.HOST || myRole === PlayerRole.GUEST
                 ? assignedGroups[myRole]
                 : null
             }
@@ -227,7 +239,7 @@ export function BidaPlayPage() {
             onPlaceCueBall={(posX, posY) => {
               placeCueBall(posX, posY);
               sendEvent({
-                type: RealtimeEventType.BIDA_STATE_SYNC,
+                type: BidaRealtimeEventType.BIDA_STATE_SYNC,
                 payload: {
                   balls: balls.map((ball) =>
                     ball.id === 0

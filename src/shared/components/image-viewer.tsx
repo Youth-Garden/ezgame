@@ -1,9 +1,10 @@
-"use client";
+'use client';
 
-import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
-import type { PortalProps } from "@/shared/types/portal.types";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import Image from "next/image";
+import { Button } from '@/shared/components/ui/button';
+import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
+import type { PortalProps } from '@/shared/types/portal.types';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import Image from 'next/image';
 import {
   useCallback,
   useEffect,
@@ -12,7 +13,7 @@ import {
   useState,
   type MouseEvent,
   type TouchEvent,
-} from "react";
+} from 'react';
 
 export interface ImageViewerImage {
   src: string;
@@ -29,14 +30,6 @@ export interface ImageViewerData {
   height?: number;
 }
 
-// Shared image gallery viewer dialog — any feature opens it through a
-// portal with a list of images and an initial index (the PWA install guide
-// is one consumer). Rendered as its own portal, so the shared backdrop dims
-// the page below it; the DialogContent is transparent, only the image shows.
-// Arrows sit outside the image so they never cover the artwork; keyboard,
-// swipe and thumbnails move between the images, wrapping around at the ends.
-// The stage reserves the current image's aspect ratio so nothing jumps while
-// loading, and clicking the empty area around the image closes the viewer.
 export function ImageViewer({
   isOpen,
   onDismiss,
@@ -48,7 +41,7 @@ export function ImageViewer({
       return [
         {
           src: data.imageSrc,
-          alt: "",
+          alt: '',
           width: data.width ?? 800,
           height: data.height ?? 600,
         },
@@ -107,11 +100,11 @@ export function ImageViewer({
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "ArrowLeft") goPrev();
-      if (event.key === "ArrowRight") goNext();
+      if (event.key === 'ArrowLeft') goPrev();
+      if (event.key === 'ArrowRight') goNext();
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, goPrev, goNext]);
 
   // Touch swipe: a horizontal swipe moves to the previous/next image.
@@ -130,8 +123,8 @@ export function ImageViewer({
   };
 
   const arrowClass = (enabled: boolean) =>
-    `flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-card text-foreground shadow-lg transition hover:bg-muted focus-visible:outline-2 ${
-      enabled ? "" : "cursor-default opacity-30 hover:bg-card"
+    `h-11 w-11 shrink-0 rounded-full bg-card p-0 text-foreground shadow-lg hover:bg-muted focus-visible:outline-2 ${
+      enabled ? '' : 'cursor-default disabled:opacity-30 hover:bg-card'
     }`;
 
   const counter = images.length > 0 && (
@@ -171,15 +164,17 @@ export function ImageViewer({
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="icon"
               onClick={goPrev}
               disabled={!canNavigate}
               aria-label="Ảnh trước"
               className={`${arrowClass(canNavigate)} hidden sm:flex`}
             >
               <ChevronLeft className="h-5 w-5" />
-            </button>
+            </Button>
 
             {current && (
               <div
@@ -189,7 +184,7 @@ export function ImageViewer({
                 {/* Reserved-space placeholder while the image loads. */}
                 <div
                   aria-hidden
-                  className="absolute inset-0 animate-pulse rounded-2xl bg-white/10"
+                  className="absolute inset-0 rounded-2xl bg-popover"
                 />
                 <Image
                   src={current.src}
@@ -200,71 +195,81 @@ export function ImageViewer({
                   priority
                   onLoad={() => setLoaded(true)}
                   className={`relative h-full w-full rounded-2xl object-contain transition-opacity duration-300 ${
-                    loaded ? "opacity-100" : "opacity-0"
+                    loaded ? 'opacity-100' : 'opacity-0'
                   }`}
                 />
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="icon-sm"
                   onClick={() => onDismiss?.()}
                   aria-label="Đóng"
-                  className="absolute right-3 top-3 rounded-full bg-card p-2 text-foreground shadow-lg transition-colors hover:bg-muted cursor-pointer"
+                  className="absolute right-3 top-3 bg-card shadow-lg hover:bg-muted"
                 >
                   <X className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
             )}
 
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="icon"
               onClick={goNext}
               disabled={!canNavigate}
               aria-label="Ảnh sau"
               className={`${arrowClass(canNavigate)} hidden sm:flex`}
             >
               <ChevronRight className="h-5 w-5" />
-            </button>
+            </Button>
           </div>
 
           {/* Control row: on mobile the arrows live here (below the image);
               on desktop only the counter shows. */}
           <div className="flex shrink-0 items-center gap-3">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="icon"
               onClick={goPrev}
               disabled={!canNavigate}
               aria-label="Ảnh trước"
               className={`${arrowClass(canNavigate)} sm:hidden`}
             >
               <ChevronLeft className="h-5 w-5" />
-            </button>
+            </Button>
             {counter}
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="icon"
               onClick={goNext}
               disabled={!canNavigate}
               aria-label="Ảnh sau"
               className={`${arrowClass(canNavigate)} sm:hidden`}
             >
               <ChevronRight className="h-5 w-5" />
-            </button>
+            </Button>
           </div>
 
           {images.length > 1 && (
             <div className="flex max-w-full shrink-0 gap-2 overflow-x-auto px-1 pb-1">
               {images.map((image, i) => (
-                <button
+                <Button
                   key={image.src}
                   type="button"
+                  variant="ghost"
+                  enableRipple={false}
                   onClick={() => setIndex(i)}
                   aria-label={image.alt}
                   aria-current={i === index}
                   style={{
                     aspectRatio: `${image.width} / ${image.height}`,
                   }}
-                  className={`h-14 shrink-0 cursor-pointer overflow-hidden rounded-lg transition-all ${
+                  className={`h-14 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 p-0 transition-opacity active:scale-100 focus-visible:ring-0 ${
                     i === index
-                      ? "opacity-100 ring-2 ring-white"
-                      : "opacity-60 hover:opacity-100"
+                      ? 'border-white opacity-100'
+                      : 'border-transparent opacity-60 hover:opacity-100'
                   }`}
                 >
                   <Image
@@ -274,7 +279,7 @@ export function ImageViewer({
                     height={image.height}
                     className="h-full w-full rounded-lg object-contain bg-card"
                   />
-                </button>
+                </Button>
               ))}
             </div>
           )}

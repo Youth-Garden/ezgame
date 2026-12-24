@@ -361,6 +361,59 @@ describe("wolf coordination registry", () => {
   });
 });
 
+describe("Tier A bot roles", () => {
+  test("fool bot votes for itself most days", () => {
+    const target = decideDayVote(
+      input({
+        role: WerewolfRole.FOOL,
+        phase: WerewolfPhase.DAY_VOTE,
+        random: fixedRandom(0.5),
+      }),
+    );
+    expect(target).toBe("bot_1");
+  });
+
+  test("executioner bot always pushes its target", () => {
+    const target = decideDayVote(
+      input({
+        role: WerewolfRole.EXECUTIONER,
+        phase: WerewolfPhase.DAY_VOTE,
+        executionerTargetId: "p3",
+        random: fixedRandom(0.99),
+      }),
+    );
+    expect(target).toBe("p3");
+  });
+
+  test("wolf seer bot scries a non-pack player in its phase", () => {
+    const actions = decideBotActions(
+      input({
+        role: WerewolfRole.WOLF_SEER,
+        phase: WerewolfPhase.NIGHT_WOLF_SEER,
+        packPlayerIds: ["bot_1", "p2"],
+        random: fixedRandom(0),
+      }),
+    );
+    expect(actions).toHaveLength(1);
+    expect(actions[0].actionType).toBe(WerewolfActionType.WOLF_SCRY);
+    expect(actions[0].targetId).toBe("p3");
+  });
+
+  test("wolf cub bot joins the pack kill vote", () => {
+    const actions = decideBotActions(
+      input({
+        role: WerewolfRole.WOLF_CUB,
+        phase: WerewolfPhase.NIGHT_WEREWOLF,
+        packPlayerIds: ["bot_1", "p2"],
+        random: fixedRandom(0),
+      }),
+    );
+    expect(actions).toHaveLength(1);
+    expect(actions[0].actionType).toBe(WerewolfActionType.KILL_VOTE);
+    expect(actions[0].targetId).toBe("p3");
+  });
+});
+
 describe("bot timing (§8.3)", () => {
   test("random delay stays within 0.5–2 s", () => {
     for (let roll = 0; roll <= 20; roll += 1) {

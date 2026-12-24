@@ -19,18 +19,20 @@
  */
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { createBotSupabaseClient } from "@/shared/lib/supabase";
+import { PlayerRole } from "@/shared/types";
 import {
-  PlayerRole,
-  RealtimeEventType,
-  type RealtimeEvent,
-} from "@/shared/types";
-import type { WerewolfSyncState } from "@/shared/types/room";
-import { deriveWerewolfRoles } from "../utils/werewolf-rules";
+  deriveExecutionerTarget,
+  deriveWerewolfRoles,
+  isPackRole,
+} from "../utils/werewolf-rules";
 import {
   WerewolfActionType,
   WerewolfPhase,
   WerewolfRole,
   WerewolfSeerResult,
+  WerewolfRealtimeEventType,
+  type WerewolfRealtimeEvent,
+  type WerewolfSyncState,
 } from "../types";
 import {
   decideBotActions,
@@ -121,7 +123,7 @@ export class BotClient {
     this.channel = channel;
     channel
       .on("broadcast", { event: "game_event" }, ({ payload }) => {
-        if (payload) this.handleGameEvent(payload as RealtimeEvent);
+        if (payload) this.handleGameEvent(payload as WerewolfRealtimeEvent);
       })
       .subscribe(async (status) => {
         if (status !== "SUBSCRIBED") return;
@@ -139,7 +141,7 @@ export class BotClient {
         setTimeout(() => {
           if (!this.started) return;
           void this.sendEvent({
-            type: RealtimeEventType.WEREWOLF_REQUEST_SYNC,
+            type: WerewolfRealtimeEventType.WEREWOLF_REQUEST_SYNC,
             payload: {
               from: this.clientId,
               timestamp: Date.now(),
@@ -167,7 +169,7 @@ export class BotClient {
     this.supabaseClient = null;
   }
 
-  private async sendEvent(event: RealtimeEvent): Promise<void> {
+  private async sendEvent(event: WerewolfRealtimeEvent): Promise<void> {
     if (!this.channel) return;
     try {
       await this.channel.send({
@@ -199,9 +201,9 @@ export class BotClient {
     });
   }
 
-  private handleGameEvent(event: RealtimeEvent): void {
+  private handleGameEvent(event: WerewolfRealtimeEvent): void {
     switch (event.type) {
-      case RealtimeEventType.WEREWOLF_GAME_START: {
+      case WerewolfRealtimeEventType.WEREWOLF_GAME_START: {
         const { seed, playerIds, roster } = event.payload as {
           seed: number;
           playerIds: string[];
@@ -224,7 +226,7 @@ export class BotClient {
         this.actedKey = null;
         break;
       }
-      case RealtimeEventType.WEREWOLF_STATE_SYNC: {
+      case WerewolfRealtimeEventType.WEREWOLF_STATE_SYNC: {
         const syncState = event.payload.state as WerewolfSyncState;
         this.phase = syncState.phase as WerewolfPhase;
         this.round = syncState.round;
@@ -241,7 +243,18 @@ export class BotClient {
         this.maybeAct();
         break;
       }
-      case RealtimeEventType.WEREWOLF_PRIVATE_REVEAL: {
+      case WerewolfRealtimeEventType.WEREWOLF_CONVERTED: {
+        // The pack turned someone: fold it into the local deal view.
+        // Own role, pack lists and Seer memory all read this.roles.
+        if (this.deal && this.roles) {
+          const index = this.deal.playerIds.indexOf(event.payload.playerId);
+          if (index >= 0) {
+            this.roles[index] = WerewolfRole.WEREWOLF;
+          }
+        }
+        break;
+      }
+      case WerewolfRealtimeEventType.WEREWOLF_PRIVATE_REVEAL: {
         // Only the Witch this reveal is for acts on it; every other
         // client (bot or human) ignores it.
         if (event.payload.forPlayerId !== this.clientId) break;
@@ -296,15 +309,50 @@ export class BotClient {
     const ownIndex = this.deal.playerIds.indexOf(this.clientId);
     if (ownIndex < 0) return [];
     const role = this.roles[ownIndex];
+    // The Dream Wolf sleeps until a pack member dies: dormant it knows
+    // nothing of the pack; awake it joins (and learns) the pack like any
+    // other wolf. Deaths are public, so this is legitimately known.
+    const dreamWolfAwake =
+      role === WerewolfRole.DREAM_WOLF &&
+      this.deal.playerIds.some((id, index) => {
+        if (id === this.clientId) return false;
+        const otherRole = this.roles?.[index];
+        const syncPlayer = this.syncPlayers.find((player) => player.id === id);
+        return (
+          otherRole !== undefined &&
+          isPackRole(otherRole) &&
+          syncPlayer !== undefined &&
+          !syncPlayer.isAlive
+        );
+      });
     const packPlayerIds =
-      role === WerewolfRole.WEREWOLF || role === WerewolfRole.MINION
-        ? this.deal.playerIds.filter(
-            (id, index) => this.roles?.[index] === WerewolfRole.WEREWOLF,
-          )
+      isPackRole(role) || role === WerewolfRole.MINION || dreamWolfAwake
+        ? this.deal.playerIds.filter((id, index) => {
+            const packRole = this.roles?.[index];
+            return packRole
+              ? isPackRole(packRole) || packRole === WerewolfRole.DREAM_WOLF
+              : false;
+          })
         : [];
+    // The Executioner derives its target from the deal seed; if the
+    // target is dead while the game continues, it died unlynched and
+    // this bot has become the Fool.
+    const execTargetId =
+      role === WerewolfRole.EXECUTIONER
+        ? deriveExecutionerTarget(
+            this.deal.playerIds,
+            this.roles,
+            this.deal.seed,
+          )
+        : null;
+    const execTarget = execTargetId
+      ? this.syncPlayers.find((player) => player.id === execTargetId)
+      : undefined;
+    const effectiveRole =
+      execTarget && !execTarget.isAlive ? WerewolfRole.FOOL : role;
     const actions = decideBotActions({
       botId: this.clientId,
-      role,
+      role: effectiveRole,
       phase,
       players: this.syncPlayers,
       packPlayerIds,
@@ -321,6 +369,8 @@ export class BotClient {
       witchPoisonUsed: this.witchPoisonUsed,
       lastProtectedPlayerId: this.lastProtectedPlayerId,
       pendingHunterId: this.pendingHunterId,
+      executionerTargetId: execTargetId,
+      dreamWolfAwake,
     });
     // Record the pack's pick so the other wolf bots in this tab follow it.
     if (phase === WerewolfPhase.NIGHT_WEREWOLF) {
@@ -340,7 +390,7 @@ export class BotClient {
   ): Promise<void> {
     for (const action of actions) {
       await this.sendEvent({
-        type: RealtimeEventType.WEREWOLF_ACTION,
+        type: WerewolfRealtimeEventType.WEREWOLF_ACTION,
         payload: {
           actorId: this.clientId,
           actionType: action.actionType,
@@ -364,8 +414,7 @@ export class BotClient {
         if (targetRole) {
           this.inspected.set(
             action.targetId,
-            targetRole === WerewolfRole.WEREWOLF ||
-              targetRole === WerewolfRole.LYCAN
+            isPackRole(targetRole) || targetRole === WerewolfRole.LYCAN
               ? WerewolfSeerResult.WEREWOLF
               : WerewolfSeerResult.VILLAGER,
           );

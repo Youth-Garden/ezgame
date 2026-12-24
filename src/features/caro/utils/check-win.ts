@@ -76,7 +76,7 @@ export function checkWin(
     // 5 or more consecutive pieces
     if (lineCoords.length >= 5) {
       return {
-        winner: player === CaroPlayer.X ? GameWinner.X : GameWinner.O,
+        winner: player === CaroPlayer.X ? GameWinner.HOST : GameWinner.GUEST,
         winningLine: lineCoords,
       };
     }

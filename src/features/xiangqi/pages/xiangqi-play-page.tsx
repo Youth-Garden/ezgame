@@ -9,7 +9,6 @@ import {
   GameWinner,
   PlayerRole,
   RealtimeEventType,
-  type RealtimeEvent,
 } from "@/shared/types/room";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
@@ -17,7 +16,12 @@ import { DEFAULT_XIANGQI_CONFIG } from "../config/xiangqi-config";
 import { useXiangqiGame } from "../hooks/use-xiangqi-game";
 import { XiangqiBoard } from "../components/xiangqi-board";
 import { XiangqiScoreboard } from "../components/xiangqi-scoreboard";
-import { XiangqiColor, XiangqiMove } from "../types";
+import {
+  XiangqiColor,
+  XiangqiMove,
+  XiangqiRealtimeEventType,
+  type XiangqiRealtimeEvent,
+} from "../types";
 
 export function XiangqiPlayPage() {
   const t = useTranslations("game");
@@ -46,10 +50,11 @@ export function XiangqiPlayPage() {
     gameType: GameType.XIANGQI,
     defaultRoomCode: DEFAULT_XIANGQI_CONFIG.defaultRoomCode,
     onResetGame: () => resetGame(),
-    onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
+    onEventReceived: (event: XiangqiRealtimeEvent) =>
+      handleRealtimeEvent(event),
     onSurrenderConfirmed: async () => {
       const gameWinner: GameWinner =
-        myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       setGameWinner(gameWinner);
       showResultDialog(gameWinner);
       await sendEvent({
@@ -83,8 +88,8 @@ export function XiangqiPlayPage() {
   });
 
   const handleRealtimeEvent = useCallback(
-    (event: RealtimeEvent) => {
-      if (event.type === RealtimeEventType.GAME_MOVE) {
+    (event: XiangqiRealtimeEvent) => {
+      if (event.type === XiangqiRealtimeEventType.GAME_MOVE) {
         const payload = event.payload;
         if (
           payload &&
@@ -111,7 +116,9 @@ export function XiangqiPlayPage() {
         const surrenderingPlayer = (event.payload as { player: PlayerRole })
           ?.player;
         const gameWinner: GameWinner =
-          surrenderingPlayer === PlayerRole.X ? GameWinner.O : GameWinner.X;
+          surrenderingPlayer === PlayerRole.HOST
+            ? GameWinner.GUEST
+            : GameWinner.HOST;
         setGameWinner(gameWinner);
         showResultDialog(gameWinner);
       } else if (event.type === RealtimeEventType.GAME_TIMEOUT_PASS_TURN) {
@@ -147,7 +154,7 @@ export function XiangqiPlayPage() {
       if (isMyTurn) {
         if (DEFAULT_XIANGQI_CONFIG.timeoutDefeat) {
           const gameWinner: GameWinner =
-            myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+            myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
           setGameWinner(gameWinner);
           showResultDialog(gameWinner);
           await sendEvent({
@@ -161,7 +168,7 @@ export function XiangqiPlayPage() {
         } else {
           passTurnTimeout();
           const nextRole =
-            myRole === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+            myRole === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
           await sendEvent({
             type: RealtimeEventType.GAME_TIMEOUT_PASS_TURN,
             payload: {

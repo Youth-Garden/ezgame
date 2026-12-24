@@ -133,11 +133,9 @@ export function MatchStartVsDialog({
 
           {/* Central Animated VS Badge */}
           <div className="flex flex-col items-center justify-center px-2">
-            <div className="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-muted shadow-lg">
-              <span className="text-lg font-black italic tracking-tighter text-foreground">
-                VS
-              </span>
-            </div>
+            <span className="text-lg font-black italic tracking-tighter text-foreground">
+              VS
+            </span>
           </div>
 
           {/* Player 2 (Right) */}

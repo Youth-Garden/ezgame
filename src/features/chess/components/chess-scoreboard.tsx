@@ -9,7 +9,7 @@ import { ChessPieceColor, ChessPieceType } from "../types";
 import { PIECE_SYMBOLS } from "../utils/chess-display";
 
 export interface ChessScoreboardProps extends BaseGameScoreboardProps<
-  PlayerRole.X | PlayerRole.O
+  PlayerRole.HOST | PlayerRole.GUEST
 > {
   isInCheckColor: ChessPieceColor | null;
   capturedWhite: ChessPieceType[]; // Pieces captured from White
@@ -60,7 +60,7 @@ export function ChessScoreboard({
 }: ChessScoreboardProps) {
   const t = useTranslations("game");
 
-  const isWhite = myRole === PlayerRole.X;
+  const isWhite = myRole === PlayerRole.HOST;
   const myChessColor = isWhite ? ChessPieceColor.WHITE : ChessPieceColor.BLACK;
   const oppChessColor = isWhite ? ChessPieceColor.BLACK : ChessPieceColor.WHITE;
 

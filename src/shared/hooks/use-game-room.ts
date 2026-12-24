@@ -1,50 +1,51 @@
-"use client";
+'use client';
 
-import { useParams, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ConfirmDialog,
   type ConfirmDialogData,
-} from "@/shared/components/confirm-dialog";
-import { usePortal } from "@/shared/components/portal";
+} from '@/shared/components/confirm-dialog';
+import { usePortal } from '@/shared/components/portal';
 import {
   ResultDialog,
   type ResultDialogData,
-} from "@/shared/components/result-dialog";
-import { usePlayerProfile } from "@/shared/hooks/use-player-profile";
-import { useRoomRealtime } from "@/shared/hooks/use-room-realtime";
-import {
-  resolveInitialRoomRole,
-  persistRoomRole,
-} from "@/shared/utils/room-role";
-import { generateRoomCode } from "@/shared/lib/utils";
-import { usePortalStore } from "@/shared/store/portal.store";
-import { useMatchVsTrigger, useOpponentDisconnect } from "./game-room";
+} from '@/shared/components/result-dialog';
+import { usePlayerProfile } from '@/shared/hooks/use-player-profile';
+import { useRoomRealtime } from '@/shared/hooks/use-room-realtime';
+import { generateRoomCode } from '@/shared/lib/utils';
+import { usePortalStore } from '@/shared/store/portal.store';
 import {
   GameType,
   GameWinner,
   PlayerRole,
   RealtimeEventType,
   type RealtimeEvent,
-} from "@/shared/types/room";
+  type RealtimeEventLike,
+} from '@/shared/types/room';
+import {
+  persistRoomRole,
+  resolveInitialRoomRole,
+} from '@/shared/utils/room-role';
+import { useParams, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMatchVsTrigger, useOpponentDisconnect } from './game-room';
 
-interface UseGameRoomParams {
+interface UseGameRoomParams<TEvent extends RealtimeEventLike = RealtimeEvent> {
   gameTitle: string;
   gameType?: GameType;
   defaultRoomCode?: string;
   onResetGame?: () => void;
-  onEventReceived?: (event: RealtimeEvent) => void;
+  onEventReceived?: (event: TEvent) => void;
   onSurrenderConfirmed?: () => Promise<void> | void;
 }
 
-export function useGameRoom({
+export function useGameRoom<TEvent extends RealtimeEventLike = RealtimeEvent>({
   gameTitle,
   gameType = GameType.CARO,
   defaultRoomCode,
   onResetGame,
   onEventReceived,
   onSurrenderConfirmed,
-}: UseGameRoomParams) {
+}: UseGameRoomParams<TEvent>) {
   const routeParams = useParams();
   const searchParams = useSearchParams();
 
@@ -58,7 +59,7 @@ export function useGameRoom({
   const roomCode = rawCode.toUpperCase();
 
   const [myRole, setMyRoleState] = useState<PlayerRole>(() =>
-    resolveInitialRoomRole(searchParams?.get("role"), roomCode),
+    resolveInitialRoomRole(searchParams?.get('role'), roomCode),
   );
 
   const setMyRole = useCallback(
@@ -82,9 +83,14 @@ export function useGameRoom({
   const isGameOverRef = useRef(false);
   const [isGameStarted, setIsGameStarted] = useState(false);
   const isHost = myRole === PlayerRole.HOST;
-  const sendEventRef = useRef<(event: RealtimeEvent) => Promise<void>>(
-    async () => {},
-  );
+  const sendEventRef = useRef<(event: TEvent) => Promise<void>>(async () => {});
+
+  // Shared lifecycle events are part of every caller's TEvent union by
+  // construction (feature unions extend the shared RealtimeEvent), so this
+  // is the one place they are widened to TEvent.
+  const sendSharedEvent = useCallback(async (event: RealtimeEvent) => {
+    await sendEventRef.current(event as unknown as TEvent);
+  }, []);
   const latestWinnerRef = useRef<GameWinner | null>(null);
 
   // Rematch actions
@@ -96,22 +102,22 @@ export function useGameRoom({
       () => requestRematch(),
       () => acceptRematch(),
     );
-    await sendEventRef.current({
+    await sendSharedEvent({
       type: RealtimeEventType.REMATCH_REQUEST,
       payload: { from: myRole },
     });
-  }, [myRole]);
+  }, [myRole, sendSharedEvent]);
 
   const acceptRematch = useCallback(async () => {
     onResetGame?.();
     setIsGameStarted(true);
     isGameOverRef.current = false;
     dismissResultDialog();
-    await sendEventRef.current({
+    await sendSharedEvent({
       type: RealtimeEventType.REMATCH_ACCEPT,
       payload: { acceptedBy: myRole },
     });
-  }, [myRole, onResetGame, dismissResultDialog]);
+  }, [myRole, onResetGame, dismissResultDialog, sendSharedEvent]);
 
   const showResultDialog = useCallback(
     (
@@ -120,7 +126,7 @@ export function useGameRoom({
       isRequestedByOpponent: boolean = false,
       onRequestRematch?: () => void,
       onAcceptRematch?: () => void,
-      reason?: "normal" | "opponent_left",
+      reason?: 'normal' | 'opponent_left',
     ) => {
       latestWinnerRef.current = currentWinner;
       if (currentWinner) {
@@ -129,7 +135,7 @@ export function useGameRoom({
       presentResultDialog({
         winner: currentWinner,
         myRole,
-        reason: reason || "normal",
+        reason: reason || 'normal',
         isRematchRequestedByMe: isRequestedByMe,
         isRematchRequestedByOpponent: isRequestedByOpponent,
         onRequestRematch: onRequestRematch || (() => requestRematch()),
@@ -141,7 +147,7 @@ export function useGameRoom({
 
   // Realtime Events
   const handleInternalEventReceived = useCallback(
-    (event: RealtimeEvent) => {
+    (event: TEvent) => {
       if (
         event.type === RealtimeEventType.GAME_START ||
         event.type === RealtimeEventType.REMATCH_ACCEPT ||
@@ -180,7 +186,7 @@ export function useGameRoom({
     sendEvent,
     isSupabaseConfigured,
     expectedOpponentRole,
-  } = useRoomRealtime({
+  } = useRoomRealtime<TEvent>({
     roomCode,
     myRole,
     profile: myProfile,
@@ -190,11 +196,11 @@ export function useGameRoom({
 
   const startGame = useCallback(async () => {
     setIsGameStarted(true);
-    await sendEvent({
+    await sendSharedEvent({
       type: RealtimeEventType.GAME_START,
       payload: { startedBy: myRole, timestamp: Date.now() },
     });
-  }, [myRole, sendEvent]);
+  }, [myRole, sendSharedEvent]);
 
   useEffect(() => {
     sendEventRef.current = sendEvent;
@@ -203,20 +209,20 @@ export function useGameRoom({
   useEffect(() => {
     if (isOpponentOnline && opponentProfile) {
       setHasOpponentEverJoined(true);
-      sendEvent({
+      sendSharedEvent({
         type: RealtimeEventType.REQUEST_ROOM_SYNC,
         payload: {
           from: myRole,
           clientId:
-            typeof window !== "undefined"
-              ? window.sessionStorage.getItem("client_id") || ""
-              : "",
+            typeof window !== 'undefined'
+              ? window.sessionStorage.getItem('client_id') || ''
+              : '',
         },
       }).catch((err) =>
-        console.error("[GameRoom] Failed to request room sync:", err),
+        console.error('[GameRoom] Failed to request room sync:', err),
       );
     }
-  }, [isOpponentOnline, opponentProfile, myRole, sendEvent]);
+  }, [isOpponentOnline, opponentProfile, myRole, sendSharedEvent]);
 
   // Sub-hook 1: Match VS Dialog
   useMatchVsTrigger({
@@ -227,7 +233,7 @@ export function useGameRoom({
     gameTitle,
     gameType,
     onFinishFanfare: () => {
-      if (myRole === PlayerRole.X) {
+      if (myRole === PlayerRole.HOST) {
         startGame().catch(() => {});
       } else {
         setIsGameStarted(true);
@@ -249,7 +255,7 @@ export function useGameRoom({
         false,
         undefined,
         undefined,
-        "opponent_left",
+        'opponent_left',
       );
     },
   });
@@ -258,12 +264,12 @@ export function useGameRoom({
   const promptSurrender = useCallback(() => {
     if (myRole === PlayerRole.SPECTATOR) return;
     presentConfirmDialog({
-      title: "Surrender Match?",
+      title: 'Surrender Match?',
       description:
-        "Are you sure you want to surrender this match? Your opponent will be awarded the win.",
-      confirmText: "Surrender",
-      variant: "destructive",
-      icon3D: "defeat-3d",
+        'Are you sure you want to surrender this match? Your opponent will be awarded the win.',
+      confirmText: 'Surrender',
+      variant: 'destructive',
+      icon3D: 'defeat-3d',
       onConfirm: async () => {
         await onSurrenderConfirmed?.();
       },

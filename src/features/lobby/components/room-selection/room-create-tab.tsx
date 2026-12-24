@@ -15,8 +15,6 @@ export interface RoomCreateTabProps {
   onCaroBoardSizeChange: (size: number) => void;
   timeoutDefeat: boolean;
   onTimeoutDefeatChange: (enabled: boolean) => void;
-  playerCount?: number;
-  onPlayerCountChange?: (count: number) => void;
   nightActionTimeout?: number;
   onNightActionTimeoutChange?: (seconds: number) => void;
   dayVoteTimeout?: number;
@@ -34,8 +32,6 @@ export function RoomCreateTab({
   onCaroBoardSizeChange,
   timeoutDefeat,
   onTimeoutDefeatChange,
-  playerCount,
-  onPlayerCountChange,
   nightActionTimeout,
   onNightActionTimeoutChange,
   dayVoteTimeout,
@@ -72,8 +68,6 @@ export function RoomCreateTab({
         onCaroBoardSizeChange={onCaroBoardSizeChange}
         timeoutDefeat={timeoutDefeat}
         onTimeoutDefeatChange={onTimeoutDefeatChange}
-        playerCount={playerCount}
-        onPlayerCountChange={onPlayerCountChange}
         nightActionTimeout={nightActionTimeout}
         onNightActionTimeoutChange={onNightActionTimeoutChange}
         dayVoteTimeout={dayVoteTimeout}

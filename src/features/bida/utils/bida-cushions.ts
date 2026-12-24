@@ -59,7 +59,7 @@ export function createTableCushions(): Matter.Body[] {
   const topRailLeft = createChamferedCushion([
     { x: 50, y: -25 },
     { x: 400, y: -25 },
-    { x: 396.6, y: CUSHION_HEIGHT },
+    { x: 397.5, y: CUSHION_HEIGHT },
     { x: 86.2, y: CUSHION_HEIGHT },
   ]);
 
@@ -68,20 +68,20 @@ export function createTableCushions(): Matter.Body[] {
     { x: 440, y: -25 },
     { x: 790, y: -25 },
     { x: 753.8, y: CUSHION_HEIGHT },
-    { x: 443.4, y: CUSHION_HEIGHT },
+    { x: 442.5, y: CUSHION_HEIGHT },
   ]);
 
   // 3. Bottom-Left Rail: from corner pocket BL to center pocket BC
   const botRailLeft = createChamferedCushion([
     { x: 86.2, y: TABLE_HEIGHT - CUSHION_HEIGHT },
-    { x: 396.6, y: TABLE_HEIGHT - CUSHION_HEIGHT },
+    { x: 397.5, y: TABLE_HEIGHT - CUSHION_HEIGHT },
     { x: 400, y: TABLE_HEIGHT + 25 },
     { x: 50, y: TABLE_HEIGHT + 25 },
   ]);
 
   // 4. Bottom-Right Rail: from center pocket BC to corner pocket BR
   const botRailRight = createChamferedCushion([
-    { x: 443.4, y: TABLE_HEIGHT - CUSHION_HEIGHT },
+    { x: 442.5, y: TABLE_HEIGHT - CUSHION_HEIGHT },
     { x: 753.8, y: TABLE_HEIGHT - CUSHION_HEIGHT },
     { x: 790, y: TABLE_HEIGHT + 25 },
     { x: 440, y: TABLE_HEIGHT + 25 },

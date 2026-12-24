@@ -6,34 +6,38 @@ import { getSupabaseClient, isSupabaseConfigured } from "@/shared/lib/supabase";
 import { getAvatarUrl, type AvatarStyle } from "@/shared/lib/avatar";
 import {
   PlayerRole,
-  RealtimeEventType,
   type PlayerPresence,
   type PlayerProfile,
-  type RealtimeEvent,
 } from "@/shared/types";
 import { usePlayerProfile } from "@/shared/hooks/use-player-profile";
 import { ApiRouteEnum } from "@/shared/constants/routes";
-import { GameType, type WerewolfSyncState } from "@/shared/types/room";
+import { GameType } from "@/shared/types/room";
 import { DEFAULT_WEREWOLF_CONFIG } from "../config/werewolf-config";
 import {
   applyWerewolfAction,
   createSeededRng,
   createWerewolfMatch,
+  deriveExecutionerTarget,
   deriveWerewolfRoles,
   evaluateWerewolfWin,
   getRoleFaction,
+  isPackRole,
   resolveDayVote,
   skipCurrentPhase,
 } from "../utils/werewolf-rules";
 import {
   WerewolfActionType,
+  WerewolfFaction,
   WerewolfPhase,
   WerewolfRole,
   WerewolfSeerResult,
+  WerewolfRealtimeEventType,
   type WerewolfMatchState,
   type WerewolfPlayerInput,
   type WerewolfPlayerState,
   type WerewolfPublicState,
+  type WerewolfRealtimeEvent,
+  type WerewolfSyncState,
 } from "../types";
 import {
   MAX_CHAT_MESSAGES,
@@ -84,6 +88,7 @@ function toPublicState(state: WerewolfMatchState): WerewolfPublicState {
     lastNightEliminatedId: state.lastNightEliminatedId,
     lastDayEliminatedId: state.lastDayEliminatedId,
     winnerFaction: state.winnerFaction,
+    winnerPlayerId: state.winnerPlayerId,
     winReason: state.winReason,
     logs: state.logs.slice(-20),
     pendingHunterShot: state.pendingHunterShot,
@@ -103,6 +108,7 @@ function toSyncState(state: WerewolfMatchState): WerewolfSyncState {
     lastNightEliminatedId: state.lastNightEliminatedId,
     lastDayEliminatedId: state.lastDayEliminatedId,
     winnerFaction: state.winnerFaction,
+    winnerPlayerId: state.winnerPlayerId,
     winReason: state.winReason,
     logs: state.logs.slice(-20),
     pendingHunterShot: state.pendingHunterShot,
@@ -133,6 +139,7 @@ function mergeSyncState(
     lastDayEliminatedId: syncState.lastDayEliminatedId,
     winnerFaction:
       syncState.winnerFaction as WerewolfPublicState["winnerFaction"],
+    winnerPlayerId: syncState.winnerPlayerId ?? null,
     winReason: syncState.winReason as WerewolfPublicState["winReason"],
     logs: syncState.logs as unknown as WerewolfPublicState["logs"],
     pendingHunterShot: syncState.pendingHunterShot
@@ -152,7 +159,9 @@ function timeoutForPhase(
 ): number | null {
   if (
     phase === WerewolfPhase.NIGHT_DOCTOR ||
+    phase === WerewolfPhase.NIGHT_GUARDIAN ||
     phase === WerewolfPhase.NIGHT_WEREWOLF ||
+    phase === WerewolfPhase.NIGHT_WOLF_SEER ||
     phase === WerewolfPhase.NIGHT_SEER ||
     phase === WerewolfPhase.NIGHT_WITCH ||
     phase === WerewolfPhase.HUNTER_SHOT
@@ -174,9 +183,21 @@ function phaseActorMissing(state: WerewolfMatchState): boolean {
       (player) => player.isAlive && player.role === WerewolfRole.DOCTOR,
     );
   }
+  if (state.phase === WerewolfPhase.NIGHT_GUARDIAN) {
+    return !state.players.some(
+      (player) => player.isAlive && player.role === WerewolfRole.GUARDIAN,
+    );
+  }
   if (state.phase === WerewolfPhase.NIGHT_WEREWOLF) {
     return !state.players.some(
-      (player) => player.isAlive && player.role === WerewolfRole.WEREWOLF,
+      (player) =>
+        player.isAlive &&
+        (isPackRole(player.role) || player.role === WerewolfRole.DREAM_WOLF),
+    );
+  }
+  if (state.phase === WerewolfPhase.NIGHT_WOLF_SEER) {
+    return !state.players.some(
+      (player) => player.isAlive && player.role === WerewolfRole.WOLF_SEER,
     );
   }
   if (state.phase === WerewolfPhase.NIGHT_SEER) {
@@ -221,7 +242,6 @@ function buildRoster(
 }
 
 export interface WerewolfRoomConfig {
-  playerCount?: number;
   nightActionTimeoutSeconds?: number;
   dayVoteTimeoutSeconds?: number;
   /** Dev-mode flag (§8.5): true only in a development build. Default off. */
@@ -253,6 +273,8 @@ export function useWerewolfRoom({
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [lastSeerResult, setLastSeerResult] =
     useState<WerewolfSeerResult | null>(null);
+  const [lastWolfSeerResult, setLastWolfSeerResult] =
+    useState<WerewolfFaction | null>(null);
   /** The wolf victim revealed to the local Witch this round (if any). */
   const [witchReveal, setWitchReveal] = useState<{
     victimId: string;
@@ -268,6 +290,11 @@ export function useWerewolfRoom({
     poison: false,
   });
   const [lastErrorCode, setLastErrorCode] = useState<string | null>(null);
+  // Player turned by the pack (Kitten Wolf revenge), learned from the
+  // host's WEREWOLF_CONVERTED broadcast; null until one lands.
+  const [convertedPlayerId, setConvertedPlayerId] = useState<string | null>(
+    null,
+  );
   // P1 (g): latency of the last channel.send ack (ms), for the live baseline.
   const [lastBroadcastAckMs, setLastBroadcastAckMs] = useState(0);
   const [roomConfig, setRoomConfig] = useState<WerewolfRoomConfig | null>(null);
@@ -317,7 +344,7 @@ export function useWerewolfRoom({
   const leaveTimersRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
   const lastMergedStateRef = useRef<WerewolfMatchState | null>(null);
   const phaseDeadlineRef = useRef<number | null>(null);
-  const handleRealtimeEventRef = useRef<(event: RealtimeEvent) => void>(
+  const handleRealtimeEventRef = useRef<(event: WerewolfRealtimeEvent) => void>(
     () => {},
   );
   const markPlayerOutRef = useRef<(playerId: string) => void>(() => {});
@@ -373,7 +400,7 @@ export function useWerewolfRoom({
     };
   }, [roomConfig]);
 
-  const targetPlayerCount = roomConfig?.playerCount ?? 8;
+  const targetPlayerCount = DEFAULT_WEREWOLF_CONFIG.maxPlayers;
 
   const allowBots = allowBotsOption === true || roomConfig?.allowBots === true;
   const allowBotsRef = useRef(allowBots);
@@ -411,7 +438,7 @@ export function useWerewolfRoom({
   const isGameStarted = deal !== null;
 
   const sendEvent = useCallback(
-    async (event: RealtimeEvent) => {
+    async (event: WerewolfRealtimeEvent) => {
       if (isConfigured && channelRef.current) {
         try {
           // P1 (g): measure the ack latency (channel uses ack: true).
@@ -445,7 +472,7 @@ export function useWerewolfRoom({
       if (!state) return;
       hostSeqRef.current += 1;
       void sendEvent({
-        type: RealtimeEventType.WEREWOLF_STATE_SYNC,
+        type: WerewolfRealtimeEventType.WEREWOLF_STATE_SYNC,
         payload: {
           state: toSyncState(state),
           phaseDeadline: deadline,
@@ -505,10 +532,27 @@ export function useWerewolfRoom({
     broadcastHostStateRef.current = broadcastHostState;
   }, [broadcastHostState]);
 
+  // When the host's engine turns a player (Kitten Wolf revenge), tell
+  // the room once per conversion: the converted client and the pack's
+  // clients fold it into their local view, everyone else ignores it.
+  // Same trust model as the Witch reveal.
+  const convertedSentRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!isHost || !hostState) return;
+    for (const playerId of hostState.convertedPlayerIds) {
+      if (convertedSentRef.current.has(playerId)) continue;
+      convertedSentRef.current.add(playerId);
+      void sendEvent({
+        type: WerewolfRealtimeEventType.WEREWOLF_CONVERTED,
+        payload: { playerId, timestamp: Date.now() },
+      });
+    }
+  }, [isHost, hostState, sendEvent]);
+
   // The host tells the Witch who the wolves attacked, right after the wolf
   // vote finalizes and before her NIGHT_WITCH phase starts (plan D-1,
   // option A). Only the Witch's client acts on the reveal; see the
-  // trust-model note on WEREWOLF_PRIVATE_REVEAL in shared/types/room.ts.
+  // trust-model note on WEREWOLF_PRIVATE_REVEAL in the werewolf types.
   const maybeSendWitchReveal = useCallback(
     (prevPhase: WerewolfPhase, next: WerewolfMatchState) => {
       if (prevPhase !== WerewolfPhase.NIGHT_WEREWOLF) return;
@@ -529,7 +573,7 @@ export function useWerewolfRoom({
         setWitchReveal({ victimId, round: next.round });
       }
       void sendEvent({
-        type: RealtimeEventType.WEREWOLF_PRIVATE_REVEAL,
+        type: WerewolfRealtimeEventType.WEREWOLF_PRIVATE_REVEAL,
         payload: { forPlayerId: witch.id, victimId, timestamp: Date.now() },
       });
     },
@@ -598,16 +642,45 @@ export function useWerewolfRoom({
   const matchState: WerewolfMatchState | null = useMemo(() => {
     if (isHost) return hostState;
     if (!publicState || !deal || !derivedRoles) return null;
+    const ownIndex = publicState.players.findIndex(
+      (player) => player.id === clientId,
+    );
+    const ownRole = ownIndex >= 0 ? derivedRoles[ownIndex] : null;
+    const localKnowsPack =
+      ownRole !== null &&
+      (isPackRole(ownRole) || ownRole === WerewolfRole.MINION);
     const mergedPlayers: WerewolfPlayerState[] = publicState.players.map(
       (pub, index) => {
         const role = derivedRoles[index];
         const isLocal = pub.id === clientId;
+        // The local Executioner re-derives its target from the deal seed
+        // (it is never broadcast). If that target died any way other than
+        // the day lynch, the Executioner has silently become the Fool.
+        const execTargetId =
+          isLocal && role === WerewolfRole.EXECUTIONER
+            ? deriveExecutionerTarget(deal.playerIds, derivedRoles, deal.seed)
+            : null;
+        const targetDiedUnlynched =
+          execTargetId !== null &&
+          publicState.players.find((p) => p.id === execTargetId)?.isAlive ===
+            false &&
+          publicState.lastDayEliminatedId !== execTargetId;
+        const effectiveRole = targetDiedUnlynched ? WerewolfRole.FOOL : role;
+        // A player turned by the pack is a wolf from the conversion
+        // on — but only their own client and the pack's clients are
+        // told; everyone else keeps seeing a Villager.
+        const shownRole =
+          convertedPlayerId !== null &&
+          pub.id === convertedPlayerId &&
+          (isLocal || localKnowsPack)
+            ? WerewolfRole.WEREWOLF
+            : effectiveRole;
         return {
           id: pub.id,
           name: pub.name,
           avatarUrl: pub.avatarUrl,
-          role,
-          faction: getRoleFaction(role),
+          role: shownRole,
+          faction: getRoleFaction(shownRole),
           isAlive: pub.isAlive,
           isBot: false,
           lastProtectedRound: null,
@@ -616,6 +689,10 @@ export function useWerewolfRoom({
           lastInspectedResult: null,
           witchHealUsed: isLocal ? witchPotionsUsed.heal : false,
           witchPoisonUsed: isLocal ? witchPotionsUsed.poison : false,
+          guardianHits: 0,
+          executionerTargetId: execTargetId,
+          lastScryPlayerId: null,
+          lastScryFaction: null,
         };
       },
     );
@@ -624,17 +701,31 @@ export function useWerewolfRoom({
       round: publicState.round,
       players: mergedPlayers,
       nightSavedPlayerId: null,
+      nightGuardianTargetId: null,
       nightKillTargetId: null,
+      nightSecondKillTargetId: null,
+      cubRevengeArmed: false,
+      kittenConvertArmed: false,
+      convertedPlayerIds: [],
       nightPoisonTargetId: null,
       nightWolfVotes: {},
       pendingHunterShot: publicState.pendingHunterShot,
       lastNightEliminatedId: publicState.lastNightEliminatedId,
       lastDayEliminatedId: publicState.lastDayEliminatedId,
       winnerFaction: publicState.winnerFaction,
+      winnerPlayerId: publicState.winnerPlayerId,
       winReason: publicState.winReason,
       logs: publicState.logs,
     };
-  }, [isHost, hostState, publicState, deal, derivedRoles, witchPotionsUsed]);
+  }, [
+    isHost,
+    hostState,
+    publicState,
+    deal,
+    derivedRoles,
+    witchPotionsUsed,
+    convertedPlayerId,
+  ]);
 
   const matchStateRef = useRef<WerewolfMatchState | null>(null);
   useEffect(() => {
@@ -738,6 +829,7 @@ export function useWerewolfRoom({
     setHostState(created.state);
     setPublicState(toPublicState(created.state));
     setLastSeerResult(null);
+    setLastWolfSeerResult(null);
     setWitchReveal(null);
     setWitchPotionsUsed({ heal: false, poison: false });
     witchRevealRef.current = null;
@@ -753,7 +845,7 @@ export function useWerewolfRoom({
     hostSeqRef.current = 0;
     broadcastHostStateRef.current();
     void sendEvent({
-      type: RealtimeEventType.WEREWOLF_GAME_START,
+      type: WerewolfRealtimeEventType.WEREWOLF_GAME_START,
       payload: {
         seed,
         playerIds,
@@ -787,11 +879,18 @@ export function useWerewolfRoom({
         const target = state.players.find((player) => player.id === targetId);
         if (target) {
           setLastSeerResult(
-            target.role === WerewolfRole.WEREWOLF ||
-              target.role === WerewolfRole.LYCAN
+            isPackRole(target.role) || target.role === WerewolfRole.LYCAN
               ? WerewolfSeerResult.WEREWOLF
               : WerewolfSeerResult.VILLAGER,
           );
+        }
+      }
+      // Same local-derivation trick for the Wolf Seer: she learns the
+      // target's faction from the deterministic deal, no private message.
+      if (actionType === WerewolfActionType.WOLF_SCRY && targetId) {
+        const target = state.players.find((player) => player.id === targetId);
+        if (target) {
+          setLastWolfSeerResult(getRoleFaction(target.role));
         }
       }
       if (isHostRef.current) {
@@ -827,7 +926,7 @@ export function useWerewolfRoom({
         setWitchPotionsUsed((prev) => ({ ...prev, poison: true }));
       }
       void sendEvent({
-        type: RealtimeEventType.WEREWOLF_ACTION,
+        type: WerewolfRealtimeEventType.WEREWOLF_ACTION,
         payload: {
           actorId: local.id,
           actionType,
@@ -884,7 +983,7 @@ export function useWerewolfRoom({
       // receives its own message back — append it locally.
       setChatMessages((prev) => [...prev, message].slice(-MAX_CHAT_MESSAGES));
       void sendEvent({
-        type: RealtimeEventType.WEREWOLF_CHAT,
+        type: WerewolfRealtimeEventType.WEREWOLF_CHAT,
         payload: {
           senderId: message.senderId,
           senderName: message.senderName,
@@ -905,7 +1004,7 @@ export function useWerewolfRoom({
     );
     if (!local || !local.isAlive) return;
     void sendEvent({
-      type: RealtimeEventType.WEREWOLF_PLAYER_LEFT,
+      type: WerewolfRealtimeEventType.WEREWOLF_PLAYER_LEFT,
       payload: { playerId: clientIdRef.current, timestamp: Date.now() },
     });
     if (isHostRef.current) {
@@ -914,9 +1013,9 @@ export function useWerewolfRoom({
   }, [sendEvent]);
 
   const handleRealtimeEvent = useCallback(
-    (event: RealtimeEvent) => {
+    (event: WerewolfRealtimeEvent) => {
       switch (event.type) {
-        case RealtimeEventType.WEREWOLF_GAME_START: {
+        case WerewolfRealtimeEventType.WEREWOLF_GAME_START: {
           // The host already holds the authoritative state; everyone else
           // derives the same match from the shared seed.
           if (isHostRef.current && hostStateRef.current) break;
@@ -943,12 +1042,14 @@ export function useWerewolfRoom({
           setPublicState(toPublicState(created.state));
           setPhaseDeadline(Date.now() + timeoutsRef.current.night * 1000);
           setLastSeerResult(null);
+          setLastWolfSeerResult(null);
           setWitchReveal(null);
+          setConvertedPlayerId(null);
           setWitchPotionsUsed({ heal: false, poison: false });
           setLastErrorCode(null);
           break;
         }
-        case RealtimeEventType.WEREWOLF_ACTION: {
+        case WerewolfRealtimeEventType.WEREWOLF_ACTION: {
           if (!isHostRef.current) break;
           const state = hostStateRef.current;
           if (!state) break;
@@ -964,7 +1065,7 @@ export function useWerewolfRoom({
           broadcastHostStateRef.current();
           break;
         }
-        case RealtimeEventType.WEREWOLF_STATE_SYNC: {
+        case WerewolfRealtimeEventType.WEREWOLF_STATE_SYNC: {
           if (isHostRef.current && hostStateRef.current) break;
           // P1 (e): ignore delayed/duplicate syncs; a sync without a seq
           // (older host) is still accepted.
@@ -984,7 +1085,7 @@ export function useWerewolfRoom({
           setPhaseDeadline(event.payload.phaseDeadline);
           break;
         }
-        case RealtimeEventType.WEREWOLF_REQUEST_SYNC: {
+        case WerewolfRealtimeEventType.WEREWOLF_REQUEST_SYNC: {
           if (!isHostRef.current) break;
           const currentDeal = dealRef.current;
           const state = hostStateRef.current;
@@ -1004,7 +1105,7 @@ export function useWerewolfRoom({
                     avatarUrl: player.avatarUrl,
                   }));
             void sendEvent({
-              type: RealtimeEventType.WEREWOLF_GAME_START,
+              type: WerewolfRealtimeEventType.WEREWOLF_GAME_START,
               payload: {
                 seed: currentDeal.seed,
                 playerIds: currentDeal.playerIds,
@@ -1021,12 +1122,12 @@ export function useWerewolfRoom({
           }
           break;
         }
-        case RealtimeEventType.WEREWOLF_PLAYER_LEFT: {
+        case WerewolfRealtimeEventType.WEREWOLF_PLAYER_LEFT: {
           if (!isHostRef.current) break;
           markPlayerOutRef.current(event.payload.playerId);
           break;
         }
-        case RealtimeEventType.WEREWOLF_PRIVATE_REVEAL: {
+        case WerewolfRealtimeEventType.WEREWOLF_PRIVATE_REVEAL: {
           // Only the Witch this reveal is for acts on it; every other
           // client ignores it (trust-model note on the event in room.ts).
           if (event.payload.forPlayerId !== clientIdRef.current) break;
@@ -1038,7 +1139,11 @@ export function useWerewolfRoom({
           });
           break;
         }
-        case RealtimeEventType.WEREWOLF_CHAT: {
+        case WerewolfRealtimeEventType.WEREWOLF_CONVERTED: {
+          setConvertedPlayerId(event.payload.playerId);
+          break;
+        }
+        case WerewolfRealtimeEventType.WEREWOLF_CHAT: {
           const { senderId, senderName, text, timestamp } = event.payload;
           if (typeof text !== "string" || text.trim().length === 0) break;
           const message: WerewolfChatMessage = {
@@ -1136,7 +1241,7 @@ export function useWerewolfRoom({
       .on("broadcast", { event: "game_event" }, ({ payload }) => {
         if (!active) return;
         if (payload) {
-          handleRealtimeEventRef.current?.(payload as RealtimeEvent);
+          handleRealtimeEventRef.current?.(payload as WerewolfRealtimeEvent);
         }
       })
       .subscribe(async (status) => {
@@ -1154,7 +1259,7 @@ export function useWerewolfRoom({
           setTimeout(() => {
             if (active) {
               void sendEvent({
-                type: RealtimeEventType.WEREWOLF_REQUEST_SYNC,
+                type: WerewolfRealtimeEventType.WEREWOLF_REQUEST_SYNC,
                 payload: {
                   from: clientId,
                   timestamp: Date.now(),
@@ -1201,6 +1306,7 @@ export function useWerewolfRoom({
     chatMessages,
     sendChatMessage,
     lastSeerResult,
+    lastWolfSeerResult,
     witchVictimId,
     lastErrorCode,
     lastBroadcastAckMs,

@@ -1,26 +1,26 @@
-import { useTranslations } from "next-intl";
-import { BidaBall, BidaBallType } from "../types";
+import { GameScoreboard } from '@/shared/components/game-scoreboard';
+import { SpreadPing } from '@/shared/components/spread-ping';
+import { Badge } from '@/shared/components/ui/badge';
+import { Button } from '@/shared/components/ui/button';
+import { Icons } from '@/shared/icons';
 import {
   PlayerRole,
   type GameWinner,
   type PlayerProfile,
-} from "@/shared/types";
-import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
-import { Icons } from "@/shared/icons";
-import { GameScoreboard } from "@/shared/components/game-scoreboard";
-import { SpreadPing } from "@/shared/components/spread-ping";
-import { BidaBallItem } from "./bida-ball-item";
+} from '@/shared/types';
+import { useTranslations } from 'next-intl';
+import { BidaBall, BidaBallType } from '../types';
+import { BidaBallItem } from './bida-ball-item';
 
 interface BidaScoreboardProps {
-  currentTurn: PlayerRole.X | PlayerRole.O;
+  currentTurn: PlayerRole.HOST | PlayerRole.GUEST;
   myRole: PlayerRole;
   winner?: GameWinner | null;
   balls: BidaBall[];
   lastFoul?: string | null;
   assignedGroups?: {
-    [PlayerRole.X]: BidaBallType | null;
-    [PlayerRole.O]: BidaBallType | null;
+    [PlayerRole.HOST]: BidaBallType | null;
+    [PlayerRole.GUEST]: BidaBallType | null;
   };
   myProfile?: PlayerProfile;
   opponentProfile?: {
@@ -54,28 +54,26 @@ export function BidaScoreboard({
   isHost = false,
   onStartGame,
 }: BidaScoreboardProps) {
-  const t = useTranslations("game");
+  const t = useTranslations('game');
   const isGameFinished = Boolean(winner);
   const isReadyToStart = isOpponentOnline && !isGameStarted && !isGameFinished;
   const isMyTurn = !isGameFinished && isGameStarted && currentTurn === myRole;
 
   const solidBalls = balls.filter((b) => b.type === BidaBallType.SOLIDS);
-  const solidsRemaining = solidBalls.filter((b) => !b.isPocketed).length;
   const stripeBalls = balls.filter((b) => b.type === BidaBallType.STRIPES);
-  const stripesRemaining = stripeBalls.filter((b) => !b.isPocketed).length;
 
   const eightBall = balls.find((b) => b.type === BidaBallType.EIGHT_BALL);
   const isEightBallPocketed = eightBall?.isPocketed;
 
-  const isMeX = myRole !== PlayerRole.O;
-  const myRoleKey = isMeX ? PlayerRole.X : PlayerRole.O;
-  const opponentRoleKey = isMeX ? PlayerRole.O : PlayerRole.X;
+  const isMeX = myRole !== PlayerRole.GUEST;
+  const myRoleKey = isMeX ? PlayerRole.HOST : PlayerRole.GUEST;
+  const opponentRoleKey = isMeX ? PlayerRole.GUEST : PlayerRole.HOST;
 
   const myGroup = assignedGroups?.[myRoleKey] ?? null;
   const opponentGroup = assignedGroups?.[opponentRoleKey] ?? null;
 
-  const myName = myProfile?.name || t("you");
-  const opponentName = opponentProfile?.name || t("opponent");
+  const myName = myProfile?.name || t('you');
+  const opponentName = opponentProfile?.name || t('opponent');
 
   const isMyActiveTurn =
     !isGameFinished && isGameStarted && currentTurn === myRoleKey;
@@ -83,7 +81,7 @@ export function BidaScoreboard({
     !isGameFinished && isGameStarted && currentTurn === opponentRoleKey;
 
   return (
-    <GameScoreboard.Root>
+    <GameScoreboard.Root className="py-1 sm:py-1 min-h-[44px] sm:min-h-[48px]">
       {/* Player (You) */}
       <GameScoreboard.Left
         name={myName}
@@ -104,11 +102,11 @@ export function BidaScoreboard({
         badge={
           myGroup === null ? null : (
             <Badge
-              variant={myGroup === BidaBallType.SOLIDS ? "solids" : "stripes"}
+              variant={myGroup === BidaBallType.SOLIDS ? 'solids' : 'stripes'}
               size="sm"
               className="shrink-0"
             >
-              {myGroup === BidaBallType.SOLIDS ? t("solids") : t("stripes")}
+              {myGroup === BidaBallType.SOLIDS ? t('solids') : t('stripes')}
             </Badge>
           )
         }
@@ -127,10 +125,10 @@ export function BidaScoreboard({
       {/* Center: Turn Info & Foul Notice */}
       <GameScoreboard.Center
         isWaiting={!isOpponentOnline && !isGameFinished}
-        waitingText={t("waitingForOpponent")}
+        waitingText={t('waitingForOpponent')}
         turnText={
           isGameFinished ? (
-            t("matchOver", { defaultMessage: "Trận đấu kết thúc" })
+            t('matchOver', { defaultMessage: 'Trận đấu kết thúc' })
           ) : isReadyToStart ? (
             isHost ? (
               <Button
@@ -140,7 +138,7 @@ export function BidaScoreboard({
                 className="text-[11px] sm:text-xs font-bold gap-1 px-3 py-1 shadow-md hover:scale-105 transition-transform"
               >
                 <Icons name="check" size={13} />
-                <span>{t("startGame")}</span>
+                <span>{t('startGame')}</span>
               </Button>
             ) : (
               <Badge
@@ -149,13 +147,13 @@ export function BidaScoreboard({
                 className="whitespace-nowrap text-[10px] sm:text-xs px-2.5 py-1 font-bold inline-flex items-center gap-1.5"
               >
                 <SpreadPing variant="amber" size="xs" />
-                <span>{t("waitingForHost")}</span>
+                <span>{t('waitingForHost')}</span>
               </Badge>
             )
           ) : isMyTurn ? (
-            t("yourTurn")
+            t('yourTurn')
           ) : (
-            t("opponentAiming")
+            t('opponentAiming')
           )
         }
         notice={
@@ -194,14 +192,14 @@ export function BidaScoreboard({
           opponentGroup === null ? null : (
             <Badge
               variant={
-                opponentGroup === BidaBallType.STRIPES ? "stripes" : "solids"
+                opponentGroup === BidaBallType.STRIPES ? 'stripes' : 'solids'
               }
               size="sm"
               className="shrink-0"
             >
               {opponentGroup === BidaBallType.STRIPES
-                ? t("stripes")
-                : t("solids")}
+                ? t('stripes')
+                : t('solids')}
             </Badge>
           )
         }

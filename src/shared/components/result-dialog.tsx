@@ -40,7 +40,7 @@ export function ResultDialog({
   const setIsPageExiting = useAppStore((state) => state.setIsPageExiting);
   const tResult = useTranslations("result");
   const winner = data?.winner ?? null;
-  const myRole = data?.myRole ?? PlayerRole.X;
+  const myRole = data?.myRole ?? PlayerRole.HOST;
   const reason = data?.reason ?? "normal";
   const isRematchRequestedByMe = data?.isRematchRequestedByMe ?? false;
   const isRematchRequestedByOpponent =

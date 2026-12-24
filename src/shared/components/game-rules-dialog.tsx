@@ -1,26 +1,26 @@
-"use client";
+'use client';
 
-import { useTranslations } from "next-intl";
-import { type PortalProps } from "@/shared/types/portal.types";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from '@/shared/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { GameType } from "@/shared/types/room";
+} from '@/shared/components/ui/dialog';
+import { type PortalProps } from '@/shared/types/portal.types';
+import { GameType } from '@/shared/types/room';
+import { useTranslations } from 'next-intl';
 import {
-  XiangqiRulesContent,
-  CaroRulesContent,
-  BidaRulesContent,
   AnimalChessRulesContent,
+  BidaRulesContent,
+  CaroRulesContent,
   ChessRulesContent,
-  WordDuelRulesContent,
-  WordGridRulesContent,
   VocabBlitzRulesContent,
   WerewolfRulesContent,
-} from "./game-rules";
+  WordDuelRulesContent,
+  WordGridRulesContent,
+  XiangqiRulesContent,
+} from './game-rules';
 
 export interface GameRulesDialogData {
   gameType: GameType;
@@ -32,7 +32,7 @@ export function GameRulesDialog({
   onDismiss,
   data,
 }: PortalProps<GameRulesDialogData>) {
-  const tCommon = useTranslations("common");
+  const tCommon = useTranslations('common');
 
   if (!data) return null;
 
@@ -70,7 +70,7 @@ export function GameRulesDialog({
         className="sm:min-w-[36rem] sm:max-w-2xl h-auto max-h-[88dvh] sm:max-h-[85dvh] p-0 overflow-hidden flex flex-col"
       >
         {/* Fixed Header */}
-        <div className="shrink-0 px-6 pt-6 pb-3 border-b border-border/40">
+        <div className="shrink-0 px-6 pt-6 pb-3">
           <DialogHeader>
             <DialogTitle>{gameTitle}</DialogTitle>
           </DialogHeader>
@@ -82,14 +82,14 @@ export function GameRulesDialog({
         </div>
 
         {/* Fixed Footer */}
-        <div className="shrink-0 px-6 py-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-border/40 bg-card z-10 flex justify-end">
+        <div className="shrink-0 px-6 py-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-card z-10 flex justify-end">
           <Button
             variant="default"
             size="sm"
             onClick={() => onDismiss?.()}
             className="w-full sm:w-auto px-6 text-xs font-bold"
           >
-            {tCommon("understand")}
+            {tCommon('understand')}
           </Button>
         </div>
       </DialogContent>

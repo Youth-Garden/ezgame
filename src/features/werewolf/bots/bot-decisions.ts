@@ -48,6 +48,10 @@ export interface BotDecisionInput {
   lastProtectedPlayerId: string | null;
   /** Hunter awaiting a shot this phase (may be dead); null when unknown. */
   pendingHunterId?: string | null;
+  /** The Executioner's target, derived from the deal; null for other roles. */
+  executionerTargetId?: string | null;
+  /** Dream Wolf only: true once another pack member has died and it hunts with the pack. */
+  dreamWolfAwake?: boolean;
   /** Injectable randomness; defaults to Math.random. */
   random?: () => number;
 }
@@ -172,6 +176,17 @@ export function decideWitchPoison(input: BotDecisionInput): string | null {
  */
 export function decideDayVote(input: BotDecisionInput): string | null {
   const random = rng(input);
+  // The Fool plays to be lynched: it votes for itself most days.
+  if (input.role === WerewolfRole.FOOL && random() < 0.7) {
+    return input.botId;
+  }
+  // The Executioner always pushes its target.
+  if (input.role === WerewolfRole.EXECUTIONER && input.executionerTargetId) {
+    const target = alivePlayers(input).find(
+      (player) => player.id === input.executionerTargetId,
+    );
+    if (target) return target.id;
+  }
   if (random() < 0.1) return null;
   const candidates = aliveOthers(input).filter(
     (player) => !isPackMember(input, player.id),
@@ -221,6 +236,16 @@ export function decideHunterShot(input: BotDecisionInput): string | null {
   return pickRandom(targets, random).id;
 }
 
+/** Wolf Seer: scry a random alive non-pack player, never self. */
+export function decideWolfScry(input: BotDecisionInput): string | null {
+  const random = rng(input);
+  const candidates = aliveOthers(input).filter(
+    (player) => !isPackMember(input, player.id),
+  );
+  if (candidates.length === 0) return null;
+  return pickRandom(candidates, random).id;
+}
+
 /** Random 0.5–2 s delay from phase start, so bots act in a human-like burst. */
 export function randomBotDelayMs(random: () => number = Math.random): number {
   return 500 + random() * 1500;
@@ -264,13 +289,41 @@ export function decideBotActions(input: BotDecisionInput): BotAction[] {
           : { actionType: WerewolfActionType.PROTECT, targetId: target },
       ];
     }
+    case WerewolfPhase.NIGHT_GUARDIAN: {
+      if (input.role !== WerewolfRole.GUARDIAN) return [];
+      // Same instincts as the Doctor: guard a random alive player,
+      // usually not itself.
+      const target = decideDoctorProtect(input);
+      return [
+        target === null
+          ? { actionType: WerewolfActionType.SKIP, targetId: null }
+          : { actionType: WerewolfActionType.PROTECT, targetId: target },
+      ];
+    }
     case WerewolfPhase.NIGHT_WEREWOLF: {
-      if (input.role !== WerewolfRole.WEREWOLF) return [];
+      if (
+        input.role !== WerewolfRole.WEREWOLF &&
+        input.role !== WerewolfRole.WOLF_SEER &&
+        input.role !== WerewolfRole.WOLF_CUB &&
+        input.role !== WerewolfRole.KITTEN_WOLF &&
+        !(input.role === WerewolfRole.DREAM_WOLF && input.dreamWolfAwake)
+      ) {
+        return [];
+      }
       const target = decideWolfKillVote(input);
       return [
         target === null
           ? { actionType: WerewolfActionType.SKIP, targetId: null }
           : { actionType: WerewolfActionType.KILL_VOTE, targetId: target },
+      ];
+    }
+    case WerewolfPhase.NIGHT_WOLF_SEER: {
+      if (input.role !== WerewolfRole.WOLF_SEER) return [];
+      const target = decideWolfScry(input);
+      return [
+        target === null
+          ? { actionType: WerewolfActionType.SKIP, targetId: null }
+          : { actionType: WerewolfActionType.WOLF_SCRY, targetId: target },
       ];
     }
     case WerewolfPhase.NIGHT_SEER: {

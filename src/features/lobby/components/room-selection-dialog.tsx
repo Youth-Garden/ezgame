@@ -114,7 +114,6 @@ export function RoomSelectionDialog({
   const [timeoutDefeat, setTimeoutDefeat] = useState<boolean>(() =>
     getInitialTimeoutDefeat(gameType),
   );
-  const [playerCount, setPlayerCount] = useState<number>(8);
   const [nightActionTimeout, setNightActionTimeout] = useState<number>(
     DEFAULT_WEREWOLF_CONFIG.nightActionTimeoutSeconds,
   );
@@ -139,7 +138,6 @@ export function RoomSelectionDialog({
           turnTimeLimitSeconds: turnTimeLimit,
           boardSize: isCaro ? caroBoardSize : undefined,
           timeoutDefeat: isLockedTimeoutDefeat ? true : timeoutDefeat,
-          playerCount: isWerewolf ? playerCount : undefined,
           nightActionTimeoutSeconds: isWerewolf
             ? nightActionTimeout
             : undefined,
@@ -238,8 +236,6 @@ export function RoomSelectionDialog({
                 onCaroBoardSizeChange={setCaroBoardSize}
                 timeoutDefeat={timeoutDefeat}
                 onTimeoutDefeatChange={setTimeoutDefeat}
-                playerCount={playerCount}
-                onPlayerCountChange={setPlayerCount}
                 nightActionTimeout={nightActionTimeout}
                 onNightActionTimeoutChange={setNightActionTimeout}
                 dayVoteTimeout={dayVoteTimeout}

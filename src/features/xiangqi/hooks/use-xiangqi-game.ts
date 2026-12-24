@@ -5,6 +5,8 @@ import {
   XiangqiMove,
   XiangqiPiece,
   XiangqiPosition,
+  XiangqiRealtimeEventType,
+  type XiangqiRealtimeEvent,
 } from "../types";
 import {
   applyMoveToBoard,
@@ -13,11 +15,14 @@ import {
   hasAnyLegalMoves,
   isGeneralInCheck,
 } from "../utils/xiangqi-rules";
-import { GameWinner, PlayerRole, RealtimeEventType } from "@/shared/types/room";
+import { GameWinner, PlayerRole } from "@/shared/types/room";
 import { type UseGameEngineParams } from "@/shared/types/engine";
 import { sounds } from "@/shared/lib/sound-effects";
 
-export type UseXiangqiGameProps = UseGameEngineParams<GameWinner>;
+export type UseXiangqiGameProps = UseGameEngineParams<
+  GameWinner,
+  XiangqiRealtimeEvent
+>;
 
 export function useXiangqiGame({
   myRole,
@@ -42,11 +47,11 @@ export function useXiangqiGame({
     setWinner(win);
   }, []);
 
-  // Red is PlayerRole.X, Black is PlayerRole.O
+  // Red is PlayerRole.HOST, Black is PlayerRole.GUEST
   const myColor: XiangqiColor | null =
-    myRole === PlayerRole.X
+    myRole === PlayerRole.HOST
       ? XiangqiColor.RED
-      : myRole === PlayerRole.O
+      : myRole === PlayerRole.GUEST
         ? XiangqiColor.BLACK
         : null;
 
@@ -99,11 +104,11 @@ export function useXiangqiGame({
       const hasMovesLeft = hasAnyLegalMoves(newBoard, nextTurn);
       if (!hasMovesLeft) {
         const gameWinner =
-          nextTurn === XiangqiColor.RED ? GameWinner.O : GameWinner.X;
+          nextTurn === XiangqiColor.RED ? GameWinner.GUEST : GameWinner.HOST;
         setWinner(gameWinner);
         const isMeWinner =
-          (gameWinner === GameWinner.X && myRole === PlayerRole.X) ||
-          (gameWinner === GameWinner.O && myRole === PlayerRole.O);
+          (gameWinner === GameWinner.HOST && myRole === PlayerRole.HOST) ||
+          (gameWinner === GameWinner.GUEST && myRole === PlayerRole.GUEST);
         if (isMeWinner) {
           sounds.playWinFanfare();
         } else {
@@ -145,9 +150,9 @@ export function useXiangqiGame({
 
           // Broadcast move to opponent
           const movePlayer =
-            myRole === PlayerRole.O ? PlayerRole.O : PlayerRole.X;
+            myRole === PlayerRole.GUEST ? PlayerRole.GUEST : PlayerRole.HOST;
           sendEvent({
-            type: RealtimeEventType.GAME_MOVE,
+            type: XiangqiRealtimeEventType.GAME_MOVE,
             payload: {
               row: pos.row,
               col: pos.col,

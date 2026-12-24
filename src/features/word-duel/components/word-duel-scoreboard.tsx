@@ -11,11 +11,11 @@ import {
 } from "@/shared/types/scoreboard";
 
 interface WordDuelScoreboardProps extends BaseGameScoreboardProps<
-  PlayerRole.X | PlayerRole.O,
+  PlayerRole.HOST | PlayerRole.GUEST,
   GameWinner
 > {
-  lives: Record<PlayerRole.X | PlayerRole.O, number>;
-  scores: Record<PlayerRole.X | PlayerRole.O, number>;
+  lives: Record<PlayerRole.HOST | PlayerRole.GUEST, number>;
+  scores: Record<PlayerRole.HOST | PlayerRole.GUEST, number>;
   opponentProfile?: OpponentProfile | null;
 }
 
@@ -35,8 +35,10 @@ export function WordDuelScoreboard({
 }: WordDuelScoreboardProps) {
   const t = useTranslations("game");
   const isGameFinished = Boolean(winner);
-  const myRoleKey = myRole === PlayerRole.O ? PlayerRole.O : PlayerRole.X;
-  const opponentRoleKey = myRole === PlayerRole.O ? PlayerRole.X : PlayerRole.O;
+  const myRoleKey =
+    myRole === PlayerRole.GUEST ? PlayerRole.GUEST : PlayerRole.HOST;
+  const opponentRoleKey =
+    myRole === PlayerRole.GUEST ? PlayerRole.HOST : PlayerRole.GUEST;
 
   const isMyActiveTurn =
     !isGameFinished && isGameStarted && currentTurn === myRoleKey;

@@ -35,14 +35,14 @@ describe("Word Grid Clash (Boggle/Scrabble Grid) Rules Tests", () => {
       { row: 0, col: 2 },
     ];
 
-    const result = evaluateGridWord(grid, path, PlayerRole.X, new Set(), 3);
+    const result = evaluateGridWord(grid, path, PlayerRole.HOST, new Set(), 3);
     expect(result.isValid).toBe(true);
     expect(result.word).toBe("cat");
     expect(result.points).toBe(30);
 
     // Tiles claimed by Player X
-    expect(grid[0][0].owner).toBe(PlayerRole.X);
-    expect(grid[0][1].owner).toBe(PlayerRole.X);
-    expect(grid[0][2].owner).toBe(PlayerRole.X);
+    expect(grid[0][0].owner).toBe(PlayerRole.HOST);
+    expect(grid[0][1].owner).toBe(PlayerRole.HOST);
+    expect(grid[0][2].owner).toBe(PlayerRole.HOST);
   });
 });

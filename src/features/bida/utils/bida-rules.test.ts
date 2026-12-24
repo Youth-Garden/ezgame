@@ -49,10 +49,10 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
     const balls = createMockBalls();
     const result = evaluate8BallShot({
       isBreakShot: false,
-      activePlayer: PlayerRole.X,
+      activePlayer: PlayerRole.HOST,
       assignedGroups: {
-        [PlayerRole.X]: BidaBallType.SOLIDS,
-        [PlayerRole.O]: BidaBallType.STRIPES,
+        [PlayerRole.HOST]: BidaBallType.SOLIDS,
+        [PlayerRole.GUEST]: BidaBallType.STRIPES,
       },
       currentBalls: balls,
       stepResult: {
@@ -64,7 +64,7 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
     });
 
     expect(result.foulMessage).toContain("scratched");
-    expect(result.nextTurn).toBe(PlayerRole.O);
+    expect(result.nextTurn).toBe(PlayerRole.GUEST);
     expect(result.winner).toBeNull();
   });
 
@@ -72,8 +72,8 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
     const balls = createMockBalls();
     const result = evaluate8BallShot({
       isBreakShot: false,
-      activePlayer: PlayerRole.X,
-      assignedGroups: { [PlayerRole.X]: null, [PlayerRole.O]: null }, // Open table
+      activePlayer: PlayerRole.HOST,
+      assignedGroups: { [PlayerRole.HOST]: null, [PlayerRole.GUEST]: null }, // Open table
       currentBalls: balls,
       stepResult: {
         pocketedIds: [3], // Pocketed solid ball 3
@@ -84,9 +84,9 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
     });
 
     expect(result.foulMessage).toBeNull();
-    expect(result.assignedGroups[PlayerRole.X]).toBe(BidaBallType.SOLIDS);
-    expect(result.assignedGroups[PlayerRole.O]).toBe(BidaBallType.STRIPES);
-    expect(result.nextTurn).toBe(PlayerRole.X); // Keeps turn
+    expect(result.assignedGroups[PlayerRole.HOST]).toBe(BidaBallType.SOLIDS);
+    expect(result.assignedGroups[PlayerRole.GUEST]).toBe(BidaBallType.STRIPES);
+    expect(result.nextTurn).toBe(PlayerRole.HOST); // Keeps turn
     expect(result.winner).toBeNull();
   });
 
@@ -95,10 +95,10 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
     // Player X still has solids on the table
     const result = evaluate8BallShot({
       isBreakShot: false,
-      activePlayer: PlayerRole.X,
+      activePlayer: PlayerRole.HOST,
       assignedGroups: {
-        [PlayerRole.X]: BidaBallType.SOLIDS,
-        [PlayerRole.O]: BidaBallType.STRIPES,
+        [PlayerRole.HOST]: BidaBallType.SOLIDS,
+        [PlayerRole.GUEST]: BidaBallType.STRIPES,
       },
       currentBalls: balls,
       stepResult: {
@@ -110,7 +110,7 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
     });
 
     // Player X loses, Player O wins
-    expect(result.winner).toBe(GameWinner.O);
+    expect(result.winner).toBe(GameWinner.GUEST);
     expect(result.foulMessage).toContain("before clearing all object balls");
   });
 
@@ -125,10 +125,10 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
 
     const result = evaluate8BallShot({
       isBreakShot: false,
-      activePlayer: PlayerRole.X,
+      activePlayer: PlayerRole.HOST,
       assignedGroups: {
-        [PlayerRole.X]: BidaBallType.SOLIDS,
-        [PlayerRole.O]: BidaBallType.STRIPES,
+        [PlayerRole.HOST]: BidaBallType.SOLIDS,
+        [PlayerRole.GUEST]: BidaBallType.STRIPES,
       },
       currentBalls: balls,
       stepResult: {
@@ -140,7 +140,7 @@ describe("Bida (8-Ball Pool) - evaluate8BallShot Unit Tests", () => {
     });
 
     // Player X wins
-    expect(result.winner).toBe(GameWinner.X);
+    expect(result.winner).toBe(GameWinner.HOST);
     expect(result.foulMessage).toBeNull();
   });
 });

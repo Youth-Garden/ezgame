@@ -9,9 +9,9 @@ import {
   PlayerRole,
   RealtimeEventType,
   GameWinner,
-  type RealtimeEvent,
 } from "@/shared/types/room";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
+import { type WordDuelRealtimeEvent } from "../types";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
 
 import { DEFAULT_WORD_DUEL_CONFIG } from "../config/word-duel-config";
@@ -43,10 +43,11 @@ export function WordDuelPlayPage() {
     gameTitle: tGames("wordDuel.title"),
     gameType: GameType.WORD_DUEL,
     defaultRoomCode: DEFAULT_WORD_DUEL_CONFIG.defaultRoomCode,
-    onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
+    onEventReceived: (event: WordDuelRealtimeEvent) =>
+      handleRealtimeEvent(event),
     onSurrenderConfirmed: async () => {
       const winner: GameWinner =
-        myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       showResultDialog(winner);
       await sendEvent({
         type: RealtimeEventType.PLAYER_SURRENDER,

@@ -13,10 +13,13 @@ export interface WerewolfTestPanelProps {
   isChannelReady: boolean;
   /** Current roster size (humans + bots already present). */
   playerCount: number;
-  /** Slots to fill (room config playerCount, default 8). */
+  /** Slots to fill (fixed room size: always 16). */
   targetPlayerCount: number;
   /** Display names already in the room, for distinct bot names. */
   rosterNames: string[];
+  /** Dev-only: reveal every player's role on the board (test rooms). */
+  revealRoles: boolean;
+  onToggleRevealRoles: () => void;
 }
 
 /**
@@ -36,6 +39,8 @@ export const WerewolfTestPanel: React.FC<WerewolfTestPanelProps> = ({
   playerCount,
   targetPlayerCount,
   rosterNames,
+  revealRoles,
+  onToggleRevealRoles,
 }) => {
   const t = useTranslations("werewolf");
   const [expanded, setExpanded] = useState(true);
@@ -105,6 +110,13 @@ export const WerewolfTestPanel: React.FC<WerewolfTestPanelProps> = ({
         <span className="text-xs text-muted-foreground">
           {t("lobby.botCount", { count: bots.length })}
         </span>
+        <Button
+          size="sm"
+          variant={revealRoles ? "default" : "outline"}
+          onClick={onToggleRevealRoles}
+        >
+          {t("lobby.revealRoles")}
+        </Button>
       </div>
       {botLog.length > 0 && (
         <div className="mt-2 max-h-32 overflow-y-auto text-xs text-muted-foreground">

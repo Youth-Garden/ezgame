@@ -27,7 +27,7 @@ export function CaroScoreboard({
   const t = useTranslations("game");
   const isGameFinished = Boolean(winner);
 
-  const isMeX = myRole !== PlayerRole.O;
+  const isMeX = myRole !== PlayerRole.GUEST;
   const myTurnRole = isMeX ? CaroPlayer.X : CaroPlayer.O;
   const opponentTurnRole = isMeX ? CaroPlayer.O : CaroPlayer.X;
 

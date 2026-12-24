@@ -8,6 +8,8 @@ import {
   AnimalBoardState,
   AnimalColor,
   AnimalType,
+  AnimalChessRealtimeEventType,
+  type AnimalChessRealtimeEvent,
   type Position,
 } from "../types";
 import {
@@ -16,7 +18,10 @@ import {
   isDen,
 } from "../utils/animal-chess-rules";
 
-export type UseAnimalChessGameProps = UseGameEngineParams<GameWinner>;
+export type UseAnimalChessGameProps = UseGameEngineParams<
+  GameWinner,
+  AnimalChessRealtimeEvent
+>;
 
 export function useAnimalChessGame({
   myRole,
@@ -27,9 +32,9 @@ export function useAnimalChessGame({
   const [board, setBoard] = useState<AnimalBoardState>(() =>
     createInitialAnimalBoard(),
   );
-  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(
-    PlayerRole.X,
-  );
+  const [currentTurn, setCurrentTurn] = useState<
+    PlayerRole.HOST | PlayerRole.GUEST
+  >(PlayerRole.HOST);
   const [winner, setWinner] = useState<GameWinner | null>(null);
   const [selectedPos, setSelectedPos] = useState<Position | null>(null);
   const [lastMove, setLastMove] = useState<{
@@ -40,7 +45,8 @@ export function useAnimalChessGame({
   const [capturedByRed, setCapturedByRed] = useState<AnimalType[]>([]);
 
   // Player X is Blue (Top), Player O is Red (Bottom)
-  const myColor = myRole === PlayerRole.X ? AnimalColor.BLUE : AnimalColor.RED;
+  const myColor =
+    myRole === PlayerRole.HOST ? AnimalColor.BLUE : AnimalColor.RED;
   const isMyTurn = currentTurn === myRole && !winner;
 
   const validMoves = selectedPos
@@ -59,7 +65,7 @@ export function useAnimalChessGame({
       const denInfo = isDen(toRow, toCol);
       if (denInfo.isDen && denInfo.owner !== movedColor) {
         const winningRole =
-          movedColor === AnimalColor.BLUE ? GameWinner.X : GameWinner.O;
+          movedColor === AnimalColor.BLUE ? GameWinner.HOST : GameWinner.GUEST;
         setWinner(winningRole);
         onShowResultDialog(winningRole);
         sounds.playWinFanfare();
@@ -83,7 +89,7 @@ export function useAnimalChessGame({
 
       if (!hasOpponentPiece) {
         const winningRole =
-          movedColor === AnimalColor.BLUE ? GameWinner.X : GameWinner.O;
+          movedColor === AnimalColor.BLUE ? GameWinner.HOST : GameWinner.GUEST;
         setWinner(winningRole);
         onShowResultDialog(winningRole);
         sounds.playWinFanfare();
@@ -125,7 +131,7 @@ export function useAnimalChessGame({
       }
 
       const nextTurn =
-        currentTurn === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+        currentTurn === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
       setCurrentTurn(nextTurn);
 
       // Check win
@@ -139,13 +145,13 @@ export function useAnimalChessGame({
       // Send realtime event
       if (isLocal) {
         await sendEvent({
-          type: RealtimeEventType.ANIMAL_CHESS_MOVE,
+          type: AnimalChessRealtimeEventType.ANIMAL_CHESS_MOVE,
           payload: {
             fromRow: from.row,
             fromCol: from.col,
             toRow: to.row,
             toCol: to.col,
-            player: myRole as PlayerRole.X | PlayerRole.O,
+            player: myRole as PlayerRole.HOST | PlayerRole.GUEST,
             timestamp: Date.now(),
           },
         });
@@ -203,7 +209,7 @@ export function useAnimalChessGame({
     async (timedOutPlayer: PlayerRole) => {
       if (winner) return;
       const nextTurn =
-        timedOutPlayer === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+        timedOutPlayer === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
       setCurrentTurn(nextTurn);
       sounds.playTimerWarning();
 
@@ -223,7 +229,7 @@ export function useAnimalChessGame({
 
   // Reset game for rematch
   const resetGame = useCallback(
-    (startingPlayer: PlayerRole.X | PlayerRole.O = PlayerRole.X) => {
+    (startingPlayer: PlayerRole.HOST | PlayerRole.GUEST = PlayerRole.HOST) => {
       setBoard(createInitialAnimalBoard());
       setWinner(null);
       setCurrentTurn(startingPlayer);

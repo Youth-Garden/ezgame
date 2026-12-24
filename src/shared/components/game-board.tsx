@@ -16,7 +16,7 @@ export const GAME_BOARD_MAX_WIDTH: Record<GameType, string> = {
   [GameType.XIANGQI]: "max-w-[540px]",
   [GameType.CHESS]: "max-w-[540px]",
   [GameType.ANIMAL_CHESS]: "max-w-[560px]",
-  [GameType.WEREWOLF]: "max-w-[640px]",
+  [GameType.WEREWOLF]: "max-w-[720px]",
   [GameType.BIDA]: "max-w-[720px]",
   [GameType.TICTACTOE]: "max-w-[420px]",
   [GameType.WORD_DUEL]: "max-w-[540px]",

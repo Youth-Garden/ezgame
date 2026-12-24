@@ -105,14 +105,16 @@ export function SiteHeader() {
               {SUPPORTED_LANGUAGES.map((item) => {
                 const isSelected = currentLocale === item.code;
                 return (
-                  <button
+                  <Button
                     key={item.code}
                     type="button"
+                    variant={isSelected ? "secondary" : "ghost"}
+                    size="sm"
                     onClick={() => {
                       changeLocale(item.code);
                       setIsLangOpen(false);
                     }}
-                    className={`group w-full flex items-center px-2.5 py-2 text-xs text-left transition-all cursor-pointer rounded-xl select-none ${
+                    className={`group w-full justify-start px-2.5 text-xs rounded-xl ${
                       isSelected
                         ? "bg-secondary text-foreground font-bold"
                         : "text-text-secondary hover:bg-secondary/60 hover:text-foreground"
@@ -124,7 +126,7 @@ export function SiteHeader() {
                       </span>
                       <span className="text-[12px]">{item.label}</span>
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>

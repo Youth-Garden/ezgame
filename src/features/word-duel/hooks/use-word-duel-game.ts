@@ -2,13 +2,13 @@
 
 import { useState, useCallback, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { PlayerRole, GameWinner, RealtimeEventType } from "@/shared/types/room";
 import {
-  PlayerRole,
-  GameWinner,
-  RealtimeEventType,
-  type RealtimeEvent,
-} from "@/shared/types/room";
-import { WordChainEntry, WordValidationStatus } from "../types";
+  WordChainEntry,
+  WordValidationStatus,
+  WordDuelRealtimeEventType,
+  type WordDuelRealtimeEvent,
+} from "../types";
 import {
   validateCandidateWord,
   calculateWordScore,
@@ -18,7 +18,7 @@ import { sounds } from "@/shared/lib/sound-effects";
 
 interface UseWordDuelGameProps {
   myRole: PlayerRole;
-  sendEvent: (event: RealtimeEvent) => Promise<void>;
+  sendEvent: (event: WordDuelRealtimeEvent) => Promise<void>;
   onShowResultDialog: (winner: GameWinner) => void;
 }
 
@@ -30,25 +30,25 @@ export function useWordDuelGame({
   const t = useTranslations("game");
   const isHost =
     (myRole as PlayerRole) === PlayerRole.HOST ||
-    (myRole as PlayerRole) === PlayerRole.X;
+    (myRole as PlayerRole) === PlayerRole.HOST;
   const [currentWord, setCurrentWord] = useState<string>("");
   const [targetLetter, setTargetLetter] = useState<string>("");
   const [chainHistory, setChainHistory] = useState<WordChainEntry[]>([]);
   const [usedWords, setUsedWords] = useState<Set<string>>(() => new Set());
-  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(
-    PlayerRole.X,
-  );
+  const [currentTurn, setCurrentTurn] = useState<
+    PlayerRole.HOST | PlayerRole.GUEST
+  >(PlayerRole.HOST);
   const [lives, setLives] = useState<
-    Record<PlayerRole.X | PlayerRole.O, number>
+    Record<PlayerRole.HOST | PlayerRole.GUEST, number>
   >({
-    [PlayerRole.X]: 3,
-    [PlayerRole.O]: 3,
+    [PlayerRole.HOST]: 3,
+    [PlayerRole.GUEST]: 3,
   });
   const [scores, setScores] = useState<
-    Record<PlayerRole.X | PlayerRole.O, number>
+    Record<PlayerRole.HOST | PlayerRole.GUEST, number>
   >({
-    [PlayerRole.X]: 0,
-    [PlayerRole.O]: 0,
+    [PlayerRole.HOST]: 0,
+    [PlayerRole.GUEST]: 0,
   });
   const [winner, setWinner] = useState<GameWinner | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -81,15 +81,15 @@ export function useWordDuelGame({
       {
         id: `starter-${Date.now()}`,
         word: initialWord,
-        player: PlayerRole.X,
+        player: PlayerRole.HOST,
         timestamp: Date.now(),
         scoreGained: 0,
       },
     ]);
     setUsedWords(new Set([initialWord]));
-    setCurrentTurn(PlayerRole.X);
-    setLives({ [PlayerRole.X]: 3, [PlayerRole.O]: 3 });
-    setScores({ [PlayerRole.X]: 0, [PlayerRole.O]: 0 });
+    setCurrentTurn(PlayerRole.HOST);
+    setLives({ [PlayerRole.HOST]: 3, [PlayerRole.GUEST]: 3 });
+    setScores({ [PlayerRole.HOST]: 0, [PlayerRole.GUEST]: 0 });
     setWinner(null);
     setErrorMessage(null);
     return initialWord;
@@ -134,7 +134,7 @@ export function useWordDuelGame({
       const score = calculateWordScore(word.length, remainingSeconds);
       const nextTarget = word[word.length - 1];
       const nextTurn =
-        currentTurn === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+        currentTurn === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
 
       const newEntry: WordChainEntry = {
         id: `${Date.now()}-${myRole}`,
@@ -153,7 +153,7 @@ export function useWordDuelGame({
 
       // Broadcast move over WebSocket
       await sendEvent({
-        type: RealtimeEventType.GAME_MOVE,
+        type: WordDuelRealtimeEventType.GAME_MOVE,
         payload: {
           row: 0,
           col: 0,
@@ -183,7 +183,7 @@ export function useWordDuelGame({
 
     if (updatedLives[activePlayer] <= 0) {
       const matchWinner =
-        activePlayer === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        activePlayer === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       setWinner(matchWinner);
       onShowResultDialog(matchWinner);
       return;
@@ -191,13 +191,13 @@ export function useWordDuelGame({
 
     // Switch turn to opponent
     const nextTurn =
-      activePlayer === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+      activePlayer === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
     setCurrentTurn(nextTurn);
   }, [winner, onShowResultDialog]);
 
   // Handle incoming remote events
   const handleRealtimeEvent = useCallback(
-    (event: RealtimeEvent) => {
+    (event: WordDuelRealtimeEvent) => {
       // Game start event broadcasted by Host
       if (event.type === RealtimeEventType.GAME_START) {
         const payloadStarter = (event.payload as { starterWord?: string })
@@ -213,7 +213,7 @@ export function useWordDuelGame({
           (chainHistoryRef.current.length > 0 || currentWordRef.current)
         ) {
           sendEvent({
-            type: RealtimeEventType.RESPONSE_WORD_DUEL_SYNC,
+            type: WordDuelRealtimeEventType.RESPONSE_WORD_DUEL_SYNC,
             payload: {
               currentWord: currentWordRef.current,
               targetLetter: currentWordRef.current.slice(-1),
@@ -224,25 +224,14 @@ export function useWordDuelGame({
               scores: scoresRef.current,
               timestamp: Date.now(),
             },
-          } as unknown as RealtimeEvent).catch(() => {});
+          }).catch(() => {});
         }
         return;
       }
 
       // Guest receives full match state sync from Host
-      if (
-        (event.type as RealtimeEventType) ===
-        RealtimeEventType.RESPONSE_WORD_DUEL_SYNC
-      ) {
-        const payload = (event as any).payload as {
-          currentWord: string;
-          targetLetter: string;
-          chainHistory: WordChainEntry[];
-          usedWords: string[];
-          currentTurn: PlayerRole.X | PlayerRole.O;
-          lives: Record<PlayerRole.X | PlayerRole.O, number>;
-          scores: Record<PlayerRole.X | PlayerRole.O, number>;
-        };
+      if (event.type === WordDuelRealtimeEventType.RESPONSE_WORD_DUEL_SYNC) {
+        const payload = event.payload;
 
         setCurrentWord(payload.currentWord);
         setTargetLetter(payload.targetLetter);
@@ -254,14 +243,8 @@ export function useWordDuelGame({
         return;
       }
 
-      if (event.type === RealtimeEventType.GAME_MOVE) {
-        const payload = event.payload as unknown as {
-          word: string;
-          nextTarget: string;
-          score: number;
-          player: PlayerRole.X | PlayerRole.O;
-          nextTurn: PlayerRole.X | PlayerRole.O;
-        };
+      if (event.type === WordDuelRealtimeEventType.GAME_MOVE) {
+        const payload = event.payload;
 
         const newEntry: WordChainEntry = {
           id: `${Date.now()}-${payload.player}`,

@@ -1,24 +1,25 @@
-import Matter from "matter-js";
 import { useState, useCallback, useRef, useEffect } from "react";
-import {
-  PlayerRole,
-  RealtimeEventType,
-  GameWinner,
-  type RealtimeEvent,
-} from "@/shared/types/room";
+import { PlayerRole, GameWinner } from "@/shared/types/room";
 import { sounds } from "@/shared/lib/sound-effects";
-import { BidaBall, BidaBallType, BidaTurnState } from "../types";
+import {
+  BidaBall,
+  BidaBallType,
+  BidaTurnState,
+  BidaRealtimeEventType,
+  type BidaRealtimeEvent,
+} from "../types";
 import { createInitialRack } from "../utils/bida-physics";
 import {
-  createMatterPoolSimulation,
-  type MatterPoolSimulation,
+  createBidaSimulation,
+  type BidaSimulation,
   type SimulationStepResult,
 } from "../utils/bida-simulation";
 import { evaluate8BallShot } from "../utils/bida-rules";
+import { FALL_PHASE_1_MS } from "../utils/bida-2d-render";
 
 interface UseBidaGameParams {
   myRole: PlayerRole;
-  sendEvent: (event: RealtimeEvent) => Promise<void>;
+  sendEvent: (event: BidaRealtimeEvent) => Promise<void>;
   onShowResultDialog: (winner: GameWinner | null) => void;
   onDismissResultDialog: () => void;
 }
@@ -30,21 +31,33 @@ export function useBidaGame({
   onDismissResultDialog,
 }: UseBidaGameParams) {
   const [balls, setBalls] = useState<BidaBall[]>(() => createInitialRack());
-  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(
-    PlayerRole.X,
-  );
+  const [currentTurn, setCurrentTurn] = useState<
+    PlayerRole.HOST | PlayerRole.GUEST
+  >(PlayerRole.HOST);
   const [turnState, setTurnState] = useState<BidaTurnState>(
     BidaTurnState.AIMING,
   );
   const [lastFoul, setLastFoul] = useState<string | null>(null);
   const [isBreakShot, setIsBreakShot] = useState(true);
   const [assignedGroups, setAssignedGroups] = useState<{
-    [PlayerRole.X]: BidaBallType | null;
-    [PlayerRole.O]: BidaBallType | null;
-  }>({ [PlayerRole.X]: null, [PlayerRole.O]: null });
+    [PlayerRole.HOST]: BidaBallType | null;
+    [PlayerRole.GUEST]: BidaBallType | null;
+  }>({ [PlayerRole.HOST]: null, [PlayerRole.GUEST]: null });
 
   const animFrameRef = useRef<number | null>(null);
-  const simulationRef = useRef<MatterPoolSimulation | null>(null);
+  const simulationRef = useRef<BidaSimulation | null>(null);
+  // Live physics snapshots for the render loop: while balls roll, the
+  // table interpolates between prevBallsRef and liveBallsRef instead of
+  // reading React state, so motion is not throttled by re-renders.
+  const liveBallsRef = useRef<BidaBall[]>(balls);
+  const prevBallsRef = useRef<BidaBall[]>(balls);
+  const lastStepAtRef = useRef(0);
+
+  const syncLiveSnapshot = useCallback((next: BidaBall[]) => {
+    prevBallsRef.current = next;
+    liveBallsRef.current = next;
+    lastStepAtRef.current = performance.now();
+  }, []);
   const sendEventRef = useRef(sendEvent);
   sendEventRef.current = sendEvent;
 
@@ -71,7 +84,7 @@ export function useBidaGame({
   }, [myRole]);
 
   const resetGame = useCallback(
-    (startingRole: PlayerRole.X | PlayerRole.O = PlayerRole.X) => {
+    (startingRole: PlayerRole.HOST | PlayerRole.GUEST = PlayerRole.HOST) => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       const newRack = createInitialRack();
       setBalls(newRack);
@@ -79,17 +92,19 @@ export function useBidaGame({
       setTurnState(BidaTurnState.AIMING);
       setLastFoul(null);
       setIsBreakShot(true);
-      setAssignedGroups({ [PlayerRole.X]: null, [PlayerRole.O]: null });
+      setAssignedGroups({ [PlayerRole.HOST]: null, [PlayerRole.GUEST]: null });
       onDismissResultDialog();
       simulationRef.current?.destroy();
-      simulationRef.current = createMatterPoolSimulation(newRack);
+      simulationRef.current = createBidaSimulation(newRack);
+      syncLiveSnapshot(newRack);
       sounds.playRematchSound();
     },
     [onDismissResultDialog],
   );
 
   useEffect(() => {
-    simulationRef.current = createMatterPoolSimulation(balls);
+    simulationRef.current = createBidaSimulation(balls);
+    syncLiveSnapshot(balls);
     return () => {
       simulationRef.current?.destroy();
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
@@ -106,30 +121,40 @@ export function useBidaGame({
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       const allPocketedThisTurn: number[] = [];
       const startTime = Date.now();
-      let nowFrameCount = 0;
 
       const tick = () => {
         const sim = simulationRef.current;
         if (!sim) return;
+
+        // Keep the previous step's snapshot so the renderer can
+        // interpolate between the two most recent physics steps.
+        prevBallsRef.current = liveBallsRef.current;
         const result = sim.step();
         if (result.pocketedIds.length > 0) {
           allPocketedThisTurn.push(...result.pocketedIds);
-          sounds.playBidaPocketSound();
+          // The fall animation slides to the pocket centre first; time
+          // the pocket sound to the sink phase, not the capture instant.
+          window.setTimeout(
+            () => sounds.playBidaPocketSound(),
+            FALL_PHASE_1_MS,
+          );
         }
         if (result.hasCollisions) sounds.playBallCollisionSound();
 
-        // Update balls snapshot from simulation
-        const currentSimBalls = stateRef.current.balls.map((b) => ({ ...b }));
+        // Build the new snapshot on top of the previous live snapshot so
+        // balls pocketed this turn keep their last simulated position.
+        const currentSimBalls = liveBallsRef.current.map((b) => ({ ...b }));
         sim.syncBallPositions(currentSimBalls);
         allPocketedThisTurn.forEach((id) => {
           const ball = currentSimBalls.find((b) => b.id === id);
           if (ball) ball.isPocketed = true;
         });
+        liveBallsRef.current = currentSimBalls;
+        lastStepAtRef.current = performance.now();
 
-        // Throttling React state dispatch to ~30 FPS during physics motion to avoid React re-render choke,
-        // while Matter.js physics continues stepping at full 60 FPS accuracy
-        nowFrameCount++;
-        if (nowFrameCount % 2 === 0 || !result.isStillMoving) {
+        // React state is dispatched only once, when the shot settles;
+        // while balls roll, the table renders from the live refs.
+        if (!result.isStillMoving) {
           setBalls(currentSimBalls);
         }
 
@@ -161,6 +186,7 @@ export function useBidaGame({
       });
 
       setBalls(evaluation.settledBalls);
+      syncLiveSnapshot(evaluation.settledBalls);
       setCurrentTurn(evaluation.nextTurn);
       setAssignedGroups(evaluation.assignedGroups);
       setLastFoul(evaluation.foulMessage);
@@ -173,9 +199,7 @@ export function useBidaGame({
 
       if (simulationRef.current) {
         simulationRef.current.destroy();
-        simulationRef.current = createMatterPoolSimulation(
-          evaluation.settledBalls,
-        );
+        simulationRef.current = createBidaSimulation(evaluation.settledBalls);
       }
 
       if (evaluation.winner) {
@@ -189,13 +213,13 @@ export function useBidaGame({
 
       if (stateRef.current.myRole === activePlayer) {
         const winnerRole =
-          evaluation.winner === GameWinner.X
-            ? PlayerRole.X
-            : evaluation.winner === GameWinner.O
-              ? PlayerRole.O
+          evaluation.winner === GameWinner.HOST
+            ? PlayerRole.HOST
+            : evaluation.winner === GameWinner.GUEST
+              ? PlayerRole.GUEST
               : null;
         sendEventRef.current({
-          type: RealtimeEventType.BIDA_STATE_SYNC,
+          type: BidaRealtimeEventType.BIDA_STATE_SYNC,
           payload: {
             balls: evaluation.settledBalls.map((b) => ({
               id: b.id,
@@ -221,7 +245,7 @@ export function useBidaGame({
 
   const applyShot = useCallback(
     (
-      _player: PlayerRole.X | PlayerRole.O,
+      _player: PlayerRole.HOST | PlayerRole.GUEST,
       cueAngle: number,
       power: number,
       cueBallX: number,
@@ -236,14 +260,14 @@ export function useBidaGame({
           b.type === BidaBallType.CUE ? { ...b, x: cueBallX, y: cueBallY } : b,
         ),
       );
+      syncLiveSnapshot(
+        stateRef.current.balls.map((b) =>
+          b.type === BidaBallType.CUE ? { ...b, x: cueBallX, y: cueBallY } : b,
+        ),
+      );
 
       if (simulationRef.current) {
-        const cueBody = simulationRef.current.ballsMap.get(0);
-        if (cueBody) {
-          Matter.Body.setPosition(cueBody, { x: cueBallX, y: cueBallY });
-          Matter.Body.setVelocity(cueBody, { x: 0, y: 0 });
-          Matter.Body.setAngularVelocity(cueBody, 0);
-        }
+        simulationRef.current.placeBall(0, cueBallX, cueBallY);
         simulationRef.current.applyShot(cueAngle, power, englishX, englishY);
       }
       runPhysicsLoop(handleShotSettled);
@@ -254,10 +278,10 @@ export function useBidaGame({
   const applyAuthoritativeSync = useCallback(
     (payload: {
       balls: BidaBall[];
-      currentTurn: PlayerRole.X | PlayerRole.O;
+      currentTurn: PlayerRole.HOST | PlayerRole.GUEST;
       assignedGroups?: {
-        [PlayerRole.X]: string | null;
-        [PlayerRole.O]: string | null;
+        [PlayerRole.HOST]: string | null;
+        [PlayerRole.GUEST]: string | null;
       };
       winner?: PlayerRole | null;
       foulMessage?: string | null;
@@ -296,18 +320,26 @@ export function useBidaGame({
 
       if (payload.assignedGroups) {
         setAssignedGroups({
-          [PlayerRole.X]:
-            (payload.assignedGroups[PlayerRole.X] as BidaBallType) ?? null,
-          [PlayerRole.O]:
-            (payload.assignedGroups[PlayerRole.O] as BidaBallType) ?? null,
+          [PlayerRole.HOST]:
+            (payload.assignedGroups[PlayerRole.HOST] as BidaBallType) ?? null,
+          [PlayerRole.GUEST]:
+            (payload.assignedGroups[PlayerRole.GUEST] as BidaBallType) ?? null,
         });
       }
       simulationRef.current?.destroy();
-      simulationRef.current = createMatterPoolSimulation(payload.balls);
+      simulationRef.current = createBidaSimulation(payload.balls);
+      syncLiveSnapshot(
+        stateRef.current.balls.map((b) => {
+          const incoming = payload.balls.find((p) => p.id === b.id);
+          return incoming ? { ...b, ...incoming } : b;
+        }),
+      );
 
       if (payload.winner) {
         onShowResultDialog(
-          payload.winner === PlayerRole.X ? GameWinner.X : GameWinner.O,
+          payload.winner === PlayerRole.HOST
+            ? GameWinner.HOST
+            : GameWinner.GUEST,
         );
       }
     },
@@ -333,7 +365,7 @@ export function useBidaGame({
       );
       sendEventRef
         .current({
-          type: RealtimeEventType.BIDA_SHOT,
+          type: BidaRealtimeEventType.BIDA_SHOT,
           payload: {
             player: currentTurnPlayer,
             cueAngle: angle,
@@ -352,12 +384,15 @@ export function useBidaGame({
 
   return {
     balls,
+    liveBallsRef,
+    prevBallsRef,
+    lastStepAtRef,
     currentTurn,
     turnState,
     lastFoul,
     assignedGroups,
     isBreakShot,
-    passTurnTimeout: (nextTurnPlayer: PlayerRole.X | PlayerRole.O) => {
+    passTurnTimeout: (nextTurnPlayer: PlayerRole.HOST | PlayerRole.GUEST) => {
       setCurrentTurn(nextTurnPlayer);
       setLastFoul("Lượt chuyển do hết thời gian");
       setTurnState(BidaTurnState.AIMING);
@@ -382,14 +417,16 @@ export function useBidaGame({
             : b,
         ),
       );
+      syncLiveSnapshot(
+        stateRef.current.balls.map((b) =>
+          b.type === BidaBallType.CUE
+            ? { ...b, x, y, vx: 0, vy: 0, isPocketed: false }
+            : b,
+        ),
+      );
       setTurnState(BidaTurnState.AIMING);
       if (simulationRef.current) {
-        const cueBody = simulationRef.current.ballsMap.get(0);
-        if (cueBody) {
-          Matter.Body.setPosition(cueBody, { x, y });
-          Matter.Body.setVelocity(cueBody, { x: 0, y: 0 });
-          Matter.Body.setAngularVelocity(cueBody, 0);
-        }
+        simulationRef.current.placeBall(0, x, y);
       }
     },
   };

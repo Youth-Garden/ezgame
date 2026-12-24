@@ -1,8 +1,9 @@
-"use client";
+'use client';
 
-import { useTranslations } from "next-intl";
-import { AnimalPieceView } from "@/features/animal-chess/components/animal-piece";
-import { AnimalColor, AnimalType } from "@/features/animal-chess/types";
+import { AnimalPieceView } from '@/features/animal-chess/components/animal-piece';
+import { AnimalColor, AnimalType } from '@/features/animal-chess/types';
+import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 
 const ANIMAL_HIERARCHY = [
   AnimalType.ELEPHANT,
@@ -16,26 +17,26 @@ const ANIMAL_HIERARCHY = [
 ];
 
 export function AnimalChessRulesContent() {
-  const tRules = useTranslations("rules");
+  const tRules = useTranslations('rules');
 
   const getDesc = (type: AnimalType) => {
     switch (type) {
       case AnimalType.ELEPHANT:
-        return tRules("animalElephantDesc");
+        return tRules('animalElephantDesc');
       case AnimalType.LION:
-        return tRules("animalLionDesc");
+        return tRules('animalLionDesc');
       case AnimalType.TIGER:
-        return tRules("animalTigerDesc");
+        return tRules('animalTigerDesc');
       case AnimalType.LEOPARD:
-        return tRules("animalLeopardDesc");
+        return tRules('animalLeopardDesc');
       case AnimalType.DOG:
-        return tRules("animalDogDesc");
+        return tRules('animalDogDesc');
       case AnimalType.WOLF:
-        return tRules("animalWolfDesc");
+        return tRules('animalWolfDesc');
       case AnimalType.CAT:
-        return tRules("animalCatDesc");
+        return tRules('animalCatDesc');
       case AnimalType.RAT:
-        return tRules("animalRatDesc");
+        return tRules('animalRatDesc');
     }
   };
 
@@ -44,12 +45,12 @@ export function AnimalChessRulesContent() {
       {/* Animals Hierarchy Table */}
       <div className="p-4 rounded-2xl bg-muted/50 space-y-3">
         <div className="font-black text-xs sm:text-sm text-foreground">
-          {tRules("animalPiecesTable")}
+          {tRules('animalPiecesTable')}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {ANIMAL_HIERARCHY.map((type) => {
             const desc = getDesc(type);
-            const [name, detail] = desc.split(" - ");
+            const [name, detail] = desc.split(' - ');
             return (
               <div
                 key={type}
@@ -75,53 +76,59 @@ export function AnimalChessRulesContent() {
       {/* Special rules with authentic terrain assets */}
       <div className="p-4 rounded-2xl bg-muted/50 space-y-3">
         <div className="font-black text-xs sm:text-sm text-foreground">
-          {tRules("animalSpecialRules")}
+          {tRules('animalSpecialRules')}
         </div>
         <div className="space-y-2.5">
           <div className="flex items-start gap-3 p-2.5 rounded-xl bg-background/60">
-            <img
+            <Image
               src="/games/animal-chess/terrain-river.png"
               alt="River"
+              width={40}
+              height={40}
               className="w-10 h-10 rounded-lg object-cover shrink-0 shadow-xs"
             />
             <div className="text-[11px] leading-snug">
               <strong className="text-sky-500 block">
-                {tRules("animalRiverTitle")}
+                {tRules('animalRiverTitle')}
               </strong>
               <span className="text-muted-foreground">
-                {tRules("animalRiverDesc")}
+                {tRules('animalRiverDesc')}
               </span>
             </div>
           </div>
 
           <div className="flex items-start gap-3 p-2.5 rounded-xl bg-background/60">
-            <img
+            <Image
               src="/games/animal-chess/terrain-trap.png"
               alt="Trap"
+              width={40}
+              height={40}
               className="w-10 h-10 rounded-lg object-cover shrink-0 shadow-xs"
             />
             <div className="text-[11px] leading-snug">
               <strong className="text-amber-500 block">
-                {tRules("animalTrapTitle")}
+                {tRules('animalTrapTitle')}
               </strong>
               <span className="text-muted-foreground">
-                {tRules("animalTrapDesc")}
+                {tRules('animalTrapDesc')}
               </span>
             </div>
           </div>
 
           <div className="flex items-start gap-3 p-2.5 rounded-xl bg-background/60">
-            <img
+            <Image
               src="/games/animal-chess/terrain-den-blue.png"
               alt="Den"
+              width={40}
+              height={40}
               className="w-10 h-10 rounded-lg object-cover shrink-0 shadow-xs"
             />
             <div className="text-[11px] leading-snug">
               <strong className="text-emerald-500 block">
-                {tRules("animalDenTitle")}
+                {tRules('animalDenTitle')}
               </strong>
               <span className="text-muted-foreground">
-                {tRules("animalDenDesc")}
+                {tRules('animalDenDesc')}
               </span>
             </div>
           </div>

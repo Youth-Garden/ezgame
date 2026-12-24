@@ -22,7 +22,7 @@ describe("Caro (Gomoku) - checkWin Unit Tests", () => {
     board[row][6] = CaroPlayer.X;
 
     const result = checkWin(board, row, 6, CaroPlayer.X, 5);
-    expect(result.winner).toBe(GameWinner.X);
+    expect(result.winner).toBe(GameWinner.HOST);
     expect(result.winningLine).toBeDefined();
     expect(result.winningLine?.length).toBe(5);
   });
@@ -38,7 +38,7 @@ describe("Caro (Gomoku) - checkWin Unit Tests", () => {
     board[7][col] = CaroPlayer.O;
 
     const result = checkWin(board, 7, col, CaroPlayer.O, 5);
-    expect(result.winner).toBe(GameWinner.O);
+    expect(result.winner).toBe(GameWinner.GUEST);
     expect(result.winningLine?.length).toBe(5);
   });
 
@@ -50,7 +50,7 @@ describe("Caro (Gomoku) - checkWin Unit Tests", () => {
     board[4][4] = CaroPlayer.X;
 
     const result = checkWin(board, 4, 4, CaroPlayer.X, 5);
-    expect(result.winner).toBe(GameWinner.X);
+    expect(result.winner).toBe(GameWinner.HOST);
     expect(result.winningLine?.length).toBe(5);
   });
 
@@ -64,7 +64,7 @@ describe("Caro (Gomoku) - checkWin Unit Tests", () => {
     board[0][4] = CaroPlayer.O;
 
     const result = checkWin(board, 0, 4, CaroPlayer.O, 5);
-    expect(result.winner).toBe(GameWinner.O);
+    expect(result.winner).toBe(GameWinner.GUEST);
     expect(result.winningLine?.length).toBe(5);
   });
 

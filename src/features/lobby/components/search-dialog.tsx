@@ -1,16 +1,17 @@
-"use client";
+'use client';
 
-import { useTranslations } from "next-intl";
-import type { PortalProps } from "@/shared/types/portal.types";
-import { Button } from "@/shared/components/ui/button";
-import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
-import { Icons } from "@/shared/icons";
-import { useAutoFocus } from "@/shared/hooks/use-auto-focus";
-import { OpenEffect } from "@/shared/components/open-effect";
-import { InteractiveList } from "@/shared/components/interactive-list";
-import { useSearchDialog } from "../hooks/use-search-dialog";
-import { SearchGameItem, SearchProfileItem } from "./search/search-result-item";
-import type { GameMetadata } from "../types";
+import { InteractiveList } from '@/shared/components/interactive-list';
+import { OpenEffect } from '@/shared/components/open-effect';
+import { Button } from '@/shared/components/ui/button';
+import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
+import { Input } from '@/shared/components/ui/input';
+import { useAutoFocus } from '@/shared/hooks/use-auto-focus';
+import { Icons } from '@/shared/icons';
+import type { PortalProps } from '@/shared/types/portal.types';
+import { useTranslations } from 'next-intl';
+import { useSearchDialog } from '../hooks/use-search-dialog';
+import type { GameMetadata } from '../types';
+import { SearchGameItem, SearchProfileItem } from './search/search-result-item';
 
 export interface SearchDialogData {
   games: GameMetadata[];
@@ -23,7 +24,7 @@ export function SearchDialog({
   onDismiss,
   data,
 }: PortalProps<SearchDialogData>) {
-  const tSearch = useTranslations("search");
+  const tSearch = useTranslations('search');
   const inputRef = useAutoFocus<HTMLInputElement>(isOpen, { selectText: true });
 
   const {
@@ -59,14 +60,14 @@ export function SearchDialog({
             size={16}
             className="text-muted-foreground shrink-0"
           />
-          <input
+          <Input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(event) => handleQueryChange(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={tSearch("placeholder")}
-            className="flex-1 bg-transparent text-xs sm:text-sm text-foreground placeholder:text-muted-foreground outline-none font-normal"
+            placeholder={tSearch('placeholder')}
+            className="h-12 flex-1 rounded-none !bg-transparent text-xs sm:text-sm placeholder:text-muted-foreground focus:ring-0"
           />
           <div className="h-8 w-8 flex items-center justify-end shrink-0">
             {query ? (
@@ -74,8 +75,8 @@ export function SearchDialog({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                onClick={() => handleQueryChange("")}
-                aria-label={tSearch("clear")}
+                onClick={() => handleQueryChange('')}
+                aria-label={tSearch('clear')}
               >
                 <Icons name="close" className="w-4 h-4" />
               </Button>
@@ -99,7 +100,7 @@ export function SearchDialog({
               {filteredGames.length > 0 && (
                 <div>
                   <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {tSearch("gamesGroup")}
+                    {tSearch('gamesGroup')}
                   </div>
 
                   <div className="flex flex-col gap-1 mt-1">
@@ -121,12 +122,12 @@ export function SearchDialog({
                 <div
                   className={
                     filteredGames.length > 0
-                      ? "mt-2 pt-2 border-t border-border/40"
-                      : ""
+                      ? 'mt-2 pt-2 border-t border-border/40'
+                      : ''
                   }
                 >
                   <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {tSearch("profileGroup")}
+                    {tSearch('profileGroup')}
                   </div>
 
                   <div className="flex flex-col gap-1 mt-1">
@@ -134,7 +135,7 @@ export function SearchDialog({
                       <SearchProfileItem
                         profileName={profile.name}
                         avatarUrl={profile.avatarUrl}
-                        editProfileLabel={tSearch("editProfile")}
+                        editProfileLabel={tSearch('editProfile')}
                         isSelected={selectedIndex === filteredGames.length}
                         onSelect={handleSelectProfile}
                         onHover={() => setSelectedIndex(filteredGames.length)}
@@ -151,10 +152,10 @@ export function SearchDialog({
                   <Icons name="search" size={20} className="opacity-60" />
                 </div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground">
-                  {tSearch("empty")}
+                  {tSearch('empty')}
                 </p>
                 <p className="text-[11px] sm:text-xs text-muted-foreground mt-1 max-w-[280px] leading-relaxed">
-                  {tSearch("searchShortcutNotice")}
+                  {tSearch('searchShortcutNotice')}
                 </p>
               </div>
             )}
@@ -171,17 +172,17 @@ export function SearchDialog({
               <kbd className="px-1 py-0.5 bg-background rounded text-[10px]">
                 ↓
               </kbd>
-              <span>{tSearch("navigate")}</span>
+              <span>{tSearch('navigate')}</span>
             </span>
             <span className="flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 bg-background rounded text-[10px]">
                 ↵
               </kbd>
-              <span>{tSearch("select")}</span>
+              <span>{tSearch('select')}</span>
             </span>
           </div>
           <span className="hidden sm:inline">
-            {tSearch("searchShortcutNotice")}
+            {tSearch('searchShortcutNotice')}
           </span>
         </div>
       </DialogContent>

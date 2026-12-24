@@ -7,16 +7,19 @@ import {
   PlayerRole,
   type PlayerPresence,
   type RealtimeEvent,
+  type RealtimeEventLike,
   type PlayerProfile,
 } from "@/shared/types";
 import { getAvatarUrl, type AvatarStyle } from "@/shared/lib/avatar";
 
-interface UseRoomRealtimeOptions {
+interface UseRoomRealtimeOptions<
+  TEvent extends RealtimeEventLike = RealtimeEvent,
+> {
   roomCode: string;
   myRole: PlayerRole;
   profile?: PlayerProfile;
   onRoleAssigned?: (assignedRole: PlayerRole) => void;
-  onEventReceived?: (event: RealtimeEvent) => void;
+  onEventReceived?: (event: TEvent) => void;
 }
 
 function getOrCreateClientId(): string {
@@ -29,13 +32,15 @@ function getOrCreateClientId(): string {
   return id;
 }
 
-export function useRoomRealtime({
+export function useRoomRealtime<
+  TEvent extends RealtimeEventLike = RealtimeEvent,
+>({
   roomCode,
   myRole,
   profile,
   onRoleAssigned,
   onEventReceived,
-}: UseRoomRealtimeOptions) {
+}: UseRoomRealtimeOptions<TEvent>) {
   const [peers, setPeers] = useState<PlayerPresence[]>([]);
   const [isChannelReady, setIsChannelReady] = useState(false);
   const [isConfigured] = useState(() => isSupabaseConfigured());
@@ -167,14 +172,20 @@ export function useRoomRealtime({
       const existingPeer = otherPlayers[0];
 
       if (existingPeer && existingPeer.role) {
-        // There is already a player in the room: give me the opposite role
+        // There is already a player in the room: give me the opposite role.
+        // Only resolve an actual conflict (same role on both clients, which
+        // can happen because the initial role is random), and break the tie
+        // deterministically by clientId: only the client with the larger id
+        // yields. Without the tie-break both clients flip at the same time
+        // (HOST,HOST -> GUEST,GUEST -> HOST,HOST ...) and presence churns.
         const oppositeRole =
           existingPeer.role === PlayerRole.HOST
             ? PlayerRole.GUEST
             : PlayerRole.HOST;
         if (
-          myRoleRef.current !== oppositeRole &&
-          myRoleRef.current !== PlayerRole.SPECTATOR
+          myRoleRef.current === existingPeer.role &&
+          myRoleRef.current !== PlayerRole.SPECTATOR &&
+          clientId > existingPeer.id
         ) {
           onRoleAssignedRef.current?.(oppositeRole);
           await channel.track({
@@ -200,12 +211,15 @@ export function useRoomRealtime({
           return [...prev, ...added];
         });
 
-        // Fast handshake role assignment on immediate join
+        // Fast handshake role assignment on immediate join. Same clientId
+        // tie-break as in syncPeers: only the larger clientId yields, so
+        // the two clients never flip roles simultaneously.
         const otherPeer = incoming.find((p) => p.id !== clientId);
         if (
           otherPeer &&
           otherPeer.role &&
-          myRoleRef.current === otherPeer.role
+          myRoleRef.current === otherPeer.role &&
+          clientId > otherPeer.id
         ) {
           const oppositeRole =
             otherPeer.role === PlayerRole.HOST
@@ -235,7 +249,9 @@ export function useRoomRealtime({
         if (!active) return;
         console.log("[Realtime] Received game_event:", payload);
         if (payload) {
-          eventHandlerRef.current?.(payload as RealtimeEvent);
+          // Supabase broadcast payloads are untyped: this is the single
+          // transport cast, everything downstream is typed as TEvent.
+          eventHandlerRef.current?.(payload as TEvent);
         }
       })
       .subscribe(async (status, err) => {
@@ -277,7 +293,7 @@ export function useRoomRealtime({
   }, [roomCode, isConfigured, clientId]);
 
   const sendEvent = useCallback(
-    async (event: RealtimeEvent) => {
+    async (event: TEvent) => {
       if (isConfigured && channelRef.current) {
         console.log("[Realtime] Sending game_event:", event);
         const resp = await channelRef.current.send({

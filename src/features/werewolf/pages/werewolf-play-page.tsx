@@ -3,30 +3,25 @@
 import dynamic from "next/dynamic";
 import { WerewolfBoard } from "@/features/werewolf/components/werewolf-board";
 import { WerewolfChat } from "@/features/werewolf/components/werewolf-chat";
-import {
-  WerewolfRoleDialog,
-  WerewolfRoleDialogData,
-} from "@/features/werewolf/components/werewolf-role-dialog";
 import { WerewolfScoreboard } from "@/features/werewolf/components/werewolf-scoreboard";
 import { WerewolfWaitingRoom } from "@/features/werewolf/components/werewolf-waiting-room";
 import { DEFAULT_WEREWOLF_CONFIG } from "@/features/werewolf/config/werewolf-config";
 import { useWerewolfRoom } from "@/features/werewolf/hooks/use-werewolf-room";
 import {
   WerewolfActionType,
+  WerewolfFaction,
   WerewolfPhase,
-  WerewolfRole,
   WerewolfSeerResult,
 } from "@/features/werewolf/types";
 import { canSendChat } from "@/features/werewolf/utils/werewolf-chat";
 import { GameBoard } from "@/shared/components/game-board";
 import { PageTransition } from "@/shared/components/page-transition";
-import { usePortal } from "@/shared/components/portal";
 import { RoomHeader } from "@/shared/components/room-header";
-import { Button } from "@/shared/components/ui/button";
+import { sounds } from "@/shared/lib/sound-effects";
 import { GameType } from "@/shared/types/room";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 const ERROR_KEY: Record<string, string> = {
   MIN_PLAYERS_REQUIRED: "minPlayers",
@@ -59,6 +54,8 @@ export const WerewolfPlayPage: React.FC = () => {
   const t = useTranslations("werewolf");
   const tGames = useTranslations("games");
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
+  // Dev test rooms only: the test panel can reveal every role on the board.
+  const [revealRoles, setRevealRoles] = useState(false);
   const params = useParams();
   const roomCode = ((params?.code as string) || "").toUpperCase();
   const {
@@ -74,6 +71,7 @@ export const WerewolfPlayPage: React.FC = () => {
     chatMessages,
     sendChatMessage,
     lastSeerResult,
+    lastWolfSeerResult,
     witchVictimId,
     lastErrorCode,
     roomErrorCode,
@@ -87,14 +85,73 @@ export const WerewolfPlayPage: React.FC = () => {
     setSelectedTargetId(null);
   }, [matchState?.phase]);
 
-  const [presentRoleDialog] =
-    usePortal<WerewolfRoleDialogData>(WerewolfRoleDialog);
+  // Phase sounds: Werewolf was the only game with no audio. Sounds fire
+  // only on a real phase transition, never on mount or on state updates
+  // within the same phase.
+  const previousPhaseRef = useRef<WerewolfPhase | null>(null);
+  useEffect(() => {
+    const phase = matchState?.phase;
+    if (!phase) {
+      return;
+    }
+    const previousPhase = previousPhaseRef.current;
+    previousPhaseRef.current = phase;
+    if (!previousPhase || previousPhase === phase) {
+      return;
+    }
+    if (phase === WerewolfPhase.NIGHT_DOCTOR) {
+      sounds.playWolfHowlSound();
+    } else if (phase === WerewolfPhase.DAY_DAWN) {
+      if (matchState.lastNightEliminatedId) {
+        sounds.playPieceCaptureSound();
+      } else {
+        sounds.playDawnSound();
+      }
+    } else if (phase === WerewolfPhase.HUNTER_SHOT) {
+      sounds.playCheckAlertSound();
+    } else if (phase === WerewolfPhase.GAME_OVER) {
+      if (!localPlayer) {
+        sounds.playDrawTone();
+      } else if (matchState.winnerPlayerId) {
+        // Solo win (Fool / Executioner): only the winner celebrates.
+        if (matchState.winnerPlayerId === localPlayer.id) {
+          sounds.playWinFanfare();
+        } else {
+          sounds.playLoseTone();
+        }
+      } else if (!matchState.winnerFaction) {
+        sounds.playDrawTone();
+      } else if (matchState.winnerFaction === localPlayer.faction) {
+        sounds.playWinFanfare();
+      } else {
+        sounds.playLoseTone();
+      }
+    }
+  }, [matchState, localPlayer]);
+
+  const handleSelectTarget = (playerId: string) => {
+    setSelectedTargetId(playerId);
+    sounds.playClick();
+  };
+
+  const [lastScryTargetName, setLastScryTargetName] = useState<string | null>(
+    null,
+  );
 
   const handleConfirmAction = (
     actionType: WerewolfActionType,
     targetId?: string | null,
   ) => {
     const succeeded = submitAction(actionType, targetId);
+    if (succeeded && actionType === WerewolfActionType.WOLF_SCRY && targetId) {
+      setLastScryTargetName(
+        matchState?.players.find((player) => player.id === targetId)?.name ??
+          null,
+      );
+    }
+    if (succeeded) {
+      sounds.playPieceDropSound();
+    }
     // A wolf's vote stays selected until every wolf has voted and the night advances.
     if (succeeded && actionType !== WerewolfActionType.KILL_VOTE) {
       setSelectedTargetId(null);
@@ -106,32 +163,37 @@ export const WerewolfPlayPage: React.FC = () => {
     startGame();
   };
 
-  const handleOpenRole = () => {
-    if (!localPlayer) {
-      return;
-    }
-    // The Minion's client derives the wolf ids locally from the shared deal
-    // seed (same mechanism as the Seer's local result) — no network change.
-    const packPlayerNames =
-      localPlayer.role === WerewolfRole.MINION
-        ? matchState?.players
-            .filter((player) => player.role === WerewolfRole.WEREWOLF)
-            .map((player) => player.name)
-        : undefined;
-    presentRoleDialog({ role: localPlayer.role, packPlayerNames });
-  };
-
   const seerResultName = lastSeerResult
     ? lastSeerResult === WerewolfSeerResult.WEREWOLF
       ? t("role.werewolf.name")
       : t("role.villager.name")
     : null;
 
+  const wolfSeerFactionName = lastWolfSeerResult
+    ? lastWolfSeerResult === WerewolfFaction.WEREWOLF
+      ? t("role.werewolf.name")
+      : lastWolfSeerResult === WerewolfFaction.NEUTRAL
+        ? t("faction.neutral")
+        : t("role.villager.name")
+    : null;
+
+  // Night phases flip the whole screen to the dark token set so day and
+  // night read differently at a glance; dawn/day/game-over stay light.
+  const isNightPhase =
+    !!matchState &&
+    (matchState.phase === WerewolfPhase.NIGHT_DOCTOR ||
+      matchState.phase === WerewolfPhase.NIGHT_GUARDIAN ||
+      matchState.phase === WerewolfPhase.NIGHT_WEREWOLF ||
+      matchState.phase === WerewolfPhase.NIGHT_WOLF_SEER ||
+      matchState.phase === WerewolfPhase.NIGHT_SEER ||
+      matchState.phase === WerewolfPhase.NIGHT_WITCH);
+
   const isGameActive =
     isGameStarted &&
     !!matchState &&
     matchState.phase !== WerewolfPhase.LOBBY &&
-    !matchState.winnerFaction;
+    !matchState.winnerFaction &&
+    !matchState.winnerPlayerId;
 
   const errorKey = lastErrorCode ? ERROR_KEY[lastErrorCode] : null;
 
@@ -150,7 +212,7 @@ export const WerewolfPlayPage: React.FC = () => {
   return (
     <PageTransition
       variant="scale"
-      className="min-h-screen bg-background text-foreground flex flex-col font-game"
+      className={`min-h-screen bg-background text-foreground flex flex-col font-game transition-colors duration-700 ${isNightPhase ? "dark" : ""}`}
     >
       <RoomHeader
         roomCode={roomCode}
@@ -160,9 +222,7 @@ export const WerewolfPlayPage: React.FC = () => {
         isGameActive={isGameActive}
       />
       <main className="flex-1 relative w-full p-2 sm:p-4 flex flex-col items-center">
-        <div
-          className={`relative my-auto w-full ${isGameStarted ? "max-w-[640px]" : "max-w-[720px]"} flex flex-col items-center justify-center`}
-        >
+        <div className="relative my-auto w-full max-w-[720px] flex flex-col items-center justify-center">
           {!isGameStarted ? (
             <>
               <WerewolfWaitingRoom
@@ -182,54 +242,44 @@ export const WerewolfPlayPage: React.FC = () => {
               )}
             </>
           ) : !matchState ? (
-            <div className="w-full rounded-2xl bg-card p-4 text-sm text-foreground shadow-sm">
+            <div className="w-full rounded-2xl bg-card p-4 text-sm text-foreground">
               {t("play.syncing")}
             </div>
           ) : (
             <>
-              <div className="w-full mb-2 sm:mb-3">
-                <WerewolfScoreboard
-                  matchState={matchState}
-                  localPlayer={localPlayer}
-                  onRestart={handleRestart}
-                />
-              </div>
+              {matchState.phase === WerewolfPhase.GAME_OVER && (
+                <div className="w-full mb-2 sm:mb-3">
+                  <WerewolfScoreboard
+                    matchState={matchState}
+                    localPlayer={localPlayer}
+                    onRestart={handleRestart}
+                  />
+                </div>
+              )}
               <GameBoard gameType={GameType.WEREWOLF}>
                 <WerewolfBoard
                   matchState={matchState}
                   localPlayer={localPlayer}
                   selectedTargetId={selectedTargetId}
-                  onSelectTarget={setSelectedTargetId}
+                  onSelectTarget={handleSelectTarget}
                   onConfirmAction={handleConfirmAction}
                   onFinalizeDayVote={finalizeDayVote}
                   isHost={isHost}
                   timeLeft={timeLeft}
                   witchVictimId={witchVictimId}
+                  revealAllRoles={revealRoles}
+                />
+                <WerewolfChat
+                  messages={chatMessages}
+                  clientId={clientId}
+                  players={players}
+                  phase={matchState.phase}
+                  isAlive={localPlayer?.isAlive ?? false}
+                  isSpectator={!localPlayer}
+                  canSend={chatCanSend}
+                  onSend={sendChatMessage}
                 />
               </GameBoard>
-              <div className="mt-3 flex items-center gap-2">
-                {localPlayer && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={handleOpenRole}
-                  >
-                    {t("play.role")}
-                  </Button>
-                )}
-                <Button size="sm" variant="outline" onClick={handleRestart}>
-                  {t("play.newMatch")}
-                </Button>
-              </div>
-              <WerewolfChat
-                messages={chatMessages}
-                clientId={clientId}
-                phase={matchState.phase}
-                isAlive={localPlayer?.isAlive ?? false}
-                isSpectator={!localPlayer}
-                canSend={chatCanSend}
-                onSend={sendChatMessage}
-              />
               {!localPlayer && (
                 <div className="mt-3 w-full rounded-xl bg-muted/40 px-3 py-2 text-xs text-foreground">
                   {t("play.spectator")}
@@ -250,6 +300,14 @@ export const WerewolfPlayPage: React.FC = () => {
                   {t("play.seerCheck", { result: seerResultName })}
                 </div>
               )}
+              {wolfSeerFactionName && lastScryTargetName && (
+                <div className="mt-3 w-full rounded-xl bg-muted/40 px-3 py-2 text-xs text-foreground">
+                  {t("play.wolfSeerCheck", {
+                    target: lastScryTargetName,
+                    faction: wolfSeerFactionName,
+                  })}
+                </div>
+              )}
             </>
           )}
         </div>
@@ -262,6 +320,8 @@ export const WerewolfPlayPage: React.FC = () => {
           playerCount={players.length}
           targetPlayerCount={targetPlayerCount}
           rosterNames={players.map((player) => player.name)}
+          revealRoles={revealRoles}
+          onToggleRevealRoles={() => setRevealRoles((value) => !value)}
         />
       )}
     </PageTransition>

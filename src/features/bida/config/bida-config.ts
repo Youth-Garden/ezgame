@@ -28,7 +28,7 @@ export const DEFAULT_BIDA_CONFIG: BidaGameConfig = {
   tableHeight: 440,
   cushionWidth: 42,
   ballRadius: 13.5,
-  pocketRadius: 28,
+  pocketRadius: 27,
   solidsBallCount: 7,
   stripesBallCount: 7,
 };

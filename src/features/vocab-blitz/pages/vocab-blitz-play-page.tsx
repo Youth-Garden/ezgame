@@ -4,15 +4,16 @@ import { useTranslations } from "next-intl";
 import { GameStage } from "@/shared/components/game-stage";
 import { LoadingDots } from "@/shared/components/loading-dots";
 
+import { Button } from "@/shared/components/ui/button";
 import { GameActionBar } from "@/shared/components/game-action-bar";
 import {
   GameType,
   PlayerRole,
   RealtimeEventType,
   GameWinner,
-  type RealtimeEvent,
 } from "@/shared/types/room";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
+import { type VocabBlitzRealtimeEvent } from "../types";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
 
 import { DEFAULT_VOCAB_BLITZ_CONFIG } from "../config/vocab-blitz-config";
@@ -38,10 +39,11 @@ export function VocabBlitzPlayPage() {
     gameTitle: tGames("vocabBlitz.title"),
     gameType: GameType.VOCAB_BLITZ,
     defaultRoomCode: DEFAULT_VOCAB_BLITZ_CONFIG.defaultRoomCode,
-    onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
+    onEventReceived: (event: VocabBlitzRealtimeEvent) =>
+      handleRealtimeEvent(event),
     onSurrenderConfirmed: async () => {
       const winner: GameWinner =
-        myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       showResultDialog(winner);
       await sendEvent({
         type: RealtimeEventType.PLAYER_SURRENDER,
@@ -106,7 +108,7 @@ export function VocabBlitzPlayPage() {
             className="hidden sm:flex mb-2"
           />
           <VocabBlitzScoreboard
-            currentTurn={PlayerRole.X}
+            currentTurn={PlayerRole.HOST}
             myRole={myRole}
             winner={winner}
             scores={scores}
@@ -143,9 +145,6 @@ export function VocabBlitzPlayPage() {
             <span className="text-xs font-mono text-muted-foreground italic">
               ({currentQuestion.partOfSpeech})
             </span>
-            <p className="text-xs sm:text-sm text-foreground/90 font-medium mt-1 leading-relaxed max-w-sm">
-              {currentQuestion.prompt}
-            </p>
           </div>
 
           {/* 4 Answer Options */}
@@ -169,22 +168,24 @@ export function VocabBlitzPlayPage() {
               }
 
               return (
-                <button
+                <Button
                   key={`opt-${index}`}
                   type="button"
+                  variant="ghost"
+                  enableRipple={false}
                   disabled={
                     selectedOption !== null ||
                     !isGameStarted ||
                     !isOpponentOnline
                   }
                   onClick={() => handleSelectOption(index, timeLeft)}
-                  className={`w-full p-3.5 rounded-xl border-none text-xs sm:text-sm text-left transition-all duration-150 flex items-center justify-between cursor-pointer ${optionClass}`}
+                  className={`w-full h-auto justify-between p-3.5 rounded-xl text-xs sm:text-sm text-left transition-all duration-150 disabled:opacity-100 focus-visible:ring-0 ${optionClass}`}
                 >
                   <span className="font-semibold">{option}</span>
                   <span className="text-[10px] font-mono opacity-60">
                     #{index + 1}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>

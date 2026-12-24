@@ -44,7 +44,7 @@ export function isAdjacentCell(
 export function evaluateGridWord(
   grid: WordGridCell[][],
   path: Array<{ row: number; col: number }>,
-  player: PlayerRole.X | PlayerRole.O,
+  player: PlayerRole.HOST | PlayerRole.GUEST,
   claimedWords: Set<string>,
   minWordLength: number = 3,
 ): { isValid: boolean; word: string; points: number } {

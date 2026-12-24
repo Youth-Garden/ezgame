@@ -102,9 +102,9 @@
     },
     "werewolf": {
       "title": "WEREWOLF",
-      "badge": "6-12P",
+      "badge": "6-16P",
       "description": "Night deception and daytime village deduction.",
-      "players": "6-12 Players",
+      "players": "6-16 Players",
       "tag": "SOCIAL"
     },
     "chess": {
@@ -147,7 +147,9 @@
     "phase": {
       "lobby": "Lobby",
       "nightDoctor": "Night — Doctor",
+      "nightGuardian": "Night — Guardian",
       "nightWerewolf": "Night — Werewolves",
+      "nightWolfSeer": "Night — Wolf Seer",
       "nightSeer": "Night — Seer",
       "nightWitch": "Night — Witch",
       "dayDawn": "Dawn",
@@ -189,6 +191,39 @@
         "desc": "Works for the werewolves, knows who they are, and wins with them. The Seer reads you as a villager.",
         "pack": "Your pack"
       },
+      "fool": {
+        "name": "Fool",
+        "desc": "Third party: you win alone if the village lynches you in the day vote. Dying at night loses as usual."
+      },
+      "executioner": {
+        "name": "Executioner",
+        "desc": "Third party: you are assigned a Village target. If your target is lynched, you win alone. If your target dies at night, you become the Fool.",
+        "target": "Your target"
+      },
+      "guardian": {
+        "name": "Guardian",
+        "desc": "Village: each night, guard one player. If the wolves attack them, you take the blow instead — you survive the first blow, but the second one kills you."
+      },
+      "mayor": {
+        "name": "Mayor",
+        "desc": "Your day vote counts double."
+      },
+      "wolfSeer": {
+        "name": "Wolf Seer",
+        "desc": "Part of the wolf pack. After the pack picks its victim, scry one player's faction each night."
+      },
+      "wolfCub": {
+        "name": "Wolf Cub",
+        "desc": "Part of the wolf pack. If you die, the pack rages the next night and kills two players."
+      },
+      "dreamWolf": {
+        "name": "Dream Wolf",
+        "desc": "Part of the wolf pack, but you start asleep: you don't know the pack and can't join the kill vote. When another wolf dies, you wake up and hunt with the pack."
+      },
+      "kittenWolf": {
+        "name": "Kitten Wolf",
+        "desc": "Part of the wolf pack. If you die, the pack avenges you the next night: its victim, if a plain Villager, is turned into a Werewolf instead of being killed."
+      },
       "spectator": "Spectator"
     },
     "board": {
@@ -200,9 +235,12 @@
       "skip": "Skip",
       "confirm": "Confirm",
       "resolveVote": "Resolve Vote",
+      "voteProgress": "{voted}/{total} players have voted",
       "doctorPrompt": "Choose someone to protect",
       "werewolfPrompt": "Choose tonight's victim",
       "seerPrompt": "Choose someone to inspect",
+      "wolfSeerPrompt": "Scry one player's faction",
+      "execTarget": "Target",
       "votePrompt": "Vote to eliminate a suspect",
       "hunterPrompt": "Choose someone to shoot",
       "witchPrompt": "Heal the victim or poison a player — or skip",
@@ -224,6 +262,7 @@
       "newMatch": "New Match",
       "role": "Role",
       "seerCheck": "Seer Check: {result}",
+      "wolfSeerCheck": "Wolf Seer: {target} — {faction}",
       "roomNotFound": "Room {code} was not found.",
       "roomNotWerewolf": "Room {code} is not a Werewolf room.",
       "roomUnverified": "Could not verify room {code}.",
@@ -232,7 +271,11 @@
     },
     "win": {
       "village": "Villagers win!",
-      "werewolf": "Werewolves win!"
+      "werewolf": "Werewolves win!",
+      "solo": "{name} wins solo!"
+    },
+    "faction": {
+      "neutral": "Third party"
     },
     "dawn": {
       "eliminated": "Last night, {name} was eliminated.",
@@ -251,6 +294,7 @@
       "joining": "Connecting to the room...",
       "offline": "Realtime is not configured, so multiplayer cannot start. Check the Supabase setup.",
       "addBot": "Add bot",
+      "revealRoles": "Reveal roles",
       "removeBot": "Remove bot",
       "botCount": "{count} bots",
       "testRoomNote": "Test room — bots enabled. Bots only play in this test session and never join real games.",
@@ -272,10 +316,15 @@
       "nightStart": "Night falls on the village.",
       "werewolfTurn": "The werewolves choose a victim.",
       "seerTurn": "The Seer inspects a player.",
+      "wolfSeerTurn": "The Wolf Seer scries a player.",
+      "wolfSeerScried": "The Wolf Seer scried someone.",
       "nightEliminated": "{name} was found eliminated in the morning.",
       "nightSafe": "The village wakes up safe.",
       "dayVoteStart": "Daytime — discuss and vote.",
       "doctorProtected": "The Doctor protected someone.",
+      "guardianTurn": "The Guardian takes their post.",
+      "guardianGuarded": "The Guardian guarded someone.",
+      "guardianAbsorbed": "The Guardian took the blow for someone.",
       "werewolfTargeted": "The werewolves targeted someone.",
       "seerInspected": "The Seer inspected someone.",
       "dayEliminated": "{name} was eliminated by the village vote.",
@@ -283,7 +332,8 @@
       "hunterShot": "The Hunter shot {name}.",
       "witchTurn": "The Witch decides.",
       "witchHealed": "The Witch saved someone.",
-      "witchPoisoned": "The Witch poisoned someone."
+      "witchPoisoned": "The Witch poisoned someone.",
+      "packConverted": "The pack has grown — someone was turned in the night."
     },
     "chat": {
       "title": "Discussion",

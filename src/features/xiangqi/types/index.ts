@@ -3,6 +3,7 @@ import {
   type BasePiece,
   type BaseBoardMove,
 } from "@/shared/types/board";
+import { PlayerRole, type RealtimeEvent } from "@/shared/types/room";
 
 export enum XiangqiColor {
   RED = "RED",
@@ -31,3 +32,21 @@ export type XiangqiPosition = BoardPosition;
 export type XiangqiMove = BaseBoardMove<XiangqiPosition, XiangqiPiece>;
 
 export type XiangqiBoardState = (XiangqiPiece | null)[][];
+
+export enum XiangqiRealtimeEventType {
+  GAME_MOVE = "GAME_MOVE",
+}
+
+export type XiangqiRealtimeEvent =
+  | RealtimeEvent
+  | {
+      type: XiangqiRealtimeEventType.GAME_MOVE;
+      payload: {
+        row: number;
+        col: number;
+        fromRow: number;
+        fromCol: number;
+        player: PlayerRole.HOST | PlayerRole.GUEST;
+        timestamp: number;
+      };
+    };

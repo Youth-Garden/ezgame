@@ -9,8 +9,8 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { PortalProps } from "@/shared/types";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import React from "react";
 
 // Step 2 regenerates the role tokens; the witch/lycan/minion images land
@@ -22,22 +22,38 @@ export const ROLE_IMAGE: Record<WerewolfRole, string> = {
   [WerewolfRole.WEREWOLF]: "/games/werewolf/werewolf.png",
   [WerewolfRole.SEER]: "/games/werewolf/seer.png",
   [WerewolfRole.DOCTOR]: "/games/werewolf/doctor.png",
+  [WerewolfRole.GUARDIAN]: "/games/werewolf/guardian.png",
   [WerewolfRole.HUNTER]: "/games/werewolf/hunter.png",
   [WerewolfRole.VILLAGER]: "/games/werewolf/villager.png",
   [WerewolfRole.WITCH]: "/games/werewolf/witch.png",
   [WerewolfRole.LYCAN]: "/games/werewolf/lycan.png",
   [WerewolfRole.MINION]: "/games/werewolf/minion.png",
+  [WerewolfRole.FOOL]: "/games/werewolf/fool.png",
+  [WerewolfRole.EXECUTIONER]: "/games/werewolf/executioner.png",
+  [WerewolfRole.MAYOR]: "/games/werewolf/mayor.png",
+  [WerewolfRole.WOLF_SEER]: "/games/werewolf/wolf-seer.png",
+  [WerewolfRole.WOLF_CUB]: "/games/werewolf/wolf-cub.png",
+  [WerewolfRole.DREAM_WOLF]: "/games/werewolf/dream-wolf.png",
+  [WerewolfRole.KITTEN_WOLF]: "/games/werewolf/kitten-wolf.png",
 };
 
-const ROLE_KEY: Record<WerewolfRole, string> = {
+export const ROLE_KEY: Record<WerewolfRole, string> = {
   [WerewolfRole.WEREWOLF]: "werewolf",
   [WerewolfRole.SEER]: "seer",
   [WerewolfRole.DOCTOR]: "doctor",
+  [WerewolfRole.GUARDIAN]: "guardian",
   [WerewolfRole.HUNTER]: "hunter",
   [WerewolfRole.VILLAGER]: "villager",
   [WerewolfRole.WITCH]: "witch",
   [WerewolfRole.LYCAN]: "lycan",
   [WerewolfRole.MINION]: "minion",
+  [WerewolfRole.FOOL]: "fool",
+  [WerewolfRole.EXECUTIONER]: "executioner",
+  [WerewolfRole.MAYOR]: "mayor",
+  [WerewolfRole.WOLF_SEER]: "wolfSeer",
+  [WerewolfRole.WOLF_CUB]: "wolfCub",
+  [WerewolfRole.DREAM_WOLF]: "dreamWolf",
+  [WerewolfRole.KITTEN_WOLF]: "kittenWolf",
 };
 
 export interface WerewolfRoleDialogProps {
@@ -55,6 +71,8 @@ export interface WerewolfRoleDialogData {
   /** Names of the werewolves, shown only to the Minion. The Minion's client
       derives them locally from the shared deal seed — no network change. */
   packPlayerNames?: string[];
+  /** The Executioner's target name, derived locally the same way. */
+  executionerTargetName?: string;
 }
 
 export const WerewolfRoleDialog: React.FC<
@@ -88,6 +106,15 @@ export const WerewolfRoleDialog: React.FC<
           <div className="rounded-xl bg-muted/40 px-3 py-2 text-sm text-foreground">
             <span className="font-semibold">{t("role.minion.pack")}: </span>
             {data.packPlayerNames.join(", ")}
+          </div>
+        ) : null}
+        {data.role === WerewolfRole.EXECUTIONER &&
+        data.executionerTargetName ? (
+          <div className="rounded-xl bg-muted/40 px-3 py-2 text-sm text-foreground">
+            <span className="font-semibold">
+              {t("role.executioner.target")}:{" "}
+            </span>
+            {data.executionerTargetName}
           </div>
         ) : null}
         <div className="flex justify-end">

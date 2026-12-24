@@ -11,9 +11,9 @@ import {
   PlayerRole,
   RealtimeEventType,
   GameWinner,
-  type RealtimeEvent,
 } from "@/shared/types/room";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
+import { type WordGridRealtimeEvent } from "../types";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
 import { useWordGridGame } from "../hooks/use-word-grid-game";
 import { DEFAULT_WORD_GRID_CONFIG } from "../config/word-grid-config";
@@ -41,10 +41,11 @@ export function WordGridPlayPage() {
     gameTitle: tGames("wordGrid.title"),
     gameType: GameType.WORD_GRID,
     defaultRoomCode: DEFAULT_WORD_GRID_CONFIG.defaultRoomCode,
-    onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
+    onEventReceived: (event: WordGridRealtimeEvent) =>
+      handleRealtimeEvent(event),
     onSurrenderConfirmed: async () => {
       const winner: GameWinner =
-        myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       showResultDialog(winner);
       await sendEvent({
         type: RealtimeEventType.PLAYER_SURRENDER,

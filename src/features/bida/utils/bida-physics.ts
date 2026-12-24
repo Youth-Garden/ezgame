@@ -8,7 +8,7 @@ export const TABLE_HEIGHT = 440;
 export const CUSHION_WIDTH = 62.8; // Left/Right cushion thickness
 export const CUSHION_HEIGHT = 37.8; // Top/Bottom cushion thickness
 export const BALL_RADIUS = 13.5;
-export const POCKET_RADIUS = 28;
+export const POCKET_RADIUS = 27;
 
 export const PLAY_AREA = {
   left: CUSHION_WIDTH,
@@ -17,14 +17,17 @@ export const PLAY_AREA = {
   bottom: TABLE_HEIGHT - CUSHION_HEIGHT,
 };
 
-// 6 Tournament Pocket Positions with exact alignment to 3D table model pockets
+// Pocket centres sit on the diagonals of the play-area corners so each
+// mouth wraps its corner: corner centres are 0.65 * radius beyond the play
+// corner along the diagonal, side centres 0.4 * radius beyond the play
+// edge. Corner mouth = 2x ball diameter, side mouth ~1.8x ball diameter.
 export const POCKETS = [
-  { id: "TL", x: 31.8, y: 13.0, radius: 28 }, // Top-Left Corner
-  { id: "TC", x: 420.0, y: 5.1, radius: 26 }, // Top-Center Side Pocket
-  { id: "TR", x: 807.9, y: 14.0, radius: 28 }, // Top-Right Corner
-  { id: "BL", x: 31.8, y: 427.0, radius: 28 }, // Bottom-Left Corner
-  { id: "BC", x: 420.0, y: 434.9, radius: 26 }, // Bottom-Center Side Pocket
-  { id: "BR", x: 807.9, y: 426.0, radius: 28 }, // Bottom-Right Corner
+  { id: "TL", x: 50.4, y: 25.4, radius: 27 }, // Top-Left Corner
+  { id: "TC", x: 420.0, y: 28.0, radius: 24.5 }, // Top-Center Side Pocket
+  { id: "TR", x: 789.6, y: 25.4, radius: 27 }, // Top-Right Corner
+  { id: "BL", x: 50.4, y: 414.6, radius: 27 }, // Bottom-Left Corner
+  { id: "BC", x: 420.0, y: 412.0, radius: 24.5 }, // Bottom-Center Side Pocket
+  { id: "BR", x: 789.6, y: 414.6, radius: 27 }, // Bottom-Right Corner
 ];
 
 // Color definitions matching official billiard ball specs

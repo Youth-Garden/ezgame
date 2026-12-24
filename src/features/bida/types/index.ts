@@ -1,4 +1,4 @@
-import { PlayerRole } from "@/shared/types/room";
+import { PlayerRole, type RealtimeEvent } from "@/shared/types/room";
 
 export enum BidaBallType {
   CUE = "CUE", // Ball 0
@@ -27,14 +27,65 @@ export interface BidaBall {
   isPocketed: boolean;
 }
 
+export enum BidaRealtimeEventType {
+  BIDA_SHOT = "BIDA_SHOT",
+  BIDA_STATE_SYNC = "BIDA_STATE_SYNC",
+  RESPONSE_BIDA_SYNC = "RESPONSE_BIDA_SYNC",
+}
+
+export interface BidaSyncPayload {
+  balls: Array<{
+    id: number;
+    x: number;
+    y: number;
+    isPocketed: boolean;
+    number?: number;
+    type?: string;
+    color?: string;
+  }>;
+  currentTurn: PlayerRole.HOST | PlayerRole.GUEST;
+  assignedGroups?: {
+    [PlayerRole.HOST]: string | null;
+    [PlayerRole.GUEST]: string | null;
+  };
+  winner?: PlayerRole | null;
+  foulMessage?: string | null;
+  isBallInHand?: boolean;
+  timestamp: number;
+}
+
+export type BidaRealtimeEvent =
+  | RealtimeEvent
+  | {
+      type: BidaRealtimeEventType.BIDA_SHOT;
+      payload: {
+        player: PlayerRole.HOST | PlayerRole.GUEST;
+        cueAngle: number;
+        power: number;
+        cueBallX: number;
+        cueBallY: number;
+        englishX?: number;
+        englishY?: number;
+        timestamp: number;
+      };
+    }
+  | {
+      type: BidaRealtimeEventType.BIDA_STATE_SYNC;
+      payload: BidaSyncPayload;
+    }
+  | {
+      type: BidaRealtimeEventType.RESPONSE_BIDA_SYNC;
+      payload: BidaSyncPayload;
+    };
+
 export interface BidaGameState {
   balls: BidaBall[];
-  currentTurn: PlayerRole.X | PlayerRole.O;
+  currentTurn: PlayerRole.HOST | PlayerRole.GUEST;
   turnState: BidaTurnState;
   winner: PlayerRole | null;
   assignedTypes: {
-    [PlayerRole.X]: BidaBallType | null;
-    [PlayerRole.O]: BidaBallType | null;
+    [PlayerRole.HOST]: BidaBallType | null;
+    [PlayerRole.GUEST]: BidaBallType | null;
   };
   lastFoulReason: string | null;
   cueAngle: number;

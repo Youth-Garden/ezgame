@@ -1,15 +1,22 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { CaroPlayer, type CaroGameState } from "../types";
+import {
+  CaroPlayer,
+  CaroRealtimeEventType,
+  type CaroGameState,
+  type CaroRealtimeEvent,
+} from "../types";
 import {
   GameWinner,
   PlayerRole,
-  RealtimeEventType,
   type UseGameEngineParams,
 } from "@/shared/types";
 import { checkWin, createEmptyBoard } from "../utils/check-win";
 import { sounds } from "@/shared/lib/sound-effects";
 
-export type UseCaroGameParams = UseGameEngineParams<GameWinner>;
+export type UseCaroGameParams = UseGameEngineParams<
+  GameWinner,
+  CaroRealtimeEvent
+>;
 
 export function useCaroGame({
   myRole,
@@ -74,8 +81,8 @@ export function useCaroGame({
 
         if (winner) {
           if (
-            (winner === GameWinner.X && myRole === PlayerRole.X) ||
-            (winner === GameWinner.O && myRole === PlayerRole.O)
+            (winner === GameWinner.HOST && myRole === PlayerRole.HOST) ||
+            (winner === GameWinner.GUEST && myRole === PlayerRole.GUEST)
           ) {
             sounds.playWinFanfare();
           } else if (winner === GameWinner.DRAW) {
@@ -103,20 +110,20 @@ export function useCaroGame({
     async (row: number, col: number) => {
       const { gameState: current, myRole: role } = stateRef.current;
       const isMyTurn =
-        (current.currentTurn === CaroPlayer.X && role === PlayerRole.X) ||
-        (current.currentTurn === CaroPlayer.O && role === PlayerRole.O);
+        (current.currentTurn === CaroPlayer.X && role === PlayerRole.HOST) ||
+        (current.currentTurn === CaroPlayer.O && role === PlayerRole.GUEST);
 
       if (!isMyTurn || current.board[row][col] || current.winner) return;
 
-      const player = role === PlayerRole.X ? CaroPlayer.X : CaroPlayer.O;
+      const player = role === PlayerRole.HOST ? CaroPlayer.X : CaroPlayer.O;
       applyMove(row, col, player);
 
       await sendEventRef.current({
-        type: RealtimeEventType.GAME_MOVE,
+        type: CaroRealtimeEventType.GAME_MOVE,
         payload: {
           row,
           col,
-          player: role as PlayerRole.X | PlayerRole.O,
+          player: role as PlayerRole.HOST | PlayerRole.GUEST,
           timestamp: Date.now(),
         },
       });

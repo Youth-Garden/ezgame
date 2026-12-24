@@ -8,22 +8,22 @@ import {
 
 export interface ShotSettledResult {
   settledBalls: BidaBall[];
-  nextTurn: PlayerRole.X | PlayerRole.O;
+  nextTurn: PlayerRole.HOST | PlayerRole.GUEST;
   foulMessage: string | null;
   winner: GameWinner | null;
   isBallInHand?: boolean;
   assignedGroups: {
-    [PlayerRole.X]: BidaBallType | null;
-    [PlayerRole.O]: BidaBallType | null;
+    [PlayerRole.HOST]: BidaBallType | null;
+    [PlayerRole.GUEST]: BidaBallType | null;
   };
 }
 
 export function evaluate8BallShot(params: {
   isBreakShot: boolean;
-  activePlayer: PlayerRole.X | PlayerRole.O;
+  activePlayer: PlayerRole.HOST | PlayerRole.GUEST;
   assignedGroups: {
-    [PlayerRole.X]: BidaBallType | null;
-    [PlayerRole.O]: BidaBallType | null;
+    [PlayerRole.HOST]: BidaBallType | null;
+    [PlayerRole.GUEST]: BidaBallType | null;
   };
   stepResult: SimulationStepResult;
   currentBalls: BidaBall[];
@@ -44,7 +44,7 @@ export function evaluate8BallShot(params: {
   let winner: GameWinner | null = null;
 
   const opponentRole =
-    activePlayer === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+    activePlayer === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
   const cueScratch = pocketedIds.includes(0);
   const eightBallPocketed = pocketedIds.includes(8);
 
@@ -62,7 +62,8 @@ export function evaluate8BallShot(params: {
     if (eightBallPocketed) {
       if (cueScratch) {
         // Scratch + 8-ball on break = Loss in standard competitive pool
-        winner = activePlayer === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        winner =
+          activePlayer === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
         foulMessage = "Foul: Pocketed 8-ball and scratched on break!";
       } else {
         // Respot 8-ball without loss, continue if other balls were made
@@ -115,10 +116,12 @@ export function evaluate8BallShot(params: {
       firstContact === 8
     ) {
       // Clean legitimate win!
-      winner = activePlayer === PlayerRole.X ? GameWinner.X : GameWinner.O;
+      winner =
+        activePlayer === PlayerRole.HOST ? GameWinner.HOST : GameWinner.GUEST;
     } else {
       // Illegal 8-ball potting (before clearing suit, or scratch, or wrong ball first) = Instant Loss
-      winner = activePlayer === PlayerRole.X ? GameWinner.O : GameWinner.X;
+      winner =
+        activePlayer === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       foulMessage = cueScratch
         ? "Foul: 8-ball pocketed with cue ball scratch! Opponent wins."
         : remainingMyTargets > 0
@@ -188,10 +191,10 @@ export function evaluate8BallShot(params: {
           : BidaBallType.SOLIDS;
 
       updatedGroups = {
-        [PlayerRole.X]:
-          activePlayer === PlayerRole.X ? assignedType : oppositeType,
-        [PlayerRole.O]:
-          activePlayer === PlayerRole.O ? assignedType : oppositeType,
+        [PlayerRole.HOST]:
+          activePlayer === PlayerRole.HOST ? assignedType : oppositeType,
+        [PlayerRole.GUEST]:
+          activePlayer === PlayerRole.GUEST ? assignedType : oppositeType,
       };
       shouldSwitchTurn = false;
     } else {

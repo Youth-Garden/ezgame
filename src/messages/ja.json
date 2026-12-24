@@ -102,9 +102,9 @@
     },
     "werewolf": {
       "title": "人狼",
-      "badge": "6-12P",
+      "badge": "6-16P",
       "description": "夜の心理戦と昼の追放投票で勝利を目指すゲーム。",
-      "players": "6-12人プレイ",
+      "players": "6-16人プレイ",
       "tag": "SOCIAL"
     },
     "chess": {
@@ -147,7 +147,9 @@
     "phase": {
       "lobby": "ロビー",
       "nightDoctor": "夜 — 医者",
+      "nightGuardian": "夜 — 守護者",
       "nightWerewolf": "夜 — 人狼",
+      "nightWolfSeer": "夜 — 人狼占い師",
       "nightSeer": "夜 — 占い師",
       "nightWitch": "夜 — 魔女",
       "dayDawn": "夜明け",
@@ -189,6 +191,39 @@
         "desc": "人狼の仲間。人狼が誰かを知っており、人狼とともに勝つ。占われると村人と出る。",
         "pack": "あなたの仲間の人狼"
       },
+      "fool": {
+        "name": "道化師",
+        "desc": "第三陣営：昼の投票で処刑されると単独勝利。夜に死ぬと通常通り敗北。"
+      },
+      "executioner": {
+        "name": "処刑人",
+        "desc": "第三陣営：村陣営の標的が割り当てられる。標的が処刑されると単独勝利。標的が夜に死ぬと道化師になる。",
+        "target": "あなたの標的"
+      },
+      "guardian": {
+        "name": "守護者",
+        "desc": "村陣営：毎晩1人を警護する。人狼がその人を襲うと、代わりにあなたが攻撃を受ける。1回目の攻撃は生き延びるが、2回目で死ぬ。"
+      },
+      "mayor": {
+        "name": "村長",
+        "desc": "昼の投票であなたの票は2倍に数えられる。"
+      },
+      "wolfSeer": {
+        "name": "人狼占い師",
+        "desc": "人狼陣営。人狼が犠牲者を選んだ後、毎晩1人の陣営を占える。"
+      },
+      "wolfCub": {
+        "name": "人狼の子",
+        "desc": "人狼陣営。あなたが死ぬと、次の夜に人狼は2人を襲う。"
+      },
+      "dreamWolf": {
+        "name": "夢見の人狼",
+        "desc": "人狼陣営だが、最初は眠っている：仲間が分からず、襲撃投票にも参加できない。他の人狼が死ぬと目覚め、仲間と共に襲撃する。"
+      },
+      "kittenWolf": {
+        "name": "子猫人狼",
+        "desc": "人狼陣営。あなたが死ぬと、次の夜に群れが復讐する：襲撃の犠牲者が素の村人だった場合、殺す代わりに人狼に変える。"
+      },
       "spectator": "観戦者"
     },
     "board": {
@@ -200,9 +235,12 @@
       "skip": "スキップ",
       "confirm": "確定",
       "resolveVote": "投票を確定",
+      "voteProgress": "{voted}/{total}人が投票済み",
       "doctorPrompt": "守る相手を選んでください",
       "werewolfPrompt": "今夜の犠牲者を選んでください",
       "seerPrompt": "占う相手を選んでください",
+      "wolfSeerPrompt": "1人の陣営を占う",
+      "execTarget": "標的",
       "votePrompt": "追放する容疑者に投票してください",
       "hunterPrompt": "撃つ相手を選んでください",
       "witchPrompt": "犠牲者を救うか、誰かに毒を使うか — またはスキップ",
@@ -224,6 +262,7 @@
       "newMatch": "新しい対戦",
       "role": "役職",
       "seerCheck": "占い結果: {result}",
+      "wolfSeerCheck": "人狼占い：{target} — {faction}",
       "roomNotFound": "ルーム {code} が見つかりません。",
       "roomNotWerewolf": "ルーム {code} は人狼のルームではありません。",
       "roomUnverified": "ルーム {code} を確認できませんでした。",
@@ -232,7 +271,11 @@
     },
     "win": {
       "village": "村人の勝利!",
-      "werewolf": "人狼の勝利!"
+      "werewolf": "人狼の勝利!",
+      "solo": "{name} の単独勝利!"
+    },
+    "faction": {
+      "neutral": "第三陣営"
     },
     "dawn": {
       "eliminated": "昨夜、{name} が脱落しました。",
@@ -251,6 +294,7 @@
       "joining": "ルームに接続中...",
       "offline": "リアルタイムが設定されていないため、マルチプレイを開始できません。Supabaseの設定を確認してください。",
       "addBot": "ボットを追加",
+      "revealRoles": "全ロールを表示",
       "removeBot": "ボットを削除",
       "botCount": "ボット {count}体",
       "testRoomNote": "テストルーム — ボット有効。ボットはこのテストでのみ参加し、実際のゲームには参加しません。",
@@ -272,10 +316,15 @@
       "nightStart": "村に夜が訪れた。",
       "werewolfTurn": "人狼たちが犠牲者を選ぶ。",
       "seerTurn": "占い師がプレイヤーを占う。",
+      "wolfSeerTurn": "人狼占い師がプレイヤーを占う。",
+      "wolfSeerScried": "人狼占い師が占った。",
       "nightEliminated": "朝、{name} が脱落しているのが見つかった。",
       "nightSafe": "村は無事に朝を迎えた。",
       "dayVoteStart": "昼 — 話し合って投票しよう。",
       "doctorProtected": "医者が誰かを守った。",
+      "guardianTurn": "守護者が見張りに就く。",
+      "guardianGuarded": "守護者が誰かを警護した。",
+      "guardianAbsorbed": "守護者が身代わりになって攻撃を受けた。",
       "werewolfTargeted": "人狼たちが誰かを狙った。",
       "seerInspected": "占い師が誰かを占った。",
       "dayEliminated": "{name} が村の投票で追放された。",
@@ -283,7 +332,8 @@
       "hunterShot": "狩人が {name} を撃った。",
       "witchTurn": "魔女が決断する。",
       "witchHealed": "魔女が誰かを救った。",
-      "witchPoisoned": "魔女が誰かを毒殺した。"
+      "witchPoisoned": "魔女が誰かを毒殺した。",
+      "packConverted": "群れが増えた — 夜の間に誰かが人狼に変えられた。"
     },
     "chat": {
       "title": "議論",

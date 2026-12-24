@@ -1,11 +1,12 @@
+import { BidaBall } from "../types";
+import type { AimGuides } from "./bida-aim";
 import {
   BALL_RADIUS,
+  PLAY_AREA,
   POCKETS,
   TABLE_HEIGHT,
   TABLE_WIDTH,
 } from "./bida-physics";
-import { BidaBall } from "../types";
-import type { AimGuides } from "./bida-aim";
 
 // View coordinates match the old 3D camera framing: the table's visual outer
 // frame (~930x530) fills the viewport, the 840x440 play area sits centered
@@ -65,14 +66,226 @@ function mulberry32(seed: number): () => number {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Visual cushion and pocket-cap geometry (physics coordinates).
+//
+// The collision trapezoids in bida-cushions.ts are built for ball bounce,
+// not for looks: their slanted ends stop short of the pocket circles, so
+// copying them (the previous approach) left the holes exposed as black
+// discs pasted on the cloth. The drawing here builds its own geometry
+// from POCKETS + PLAY_AREA instead:
+//
+// - Each cushion is one continuous strip per rail segment between two
+//   pockets. Its back edge lies on the play-area (cushion face) line and
+//   its nose edge one ball radius inside the bed; the ends are bevelled
+//   at 45 degrees so each bevel starts exactly at a jaw point - where
+//   the pocket circle meets the face line, the same jaw definition the
+//   aim guide uses for pocket mouths in bida-aim.ts. The bevel therefore
+//   always intersects its pocket circle instead of stopping short of it.
+// - Pockets are drawn last, over every static layer, as plain black
+//   circles seated in a thin dark leather ring - the standard 2D pool
+//   look. Nothing covers any part of the circle: the hole reads as
+//   bored into the rail right at the cushion junction.
+// ---------------------------------------------------------------------------
+
+const CUSHION_BAND = BALL_RADIUS;
+
+type PocketSpec = (typeof POCKETS)[number];
+
+interface JawPoint {
+  x: number;
+  y: number;
+}
+
+/** Jaw point where a pocket circle meets a horizontal cushion face line. */
+function jawOnHorizontalEdge(
+  pocket: PocketSpec,
+  edgeY: number,
+  towardX: number,
+): JawPoint {
+  const dy = edgeY - pocket.y;
+  const halfChord = Math.sqrt(Math.max(0, pocket.radius ** 2 - dy * dy));
+  return { x: pocket.x + Math.sign(towardX - pocket.x) * halfChord, y: edgeY };
+}
+
+/** Jaw point where a pocket circle meets a vertical cushion face line. */
+function jawOnVerticalEdge(
+  pocket: PocketSpec,
+  edgeX: number,
+  towardY: number,
+): JawPoint {
+  const dx = edgeX - pocket.x;
+  const halfChord = Math.sqrt(Math.max(0, pocket.radius ** 2 - dx * dx));
+  return { x: edgeX, y: pocket.y + Math.sign(towardY - pocket.y) * halfChord };
+}
+
+function pocketById(id: string): PocketSpec {
+  const pocket = POCKETS.find((candidate) => candidate.id === id);
+  if (!pocket) {
+    throw new Error(`Unknown pocket id: ${id}`);
+  }
+  return pocket;
+}
+
+interface CushionStrip {
+  points: Array<[number, number]>;
+  nose: [[number, number], [number, number]];
+  gradFrom: [number, number];
+  gradTo: [number, number];
+}
+
+/** Cushion strip on a horizontal rail between two pockets. */
+function horizontalStrip(
+  leftPocket: PocketSpec,
+  rightPocket: PocketSpec,
+  edgeY: number,
+  inward: 1 | -1,
+): CushionStrip {
+  const jawLeft = jawOnHorizontalEdge(leftPocket, edgeY, rightPocket.x);
+  const jawRight = jawOnHorizontalEdge(rightPocket, edgeY, leftPocket.x);
+  const noseY = edgeY + inward * CUSHION_BAND;
+  const noseLeft: [number, number] = [jawLeft.x + CUSHION_BAND, noseY];
+  const noseRight: [number, number] = [jawRight.x - CUSHION_BAND, noseY];
+  return {
+    points: [[jawLeft.x, edgeY], [jawRight.x, edgeY], noseRight, noseLeft],
+    nose: [noseLeft, noseRight],
+    gradFrom: [0, edgeY],
+    gradTo: [0, noseY],
+  };
+}
+
+/** Cushion strip on a vertical rail between two pockets. */
+function verticalStrip(
+  topPocket: PocketSpec,
+  bottomPocket: PocketSpec,
+  edgeX: number,
+  inward: 1 | -1,
+): CushionStrip {
+  const jawTop = jawOnVerticalEdge(topPocket, edgeX, bottomPocket.y);
+  const jawBottom = jawOnVerticalEdge(bottomPocket, edgeX, topPocket.y);
+  const noseX = edgeX + inward * CUSHION_BAND;
+  const noseTop: [number, number] = [noseX, jawTop.y + CUSHION_BAND];
+  const noseBottom: [number, number] = [noseX, jawBottom.y - CUSHION_BAND];
+  return {
+    points: [[edgeX, jawTop.y], [edgeX, jawBottom.y], noseBottom, noseTop],
+    nose: [noseTop, noseBottom],
+    gradFrom: [edgeX, 0],
+    gradTo: [noseX, 0],
+  };
+}
+
+const CUSHION_STRIPS: CushionStrip[] = [
+  horizontalStrip(pocketById("TL"), pocketById("TC"), PLAY_AREA.top, 1),
+  horizontalStrip(pocketById("TC"), pocketById("TR"), PLAY_AREA.top, 1),
+  horizontalStrip(pocketById("BL"), pocketById("BC"), PLAY_AREA.bottom, -1),
+  horizontalStrip(pocketById("BC"), pocketById("BR"), PLAY_AREA.bottom, -1),
+  verticalStrip(pocketById("TL"), pocketById("BL"), PLAY_AREA.left, 1),
+  verticalStrip(pocketById("TR"), pocketById("BR"), PLAY_AREA.right, -1),
+];
+
+/**
+ * Fills the six cushion strips. Each strip's bevelled end starts at
+ * its jaw point on the pocket circle, so the cushions meet every hole
+ * exactly at its rim (the holes themselves are drawn over the strips).
+ */
+function drawCushionStrips(ctx: CanvasRenderingContext2D): void {
+  for (const strip of CUSHION_STRIPS) {
+    const fill = ctx.createLinearGradient(
+      PLAY_OFFSET_X + strip.gradFrom[0],
+      PLAY_OFFSET_Y + strip.gradFrom[1],
+      PLAY_OFFSET_X + strip.gradTo[0],
+      PLAY_OFFSET_Y + strip.gradTo[1],
+    );
+    fill.addColorStop(0, "#55a267");
+    fill.addColorStop(1, "#3f7d49");
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    strip.points.forEach(([pointX, pointY], pointIndex) => {
+      if (pointIndex === 0) {
+        ctx.moveTo(PLAY_OFFSET_X + pointX, PLAY_OFFSET_Y + pointY);
+      } else {
+        ctx.lineTo(PLAY_OFFSET_X + pointX, PLAY_OFFSET_Y + pointY);
+      }
+    });
+    ctx.closePath();
+    ctx.fill();
+
+    // Contact shadow where the cushion nose meets the bed cloth.
+    ctx.strokeStyle = "rgba(0,0,0,0.22)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(
+      PLAY_OFFSET_X + strip.nose[0][0],
+      PLAY_OFFSET_Y + strip.nose[0][1],
+    );
+    ctx.lineTo(
+      PLAY_OFFSET_X + strip.nose[1][0],
+      PLAY_OFFSET_Y + strip.nose[1][1],
+    );
+    ctx.stroke();
+  }
+}
+
+/**
+ * One pocket in view coordinates: a thin dark leather seat ring, the
+ * black hole itself (symmetric radial gradient - no arcs, no caps), and
+ * a thin closed rim so the mouth edge stays crisp. Used for the static
+ * table and redrawn over a sinking ball during the pocket fall.
+ */
+function drawPocketHole(
+  ctx: CanvasRenderingContext2D,
+  viewX: number,
+  viewY: number,
+  radius: number,
+): void {
+  ctx.fillStyle = "#17100b";
+  ctx.beginPath();
+  ctx.arc(viewX, viewY, radius + 2.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  const hole = ctx.createRadialGradient(
+    viewX,
+    viewY,
+    radius * 0.15,
+    viewX,
+    viewY,
+    radius,
+  );
+  hole.addColorStop(0, "#000000");
+  hole.addColorStop(0.7, "#030303");
+  hole.addColorStop(1, "#101010");
+  ctx.fillStyle = hole;
+  ctx.beginPath();
+  ctx.arc(viewX, viewY, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(0,0,0,0.55)";
+  ctx.lineWidth = 1.75;
+  ctx.beginPath();
+  ctx.arc(viewX, viewY, radius - 0.75, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+/** All six pockets, drawn over every other static table layer. */
+function drawPockets(ctx: CanvasRenderingContext2D): void {
+  for (const pocket of POCKETS) {
+    drawPocketHole(
+      ctx,
+      PLAY_OFFSET_X + pocket.x,
+      PLAY_OFFSET_Y + pocket.y,
+      pocket.radius,
+    );
+  }
+}
+
 /** Draws the static table (wood frame, felt, cushions, pockets, diamonds, spots) in view coordinates. */
 export function drawTable(ctx: CanvasRenderingContext2D): void {
   // Wood slab: fills the whole bleed area, so the frame reads as one even
   // wooden surround with no black bars at the table ends.
   const wood = ctx.createLinearGradient(0, 0, 0, VIEW_HEIGHT);
-  wood.addColorStop(0, "#8a7a66");
-  wood.addColorStop(0.5, "#7a6a58");
-  wood.addColorStop(1, "#6b5b49");
+  wood.addColorStop(0, "#8d7c67");
+  wood.addColorStop(0.5, "#7d6d59");
+  wood.addColorStop(1, "#6a5a48");
   ctx.fillStyle = wood;
   ctx.fillRect(
     -TABLE_BLEED,
@@ -81,21 +294,80 @@ export function drawTable(ctx: CanvasRenderingContext2D): void {
     VIEW_HEIGHT + TABLE_BLEED * 2,
   );
 
-  // Wood grain strokes
-  ctx.strokeStyle = "rgba(93,79,66,0.35)";
-  ctx.lineWidth = 1.5;
-  for (let i = 0; i < 5; i++) {
-    const y = 60 + i * 95;
+  // Wood grain runs along each rail: horizontal on the long rails, vertical
+  // on the short rails, light and dark streaks so the frame reads as sawn
+  // wood instead of flat paint.
+  const woodRand = mulberry32(11);
+  const grainLine = (dark: boolean) => {
+    const a = 0.1 + woodRand() * 0.16;
+    ctx.strokeStyle = dark
+      ? `rgba(74,58,40,${a + 0.08})`
+      : `rgba(216,198,170,${a})`;
+    ctx.lineWidth = 1 + woodRand() * 1.6;
+  };
+  for (let i = 0; i < 9; i++) {
+    grainLine(woodRand() > 0.5);
+    for (const y of [5 + woodRand() * 40, VIEW_HEIGHT - 5 - woodRand() * 40]) {
+      ctx.beginPath();
+      ctx.moveTo(-TABLE_BLEED + 12, y);
+      ctx.bezierCurveTo(
+        VIEW_WIDTH * 0.3,
+        y + (woodRand() - 0.5) * 14,
+        VIEW_WIDTH * 0.7,
+        y + (woodRand() - 0.5) * 14,
+        VIEW_WIDTH + TABLE_BLEED - 12,
+        y + (woodRand() - 0.5) * 8,
+      );
+      ctx.stroke();
+    }
+  }
+  for (let i = 0; i < 6; i++) {
+    grainLine(woodRand() > 0.5);
+    for (const x of [5 + woodRand() * 40, VIEW_WIDTH - 5 - woodRand() * 40]) {
+      ctx.beginPath();
+      ctx.moveTo(x, -TABLE_BLEED + 12);
+      ctx.bezierCurveTo(
+        x + (woodRand() - 0.5) * 14,
+        VIEW_HEIGHT * 0.3,
+        x + (woodRand() - 0.5) * 14,
+        VIEW_HEIGHT * 0.7,
+        x + (woodRand() - 0.5) * 8,
+        VIEW_HEIGHT + TABLE_BLEED - 12,
+      );
+      ctx.stroke();
+    }
+  }
+
+  // Bevelled outer frame: light catches the top edge, the bottom edge falls
+  // into shadow, so the table reads as a solid object.
+  const frameEdge = ctx.createLinearGradient(0, 0, 0, VIEW_HEIGHT);
+  frameEdge.addColorStop(0, "rgba(255,255,255,0.22)");
+  frameEdge.addColorStop(0.5, "rgba(255,255,255,0.03)");
+  frameEdge.addColorStop(1, "rgba(0,0,0,0.3)");
+  ctx.strokeStyle = frameEdge;
+  ctx.lineWidth = 2;
+  roundRect(ctx, 1.5, 1.5, VIEW_WIDTH - 3, VIEW_HEIGHT - 3, 20);
+  ctx.stroke();
+
+  // Rail joints: a dark diagonal seam from each felt corner out to the
+  // table corner, where the rails meet.
+  const miters: Array<[number, number, number, number]> = [
+    [PLAY_OFFSET_X, PLAY_OFFSET_Y, 0, 0],
+    [PLAY_OFFSET_X + TABLE_WIDTH, PLAY_OFFSET_Y, VIEW_WIDTH, 0],
+    [PLAY_OFFSET_X, PLAY_OFFSET_Y + TABLE_HEIGHT, 0, VIEW_HEIGHT],
+    [
+      PLAY_OFFSET_X + TABLE_WIDTH,
+      PLAY_OFFSET_Y + TABLE_HEIGHT,
+      VIEW_WIDTH,
+      VIEW_HEIGHT,
+    ],
+  ];
+  for (const [x1, y1, x2, y2] of miters) {
+    ctx.strokeStyle = "rgba(0,0,0,0.22)";
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(-TABLE_BLEED + 18, y);
-    ctx.bezierCurveTo(
-      300,
-      y + 8,
-      620,
-      y - 8,
-      VIEW_WIDTH + TABLE_BLEED - 18,
-      y + 4,
-    );
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
     ctx.stroke();
   }
 
@@ -106,9 +378,9 @@ export function drawTable(ctx: CanvasRenderingContext2D): void {
     0,
     PLAY_OFFSET_Y + TABLE_HEIGHT,
   );
-  felt.addColorStop(0, "#63ab75");
-  felt.addColorStop(0.55, "#5da271");
-  felt.addColorStop(1, "#52945e");
+  felt.addColorStop(0, "#5cab72");
+  felt.addColorStop(0.55, "#54a064");
+  felt.addColorStop(1, "#478a55");
   ctx.fillStyle = felt;
   roundRect(ctx, PLAY_OFFSET_X, PLAY_OFFSET_Y, TABLE_WIDTH, TABLE_HEIGHT, 10);
   ctx.fill();
@@ -122,16 +394,44 @@ export function drawTable(ctx: CanvasRenderingContext2D): void {
     PLAY_OFFSET_Y + TABLE_HEIGHT * 0.42,
     TABLE_WIDTH * 0.55,
   );
-  glow.addColorStop(0, "rgba(255,255,255,0.09)");
+  glow.addColorStop(0, "rgba(255,255,255,0.13)");
   glow.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(PLAY_OFFSET_X, PLAY_OFFSET_Y, TABLE_WIDTH, TABLE_HEIGHT);
+
+  // Continuous cushion strips: each strip's bevelled ends start at
+  // the jaw points on the pocket circle, so the cushions meet every
+  // hole exactly at its rim instead of stopping short of it.
+  drawCushionStrips(ctx);
 
   // Cloth grain + vignette so the felt reads as cloth, not flat color
   ctx.save();
   roundRect(ctx, PLAY_OFFSET_X, PLAY_OFFSET_Y, TABLE_WIDTH, TABLE_HEIGHT, 10);
   ctx.clip();
   const grain = mulberry32(7);
+  // Uneven cloth: large soft tonal patches so the felt is not one flat green
+  for (let i = 0; i < 12; i++) {
+    const mx = PLAY_OFFSET_X + grain() * TABLE_WIDTH;
+    const my = PLAY_OFFSET_Y + grain() * TABLE_HEIGHT;
+    const mr = 90 + grain() * 110;
+    const patch = ctx.createRadialGradient(mx, my, 0, mx, my, mr);
+    patch.addColorStop(
+      0,
+      grain() > 0.5 ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.05)",
+    );
+    patch.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = patch;
+    ctx.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
+  }
+  // Cloth nap: short horizontal streaks along the table so the weave has a
+  // direction instead of uniform dots
+  for (let i = 0; i < 500; i++) {
+    const sx = PLAY_OFFSET_X + grain() * TABLE_WIDTH;
+    const sy = PLAY_OFFSET_Y + grain() * TABLE_HEIGHT;
+    ctx.fillStyle =
+      grain() > 0.5 ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.035)";
+    ctx.fillRect(sx, sy, 8 + grain() * 18, 1.2);
+  }
   for (let i = 0; i < 1400; i++) {
     const gx = PLAY_OFFSET_X + grain() * TABLE_WIDTH;
     const gy = PLAY_OFFSET_Y + grain() * TABLE_HEIGHT;
@@ -148,13 +448,24 @@ export function drawTable(ctx: CanvasRenderingContext2D): void {
     TABLE_WIDTH * 0.62,
   );
   vignette.addColorStop(0, "rgba(0,0,0,0)");
-  vignette.addColorStop(1, "rgba(0,0,0,0.12)");
+  vignette.addColorStop(1, "rgba(0,0,0,0.17)");
   ctx.fillStyle = vignette;
   ctx.fillRect(PLAY_OFFSET_X, PLAY_OFFSET_Y, TABLE_WIDTH, TABLE_HEIGHT);
   ctx.restore();
 
-  // Cushion bevel: darker seam where felt meets the rails
-  ctx.strokeStyle = "#47854f";
+  // Shadow where the rail meets the felt, then the darker cushion seam
+  ctx.strokeStyle = "rgba(0,0,0,0.28)";
+  ctx.lineWidth = 2;
+  roundRect(
+    ctx,
+    PLAY_OFFSET_X - 2.5,
+    PLAY_OFFSET_Y - 2.5,
+    TABLE_WIDTH + 5,
+    TABLE_HEIGHT + 5,
+    12,
+  );
+  ctx.stroke();
+  ctx.strokeStyle = "#3f7d49";
   ctx.lineWidth = 3;
   roundRect(
     ctx,
@@ -192,56 +503,9 @@ export function drawTable(ctx: CanvasRenderingContext2D): void {
     drawDiamond(ctx, VIEW_WIDTH - PLAY_OFFSET_X / 2, PLAY_OFFSET_Y + y, 5);
   }
 
-  // Pockets: soft drop shadow, chrome rim, then a shaded hole so the pocket
-  // reads as sunk into the table instead of a flat black sticker.
-  for (const pocket of POCKETS) {
-    const px = PLAY_OFFSET_X + pocket.x;
-    const py = PLAY_OFFSET_Y + pocket.y;
-    const r = pocket.radius;
-
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.45)";
-    ctx.shadowBlur = 6;
-    ctx.shadowOffsetY = 2;
-    const rim = ctx.createRadialGradient(px, py, r * 0.4, px, py, r + 3);
-    rim.addColorStop(0, "#e8e8e8");
-    rim.addColorStop(0.6, "#9a9a9a");
-    rim.addColorStop(1, "#555555");
-    ctx.fillStyle = rim;
-    ctx.beginPath();
-    ctx.arc(px, py, r + 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    const hole = ctx.createRadialGradient(
-      px - r * 0.22,
-      py - r * 0.28,
-      r * 0.1,
-      px,
-      py,
-      r,
-    );
-    hole.addColorStop(0, "#000000");
-    hole.addColorStop(0.55, "#050505");
-    hole.addColorStop(0.82, "#101010");
-    hole.addColorStop(1, "#2c2c2c");
-    ctx.fillStyle = hole;
-    ctx.beginPath();
-    ctx.arc(px, py, r, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Inner wall shading: light catches the upper-left wall, the lower-right
-    // wall falls into shadow (overhead light from the top-left).
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "rgba(255,255,255,0.10)";
-    ctx.beginPath();
-    ctx.arc(px, py, r - 1.5, Math.PI * 0.95, Math.PI * 1.55);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(0,0,0,0.6)";
-    ctx.beginPath();
-    ctx.arc(px, py, r - 1.5, Math.PI * 0.05, Math.PI * 0.45);
-    ctx.stroke();
-  }
+  // Pockets last, over the cushions and the rail seam: clean black
+  // holes seated at the cushion junctions, as on a real table.
+  drawPockets(ctx);
 }
 
 /** Renders the static table once to a 2x offscreen canvas for per-frame blitting. */
@@ -275,6 +539,33 @@ function roundRect(
   ctx.closePath();
 }
 
+export interface BallRollState {
+  phase: number;
+  dirX: number;
+  dirY: number;
+}
+
+// Visual roll state per ball, kept across frames. vx/vy are px per 60fps
+// frame, so the speed magnitude is the distance travelled this frame and
+// phase advances by that distance / radius. A stopped ball keeps its last
+// phase and heading, so its face stays where the roll left it.
+const ballRollStates = new Map<number, BallRollState>();
+
+export function updateBallRoll(ball: BidaBall): BallRollState {
+  let state = ballRollStates.get(ball.id);
+  if (!state) {
+    state = { phase: 0, dirX: 1, dirY: 0 };
+    ballRollStates.set(ball.id, state);
+  }
+  const speed = Math.hypot(ball.vx, ball.vy);
+  if (speed > 0.01) {
+    state.phase += speed / BALL_RADIUS;
+    state.dirX = ball.vx / speed;
+    state.dirY = ball.vy / speed;
+  }
+  return state;
+}
+
 function drawDiamond(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -290,11 +581,14 @@ function drawDiamond(
   ctx.fill();
 }
 
-/** Draws one ball at its play coordinates. rollAngle rotates the number badge (and cue-ball dots). */
+/** Draws one ball at its play coordinates. The face (number disc, stripe
+ * band, cue-ball dots) tumbles with the roll state from updateBallRoll:
+ * it slides along the roll direction by sin(phase) and foreshortens by
+ * |cos(phase)|, while the specular highlight and cast shadow stay fixed
+ * to the overhead light. */
 export function drawBall(
   ctx: CanvasRenderingContext2D,
   ball: BidaBall,
-  rollAngle: number,
   scale = 1,
   alpha = 1,
 ): void {
@@ -308,21 +602,30 @@ export function drawBall(
   const cy = PLAY_OFFSET_Y + ball.y;
   if (radius <= 0.5 || alpha <= 0.01) return;
 
+  const roll = updateBallRoll(ball);
+  const rollAngle = Math.atan2(roll.dirY, roll.dirX);
+  const faceShift = Math.sin(roll.phase) * radius * 0.42;
+  const faceCos = Math.cos(roll.phase);
+  const faceSquash = 0.3 + 0.7 * Math.abs(faceCos);
+  const faceAlpha = faceCos >= 0 ? 1 : 0.35;
+
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  // Soft contact shadow
-  ctx.fillStyle = "rgba(0,0,0,0.28)";
-  ctx.beginPath();
-  ctx.ellipse(
-    cx + 1.5,
-    cy + 2.5,
-    radius * 0.95,
-    radius * 0.9,
-    0,
-    0,
-    Math.PI * 2,
+  // Soft cast shadow so the ball sits on the felt instead of floating
+  const shadow = ctx.createRadialGradient(
+    cx + 3,
+    cy + 4,
+    radius * 0.2,
+    cx + 3,
+    cy + 4,
+    radius * 1.15,
   );
+  shadow.addColorStop(0, "rgba(0,0,0,0.34)");
+  shadow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = shadow;
+  ctx.beginPath();
+  ctx.ellipse(cx + 3, cy + 4, radius * 1.15, radius * 1.05, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Sphere body clipped to the ball circle
@@ -334,10 +637,16 @@ export function drawBall(
     fillWhiteSphere(ctx, cx, cy, radius);
   } else if (shade.stripe) {
     fillWhiteSphere(ctx, cx, cy, radius);
-    // Color waist band across the middle
+    // Color waist band, tumbling with the face: in the roll frame it is a
+    // strip across the perpendicular axis, offset along the roll direction
+    // by the face shift.
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rollAngle);
     ctx.fillStyle = shade.color;
-    ctx.fillRect(cx - radius, cy - radius * 0.5, radius * 2, radius);
-    // Spherical shading over the band
+    ctx.fillRect(faceShift - radius * 0.5, -radius, radius, radius * 2);
+    ctx.restore();
+    // Spherical shading over the band (fixed to the light, not the roll)
     ctx.fillStyle = sphereGradient(ctx, cx, cy, radius, shade);
     ctx.globalAlpha = alpha * 0.32;
     ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
@@ -347,11 +656,15 @@ export function drawBall(
     ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
   }
 
-  // Number disc + number, rotating with the ball
+  // Number disc + number, tumbling with the roll: the disc rides along
+  // the roll direction and foreshortens as it goes over the top.
   if (ball.id !== 0) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(rollAngle);
+    ctx.translate(faceShift, 0);
+    ctx.scale(faceSquash, 1);
+    ctx.globalAlpha = alpha * faceAlpha;
     const discRadius = radius * 0.4;
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
@@ -376,21 +689,25 @@ export function drawBall(
     }
     ctx.restore();
   } else {
-    // Cue ball red spin dots, rotating with the ball
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(rollAngle);
+    // Cue ball red dots, tumbling on the same mechanism as the number
+    // disc: each dot orbits with its own phase offset at a fixed offset
+    // across the roll axis, so the cue ball's roll stays readable.
     ctx.fillStyle = "#dc2626";
-    for (const [dx, dy] of [
-      [-0.23, -0.32],
-      [0.3, -0.2],
-      [-0.03, 0.23],
-    ]) {
+    const dotPerps = [-0.3, 0.05, 0.34];
+    for (let i = 0; i < dotPerps.length; i++) {
+      const dotPhase = roll.phase + i * 2.1;
+      const dotCos = Math.cos(dotPhase);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rollAngle);
+      ctx.translate(Math.sin(dotPhase) * radius * 0.5, dotPerps[i] * radius);
+      ctx.scale(0.3 + 0.7 * Math.abs(dotCos), 1);
+      ctx.globalAlpha = alpha * (dotCos >= 0 ? 1 : 0.35);
       ctx.beginPath();
-      ctx.arc(dx * radius, dy * radius, radius * 0.085, 0, Math.PI * 2);
+      ctx.arc(0, 0, radius * 0.085, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   // Top-down specular highlight (fixed to the overhead light, not the roll)
@@ -631,11 +948,12 @@ export function drawAimGuides(
     ctx.strokeStyle = guides.cueTangent.color;
     ctx.setLineDash([5, 4]);
     ctx.lineWidth = 1.5;
-    const start = toView(guides.cueTangent.start);
-    const end = toView(guides.cueTangent.end);
     ctx.beginPath();
-    ctx.moveTo(start.x, start.y);
-    ctx.lineTo(end.x, end.y);
+    guides.cueTangent.points.forEach((p, i) => {
+      const view = toView(p);
+      if (i === 0) ctx.moveTo(view.x, view.y);
+      else ctx.lineTo(view.x, view.y);
+    });
     ctx.stroke();
   }
   ctx.restore();
@@ -680,6 +998,11 @@ export function drawAimGuides(
   }
 }
 
+/** Nominal slide-phase length of the pocket fall (the component adjusts it per ball). */
+export const FALL_PHASE_1_MS = 120;
+/** Sink-phase length of the pocket fall. */
+export const FALL_PHASE_2_MS = 130;
+
 export interface FallingBallAnimation {
   ballId: number;
   ball: BidaBall;
@@ -687,26 +1010,53 @@ export interface FallingBallAnimation {
   startY: number;
   pocketX: number;
   pocketY: number;
+  pocketRadius: number;
+  phase1Duration: number;
   startTime: number;
   duration: number;
 }
 
-/** 220ms ease-in fall toward the pocket: shrinks to 0.35 and fades, matching the old z-drop. */
+/**
+ * Two-phase pocket fall. Phase 1: the ball accelerates (cubic ease-in)
+ * from the capture point to the pocket centre at full size. Phase 2: it
+ * sinks - clipped to the mouth circle, shrinking to ~0.82 and darkening
+ * under a redrawn rim, instead of dissolving in place.
+ */
 export function drawFallingBall(
   ctx: CanvasRenderingContext2D,
   anim: FallingBallAnimation,
   now: number,
-  rollAngle: number,
 ): void {
-  const progress = Math.min(
-    1,
-    Math.max(0, (now - anim.startTime) / anim.duration),
+  const elapsed = now - anim.startTime;
+  if (elapsed < anim.phase1Duration) {
+    const t = Math.max(0, elapsed / anim.phase1Duration);
+    const eased = t * t * t;
+    const x = anim.startX + (anim.pocketX - anim.startX) * eased;
+    const y = anim.startY + (anim.pocketY - anim.startY) * eased;
+    drawBall(ctx, { ...anim.ball, x, y });
+    return;
+  }
+
+  const t = Math.min(1, (elapsed - anim.phase1Duration) / FALL_PHASE_2_MS);
+  const sink = t * t;
+  const scale = 1 - 0.18 * sink;
+  const alpha = 1 - 0.55 * sink;
+  const viewX = PLAY_OFFSET_X + anim.pocketX;
+  const viewY = PLAY_OFFSET_Y + anim.pocketY;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(viewX, viewY, anim.pocketRadius, 0, Math.PI * 2);
+  ctx.clip();
+  drawBall(
+    ctx,
+    { ...anim.ball, x: anim.pocketX, y: anim.pocketY },
+    scale,
+    alpha,
   );
-  const easeIn = progress * progress * progress;
-  const x = anim.startX + (anim.pocketX - anim.startX) * progress;
-  const y = anim.startY + (anim.pocketY - anim.startY) * progress;
-  const scale = Math.max(0.1, 1 - progress * 0.65);
-  const alpha = 1 - progress * 0.7;
-  drawBall(ctx, { ...anim.ball, x, y }, rollAngle + progress * 4, scale, alpha);
-  void easeIn;
+  ctx.restore();
+
+  // Pocket hole redrawn over the sinking ball so the mouth stays a
+  // clean black circle while the ball drops into it.
+  drawPocketHole(ctx, viewX, viewY, anim.pocketRadius);
 }

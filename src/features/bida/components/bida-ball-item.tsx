@@ -1,4 +1,5 @@
 import { memo } from "react";
+import Image from "next/image";
 import { type BidaBall } from "../types";
 
 export interface BidaBallItemProps {
@@ -34,9 +35,11 @@ export const BidaBallItem = memo(function BidaBallItem({
           : "opacity-100 scale-100 drop-shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
       } ${className}`}
     >
-      <img
+      <Image
         src={`/games/bida/ball-${ballId}.svg`}
         alt={`Ball ${ballId}`}
+        width={32}
+        height={32}
         className="w-full h-full object-contain pointer-events-none select-none"
         loading="eager"
       />

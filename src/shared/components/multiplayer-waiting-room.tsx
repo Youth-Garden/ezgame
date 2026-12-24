@@ -124,7 +124,7 @@ export function MultiplayerWaitingRoom({
           <p className="text-xs text-muted-foreground">{labels.joining}</p>
         )}
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {players.map((player) => (
             <PlayerTile
               key={player.id}

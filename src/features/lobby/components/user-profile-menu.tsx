@@ -1,25 +1,25 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useTranslations } from "next-intl";
-import { useClickAway } from "@uidotdev/usehooks";
-import { Icons } from "@/shared/icons";
-import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
-import { Avatar } from "@/shared/components/ui/avatar";
-import { usePlayerProfile } from "@/shared/hooks/use-player-profile";
-import { usePortal } from "@/shared/components/portal";
-import { ProfileDialog } from "./profile-dialog";
+import { usePortal } from '@/shared/components/portal';
 import {
   PwaInstallDialog,
   type PwaInstallDialogData,
-} from "@/shared/components/pwa-install-dialog";
-import { usePwaInstall } from "@/shared/hooks/use-pwa-install";
-import { dialogRouteDispatcher } from "@/shared/lib/dialog-route-dispatcher";
-import { DialogRouteType } from "@/shared/types/dialog-route.types";
+} from '@/shared/components/pwa-install-dialog';
+import { Avatar } from '@/shared/components/ui/avatar';
+import { Badge } from '@/shared/components/ui/badge';
+import { Button } from '@/shared/components/ui/button';
+import { usePlayerProfile } from '@/shared/hooks/use-player-profile';
+import { usePwaInstall } from '@/shared/hooks/use-pwa-install';
+import { Icons } from '@/shared/icons';
+import { dialogRouteDispatcher } from '@/shared/lib/dialog-route-dispatcher';
+import { DialogRouteType } from '@/shared/types/dialog-route.types';
+import { useClickAway } from '@uidotdev/usehooks';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+import { ProfileDialog } from './profile-dialog';
 
 export function UserProfileMenu() {
-  const t = useTranslations("profile");
+  const t = useTranslations('profile');
   const { profile } = usePlayerProfile();
   const {
     isInstalled,
@@ -56,14 +56,14 @@ export function UserProfileMenu() {
   const handleInstallClick = async () => {
     setIsOpen(false);
     const outcome = await promptInstall();
-    if (outcome === "manual") {
+    if (outcome === 'manual') {
       presentPwaGuideModal({ isIos, isSafari, isAndroid, recommendedPlatform });
     }
   };
 
-  const displayName = mounted ? profile.name : "Player";
-  const displayAvatar = mounted ? profile.avatarUrl : "";
-  const displayId = mounted ? profile.id : "guest_player";
+  const displayName = mounted ? profile.name : 'Player';
+  const displayAvatar = mounted ? profile.avatarUrl : '';
+  const displayId = mounted ? profile.id : 'guest_player';
   const displayIsGuest = mounted ? profile.isGuest : true;
 
   return (
@@ -90,7 +90,7 @@ export function UserProfileMenu() {
           name="chevron-down"
           size={12}
           className={`text-muted-foreground transition-transform duration-200 ${
-            isOpen ? "rotate-180" : "rotate-0"
+            isOpen ? 'rotate-180' : 'rotate-0'
           }`}
         />
       </Button>
@@ -99,8 +99,8 @@ export function UserProfileMenu() {
       <div
         className={`absolute right-0 mt-2 w-52 p-1.5 rounded-2xl bg-popover border-none text-popover-foreground shadow-none z-50 flex flex-col gap-1 transform origin-top-right transition-all duration-150 ease-out ${
           isOpen
-            ? "opacity-100 scale-100 pointer-events-auto"
-            : "opacity-0 scale-95 pointer-events-none"
+            ? 'opacity-100 scale-100 pointer-events-auto'
+            : 'opacity-0 scale-95 pointer-events-none'
         }`}
       >
         {/* Header Profile Identity */}
@@ -123,7 +123,7 @@ export function UserProfileMenu() {
                 size="sm"
                 className="text-[9px] px-1.5 py-0 h-4"
               >
-                {displayIsGuest ? t("guest") : "PRO"}
+                {displayIsGuest ? t('guest') : 'PRO'}
               </Badge>
             </div>
             <span className="text-[10px] text-muted-foreground font-mono truncate">
@@ -134,27 +134,31 @@ export function UserProfileMenu() {
 
         {/* Menu Options */}
         <div className="pt-0.5 flex flex-col gap-0.5">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={handleOpenEdit}
-            className="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs text-left rounded-xl text-foreground hover:bg-muted/60 transition-colors cursor-pointer select-none"
+            className="w-full justify-start gap-2.5 px-2.5 text-xs rounded-xl text-foreground hover:bg-muted/60 font-medium"
           >
             <Icons name="edit" size={14} className="text-muted-foreground" />
-            <span className="font-medium">{t("editProfile")}</span>
-          </button>
+            <span className="font-medium">{t('editProfile')}</span>
+          </Button>
           {!isInstalled && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={handleInstallClick}
-              className="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs text-left rounded-xl text-foreground hover:bg-muted/60 transition-colors cursor-pointer select-none"
+              className="w-full justify-start gap-2.5 px-2.5 text-xs rounded-xl text-foreground hover:bg-muted/60 font-medium"
             >
               <Icons
                 name="download"
                 size={14}
                 className="text-muted-foreground"
               />
-              <span className="font-medium">{t("installApp")}</span>
-            </button>
+              <span className="font-medium">{t('installApp')}</span>
+            </Button>
           )}
         </div>
       </div>

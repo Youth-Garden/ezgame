@@ -9,9 +9,9 @@ import {
   GameWinner,
   PlayerRole,
   RealtimeEventType,
-  type RealtimeEvent,
 } from "@/shared/types/room";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
+import { ChessRealtimeEventType, type ChessRealtimeEvent } from "../types";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
 import { DEFAULT_CHESS_CONFIG } from "../config/chess-config";
 import { useChessGame } from "../hooks/use-chess-game";
@@ -41,14 +41,14 @@ export function ChessPlayPage() {
     gameTitle: tGames("chess.title"),
     gameType: GameType.CHESS,
     defaultRoomCode: DEFAULT_CHESS_CONFIG.defaultRoomCode,
-    onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
+    onEventReceived: (event: ChessRealtimeEvent) => handleRealtimeEvent(event),
     onResetGame: () => {
-      resetGame(PlayerRole.X);
+      resetGame(PlayerRole.HOST);
       resetTimer();
     },
     onSurrenderConfirmed: async () => {
       const gameWinner: GameWinner =
-        myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       setGameWinner(gameWinner);
       showResultDialog(gameWinner);
       await sendEvent({
@@ -100,7 +100,7 @@ export function ChessPlayPage() {
     onTimeOut: async () => {
       if (DEFAULT_CHESS_CONFIG.timeoutDefeat && currentTurn === myRole) {
         const gameWinner: GameWinner =
-          myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+          myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
         setGameWinner(gameWinner);
         showResultDialog(gameWinner);
         await sendEvent({
@@ -119,9 +119,9 @@ export function ChessPlayPage() {
 
   // Handle incoming realtime network events
   const handleRealtimeEvent = useCallback(
-    (event: RealtimeEvent) => {
+    (event: ChessRealtimeEvent) => {
       switch (event.type) {
-        case RealtimeEventType.CHESS_MOVE: {
+        case ChessRealtimeEventType.CHESS_MOVE: {
           executeMove(
             {
               from: event.payload.from,
@@ -137,7 +137,7 @@ export function ChessPlayPage() {
         case RealtimeEventType.REQUEST_ROOM_SYNC: {
           if (event.payload.from !== myRole) {
             sendEvent({
-              type: RealtimeEventType.RESPONSE_CHESS_SYNC,
+              type: ChessRealtimeEventType.RESPONSE_CHESS_SYNC,
               payload: {
                 fen: chess.fen(),
                 currentTurn: latestStateRef.current.currentTurn,
@@ -150,7 +150,7 @@ export function ChessPlayPage() {
           break;
         }
 
-        case RealtimeEventType.RESPONSE_CHESS_SYNC: {
+        case ChessRealtimeEventType.RESPONSE_CHESS_SYNC: {
           if (event.payload.fen) {
             chess.load(event.payload.fen);
             if (event.payload.winner) setGameWinner(event.payload.winner);
@@ -161,7 +161,9 @@ export function ChessPlayPage() {
 
         case RealtimeEventType.PLAYER_SURRENDER: {
           const gameWinner =
-            event.payload.player === PlayerRole.X ? GameWinner.O : GameWinner.X;
+            event.payload.player === PlayerRole.HOST
+              ? GameWinner.GUEST
+              : GameWinner.HOST;
           setGameWinner(gameWinner);
           showResultDialog(gameWinner);
           break;

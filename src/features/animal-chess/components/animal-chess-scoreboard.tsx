@@ -13,7 +13,7 @@ import {
 } from "../utils/animal-chess-rules";
 
 export interface AnimalChessScoreboardProps extends BaseGameScoreboardProps<
-  PlayerRole.X | PlayerRole.O
+  PlayerRole.HOST | PlayerRole.GUEST
 > {
   capturedByBlue: AnimalType[]; // Captured from Red
   capturedByRed: AnimalType[]; // Captured from Blue
@@ -78,7 +78,7 @@ export function AnimalChessScoreboard({
 }: AnimalChessScoreboardProps) {
   const t = useTranslations("game");
 
-  const isBlue = myRole === PlayerRole.X;
+  const isBlue = myRole === PlayerRole.HOST;
   const myColor = isBlue ? AnimalColor.BLUE : AnimalColor.RED;
   const oppColor = isBlue ? AnimalColor.RED : AnimalColor.BLUE;
 

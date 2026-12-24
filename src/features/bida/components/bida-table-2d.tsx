@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useRef, type MouseEvent, type TouchEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  type MouseEvent,
+  type RefObject,
+  type TouchEvent,
+} from "react";
 import { usePortal } from "@/shared/components/portal";
 import { PlayerRole } from "@/shared/types/room";
 import { BidaBall, BidaBallType, BidaTurnState } from "../types";
 import { useBidaCueInteraction } from "../hooks/use-bida-cue-interaction";
-import { BALL_RADIUS, POCKETS } from "../utils/bida-physics";
+import { POCKETS } from "../utils/bida-physics";
 import { computeAimGuides } from "../utils/bida-aim";
 import {
   VIEW_WIDTH,
@@ -16,6 +22,7 @@ import {
   drawBall,
   drawCue,
   drawFallingBall,
+  FALL_PHASE_2_MS,
   type FallingBallAnimation,
 } from "../utils/bida-2d-render";
 import { BidaActionBar } from "./bida-action-bar";
@@ -23,6 +30,9 @@ import { BidaSpinDialog, type BidaSpinDialogData } from "./bida-spin-dialog";
 
 interface BidaTable2DProps {
   balls: BidaBall[];
+  liveBallsRef?: RefObject<BidaBall[]>;
+  prevBallsRef?: RefObject<BidaBall[]>;
+  lastStepAtRef?: RefObject<number>;
   isMyTurn: boolean;
   turnState: BidaTurnState;
   currentRole: PlayerRole;
@@ -40,6 +50,9 @@ interface BidaTable2DProps {
 
 interface FrameState {
   balls: BidaBall[];
+  liveBallsRef: RefObject<BidaBall[]> | undefined;
+  prevBallsRef: RefObject<BidaBall[]> | undefined;
+  lastStepAtRef: RefObject<number> | undefined;
   cueBall: BidaBall | undefined;
   cueAngle: number;
   power: number;
@@ -49,10 +62,48 @@ interface FrameState {
   isVertical: boolean;
 }
 
-const FALL_DURATION_MS = 220;
+/** Builds the two-phase fall into the nearest pocket; the slide phase grows slightly with the distance the ball still has to travel to the centre. */
+function createFallingAnimation(
+  ball: BidaBall,
+  startX: number,
+  startY: number,
+  now: number,
+): FallingBallAnimation {
+  let closestPocket = POCKETS[0];
+  let minDistance = Infinity;
+  POCKETS.forEach((pocket) => {
+    const distance = Math.hypot(ball.x - pocket.x, ball.y - pocket.y);
+    if (distance < minDistance) {
+      minDistance = distance;
+      closestPocket = pocket;
+    }
+  });
+  const slideDistance = Math.hypot(
+    closestPocket.x - startX,
+    closestPocket.y - startY,
+  );
+  const phase1Duration = Math.round(
+    Math.min(135, Math.max(95, 90 + slideDistance * 1.2)),
+  );
+  return {
+    ballId: ball.id,
+    ball,
+    startX,
+    startY,
+    pocketX: closestPocket.x,
+    pocketY: closestPocket.y,
+    pocketRadius: closestPocket.radius,
+    phase1Duration,
+    startTime: now,
+    duration: phase1Duration + FALL_PHASE_2_MS,
+  };
+}
 
 export function BidaTable2D({
   balls,
+  liveBallsRef,
+  prevBallsRef,
+  lastStepAtRef,
   isMyTurn,
   turnState,
   myGroup = null,
@@ -69,7 +120,9 @@ export function BidaTable2D({
   const prevPositionsRef = useRef<Map<number, { x: number; y: number }>>(
     new Map(),
   );
-  const rollAnglesRef = useRef<Map<number, number>>(new Map());
+  const livePrevPositionsRef = useRef<Map<number, { x: number; y: number }>>(
+    new Map(),
+  );
   const lastSignatureRef = useRef("");
   const frameStateRef = useRef<FrameState | null>(null);
 
@@ -106,6 +159,9 @@ export function BidaTable2D({
 
   frameStateRef.current = {
     balls,
+    liveBallsRef,
+    prevBallsRef,
+    lastStepAtRef,
     cueBall,
     cueAngle: effectiveCueAngle,
     power,
@@ -119,42 +175,22 @@ export function BidaTable2D({
     const falling = fallingBallsRef.current;
     const prevPocketed = prevPocketedRef.current;
     const prevPositions = prevPositionsRef.current;
-    const rollAngles = rollAnglesRef.current;
     balls.forEach((ball) => {
       const prev = prevPositions.get(ball.id);
-      if (prev && !ball.isPocketed) {
-        const dist = Math.hypot(ball.x - prev.x, ball.y - prev.y);
-        if (dist > 0.01 && dist < 100) {
-          rollAngles.set(
-            ball.id,
-            (rollAngles.get(ball.id) ?? 0) + dist / BALL_RADIUS,
-          );
-        }
-      }
       prevPositions.set(ball.id, { x: ball.x, y: ball.y });
 
       const wasPocketed = prevPocketed.get(ball.id) ?? false;
       if (ball.isPocketed) {
         if (!wasPocketed) {
-          let closestPocket = POCKETS[0];
-          let minDistance = Infinity;
-          POCKETS.forEach((pocket) => {
-            const distance = Math.hypot(ball.x - pocket.x, ball.y - pocket.y);
-            if (distance < minDistance) {
-              minDistance = distance;
-              closestPocket = pocket;
-            }
-          });
-          falling.set(ball.id, {
-            ballId: ball.id,
-            ball,
-            startX: prev?.x ?? ball.x,
-            startY: prev?.y ?? ball.y,
-            pocketX: closestPocket.x,
-            pocketY: closestPocket.y,
-            startTime: performance.now(),
-            duration: FALL_DURATION_MS,
-          });
+          falling.set(
+            ball.id,
+            createFallingAnimation(
+              ball,
+              prev?.x ?? ball.x,
+              prev?.y ?? ball.y,
+              performance.now(),
+            ),
+          );
           prevPocketed.set(ball.id, true);
         }
       } else {
@@ -195,7 +231,60 @@ export function BidaTable2D({
       }
 
       const falling = fallingBallsRef.current;
-      const signature = buildSignature(state, falling.size > 0);
+
+      // Start fall animations from the live physics snapshot so a ball
+      // drops at the moment it is pocketed, not when React state settles.
+      const liveBalls = state.liveBallsRef?.current;
+      if (liveBalls) {
+        const prevPocketed = prevPocketedRef.current;
+        const livePrevPositions = livePrevPositionsRef.current;
+        liveBalls.forEach((ball) => {
+          const lastPos = livePrevPositions.get(ball.id);
+          livePrevPositions.set(ball.id, { x: ball.x, y: ball.y });
+          if (!ball.isPocketed || (prevPocketed.get(ball.id) ?? false)) {
+            return;
+          }
+          falling.set(
+            ball.id,
+            createFallingAnimation(
+              ball,
+              lastPos?.x ?? ball.x,
+              lastPos?.y ?? ball.y,
+              now,
+            ),
+          );
+          prevPocketed.set(ball.id, true);
+        });
+      }
+
+      // Interpolate between the two most recent physics steps: rendering
+      // runs one step behind, blended by the elapsed fraction of a step,
+      // so motion stays smooth on 120Hz+ displays.
+      let displayBalls = state.balls;
+      const prevBalls = state.prevBallsRef?.current;
+      const lastStepAt = state.lastStepAtRef?.current ?? 0;
+      if (liveBalls && prevBalls && lastStepAt > 0 && now - lastStepAt < 150) {
+        const alpha = Math.min(
+          1,
+          Math.max(0, (now - lastStepAt) / (1000 / 60)),
+        );
+        if (alpha >= 1) {
+          displayBalls = liveBalls;
+        } else {
+          const prevById = new Map(prevBalls.map((b) => [b.id, b]));
+          displayBalls = liveBalls.map((ball) => {
+            const prevBall = prevById.get(ball.id);
+            if (!prevBall || ball.isPocketed) return ball;
+            return {
+              ...ball,
+              x: prevBall.x + (ball.x - prevBall.x) * alpha,
+              y: prevBall.y + (ball.y - prevBall.y) * alpha,
+            };
+          });
+        }
+      }
+
+      const signature = buildSignature(state, displayBalls, falling.size > 0);
       if (
         !resized &&
         signature === lastSignatureRef.current &&
@@ -240,10 +329,9 @@ export function BidaTable2D({
         );
       }
 
-      const rollAngles = rollAnglesRef.current;
-      state.balls.forEach((ball) => {
+      displayBalls.forEach((ball) => {
         if (ball.isPocketed || falling.has(ball.id)) return;
-        drawBall(ctx, ball, rollAngles.get(ball.id) ?? 0);
+        drawBall(ctx, ball);
       });
 
       falling.forEach((anim, ballId) => {
@@ -251,7 +339,7 @@ export function BidaTable2D({
           falling.delete(ballId);
           return;
         }
-        drawFallingBall(ctx, anim, now, rollAngles.get(ballId) ?? 0);
+        drawFallingBall(ctx, anim, now);
       });
     };
     animationFrameId = requestAnimationFrame(draw);
@@ -269,12 +357,12 @@ export function BidaTable2D({
     <div className="relative w-full flex flex-col items-center select-none">
       <div
         ref={containerRef}
-        className={`relative w-full rounded-3xl overflow-hidden bg-neutral-950 shadow-2xl transition-all duration-300 ${
+        className={`relative w-full rounded-3xl overflow-hidden bg-neutral-950 shadow-[0_28px_55px_-12px_rgba(2,6,23,0.5)] transition-all duration-300 ${
           canPlay ? "cursor-crosshair" : "cursor-not-allowed"
         } touch-none ${
           isVertical
-            ? "max-w-[620px] aspect-[440/840]"
-            : "max-w-[1360px] aspect-[840/440]"
+            ? "max-w-[620px] aspect-[540/940]"
+            : "max-w-[1360px] aspect-[940/540]"
         }`}
         onContextMenu={(event) => {
           event.preventDefault();
@@ -320,8 +408,12 @@ export function BidaTable2D({
   );
 }
 
-function buildSignature(state: FrameState, hasFalling: boolean): string {
-  const balls = state.balls
+function buildSignature(
+  state: FrameState,
+  displayBalls: BidaBall[],
+  hasFalling: boolean,
+): string {
+  const balls = displayBalls
     .map(
       (ball) =>
         `${ball.id}:${ball.x.toFixed(1)},${ball.y.toFixed(1)},${ball.isPocketed ? 1 : 0}`,

@@ -1,8 +1,9 @@
 "use client";
 
 import { memo } from "react";
-import { useRipple } from "@/shared/hooks/use-ripple";
+import Image from "next/image";
 import { Avatar } from "@/shared/components/ui/avatar";
+import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { Icons } from "@/shared/icons";
 import type { GameMetadata } from "../../types";
@@ -20,25 +21,18 @@ function SearchItemButton({
   onMouseEnter,
   children,
 }: SearchItemButtonProps) {
-  const { createRipple, RippleContainer } = useRipple<HTMLButtonElement>();
-
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    createRipple(event);
-    onClick(event);
-  };
-
   return (
-    <button
+    <Button
       type="button"
-      onClick={handleClick}
+      variant="ghost"
+      onClick={onClick}
       onMouseEnter={onMouseEnter}
-      className={`group relative w-full flex items-center justify-between p-2.5 rounded-xl text-left cursor-pointer select-none overflow-hidden ${
+      className={`group relative w-full h-auto justify-between p-2.5 rounded-xl text-left overflow-hidden ${
         isSelected ? "text-foreground font-normal" : "text-foreground"
       }`}
     >
-      <RippleContainer />
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -63,9 +57,11 @@ export const SearchGameItem = memo(function SearchGameItem({
     >
       <div className="flex items-center gap-3 min-w-0">
         {game.iconSrc ? (
-          <img
+          <Image
             src={game.iconSrc}
             alt={game.title}
+            width={36}
+            height={36}
             className="w-9 h-9 rounded-lg object-cover shrink-0"
           />
         ) : (

@@ -112,26 +112,28 @@ export function WordInputBar({
               className="flex items-center justify-center gap-1 w-full"
             >
               {row.map((char) => (
-                <button
+                <Button
                   key={char}
                   type="button"
+                  variant="secondary"
                   disabled={disabled || !isMyTurn}
                   onClick={() => handleVirtualKeyPress(char)}
-                  className="flex-1 max-w-[42px] h-9 sm:h-10 rounded-lg bg-secondary hover:bg-secondary/70 active:scale-95 text-foreground font-bold text-xs sm:text-sm flex items-center justify-center transition-all disabled:opacity-40 cursor-pointer border-none shadow-none"
+                  className="flex-1 max-w-[42px] h-9 sm:h-10 rounded-lg bg-secondary hover:bg-secondary/70 text-foreground font-bold text-xs sm:text-sm"
                 >
                   {char}
-                </button>
+                </Button>
               ))}
               {rowIndex === 2 && (
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
                   disabled={disabled || !isMyTurn || inputVal.length === 0}
                   onClick={handleVirtualBackspace}
-                  className="flex-1 max-w-[54px] h-9 sm:h-10 rounded-lg bg-secondary hover:bg-secondary/80 active:scale-95 text-foreground text-xs font-semibold flex items-center justify-center transition-all disabled:opacity-40 cursor-pointer border-none shadow-none"
+                  className="flex-1 max-w-[54px] h-9 sm:h-10 rounded-lg bg-secondary hover:bg-secondary/80 text-foreground text-xs font-semibold"
                   title={t("deleteChar")}
                 >
                   <Icons name="delete" size={16} />
-                </button>
+                </Button>
               )}
             </div>
           ))}

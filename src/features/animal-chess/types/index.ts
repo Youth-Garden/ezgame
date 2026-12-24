@@ -3,6 +3,11 @@ import {
   type BasePiece,
   type BaseBoardMove,
 } from "@/shared/types/board";
+import {
+  GameWinner,
+  PlayerRole,
+  type RealtimeEvent,
+} from "@/shared/types/room";
 
 export enum AnimalColor {
   BLUE = "BLUE",
@@ -36,3 +41,32 @@ export type Position = BoardPosition;
 export type AnimalMove = BaseBoardMove<Position, AnimalPiece>;
 
 export type AnimalBoardState = (AnimalPiece | null)[][];
+
+export enum AnimalChessRealtimeEventType {
+  ANIMAL_CHESS_MOVE = "ANIMAL_CHESS_MOVE",
+  RESPONSE_ANIMAL_CHESS_SYNC = "RESPONSE_ANIMAL_CHESS_SYNC",
+}
+
+export type AnimalChessRealtimeEvent =
+  | RealtimeEvent
+  | {
+      type: AnimalChessRealtimeEventType.ANIMAL_CHESS_MOVE;
+      payload: {
+        fromRow: number;
+        fromCol: number;
+        toRow: number;
+        toCol: number;
+        player: PlayerRole.HOST | PlayerRole.GUEST;
+        timestamp: number;
+      };
+    }
+  | {
+      type: AnimalChessRealtimeEventType.RESPONSE_ANIMAL_CHESS_SYNC;
+      payload: {
+        board: Array<Array<{ type: string; color: string } | null>>;
+        currentTurn: PlayerRole.HOST | PlayerRole.GUEST;
+        winner: GameWinner | null;
+        lastMove: { from: [number, number]; to: [number, number] } | null;
+        timestamp: number;
+      };
+    };

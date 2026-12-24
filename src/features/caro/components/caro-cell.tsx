@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { CaroPlayer, type CellValue } from "../types";
 import { PlayerRole } from "@/shared/types/room";
@@ -35,7 +36,7 @@ export const CaroCell = memo(function CaroCell({
     }
   };
 
-  const isMeX = myRole !== PlayerRole.O;
+  const isMeX = myRole !== PlayerRole.GUEST;
   const previewRole: CaroPlayer | null =
     canClick && !value && myRole !== PlayerRole.SPECTATOR
       ? isMeX
@@ -50,14 +51,16 @@ export const CaroCell = memo(function CaroCell({
   };
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      enableRipple={false}
       onClick={handleClick}
       disabled={Boolean(value) || !canClick}
       style={cellSizeStyle}
       aria-label={`Row ${row + 1}, Column ${col + 1}${value ? `, piece ${value}` : ""}`}
       className={cn(
-        "relative flex items-center justify-center transition-colors duration-100 select-none group shrink-0",
+        "relative rounded-none p-0 transition-colors duration-100 group shrink-0 disabled:opacity-100 active:scale-100 focus-visible:ring-0",
         "border-r border-b border-[#A67848]/70 bg-transparent",
         !value && canClick && "hover:bg-amber-400/20 cursor-pointer",
         !value && !canClick && "cursor-default",
@@ -89,6 +92,6 @@ export const CaroCell = memo(function CaroCell({
           )}
         />
       )}
-    </button>
+    </Button>
   );
 });

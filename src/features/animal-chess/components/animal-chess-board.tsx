@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import Image from "next/image";
 import { Icons } from "@/shared/icons";
 import {
   AnimalBoardState,
@@ -115,24 +116,32 @@ export function AnimalChessBoard({
           />
 
           {/* Compact Corner Leaf Clusters tucked into outer corners */}
-          <img
+          <Image
             src="/games/animal-chess/leaf-cluster-1.png"
             alt=""
+            width={80}
+            height={80}
             className="absolute -top-4 -left-4 w-16 sm:w-20 h-auto object-contain opacity-90"
           />
-          <img
+          <Image
             src="/games/animal-chess/leaf-cluster-2.png"
             alt=""
+            width={80}
+            height={80}
             className="absolute -top-4 -right-4 w-16 sm:w-20 h-auto object-contain opacity-90 scale-x-[-1]"
           />
-          <img
+          <Image
             src="/games/animal-chess/leaf-cluster-2.png"
             alt=""
+            width={80}
+            height={80}
             className="absolute -bottom-4 -left-4 w-16 sm:w-20 h-auto object-contain opacity-90 rotate-180"
           />
-          <img
+          <Image
             src="/games/animal-chess/leaf-cluster-1.png"
             alt=""
+            width={80}
+            height={80}
             className="absolute -bottom-4 -right-4 w-16 sm:w-20 h-auto object-contain opacity-90 scale-x-[-1] rotate-180"
           />
         </div>
@@ -185,9 +194,11 @@ export function AnimalChessBoard({
               } else if (terrain === TerrainType.TRAP) {
                 terrainOverlay = (
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-1 z-0">
-                    <img
+                    <Image
                       src="/games/animal-chess/terrain-trap.png"
                       alt=""
+                      width={256}
+                      height={256}
                       className="w-full h-full object-contain filter drop-shadow-[0_3px_5px_rgba(0,0,0,0.3)]"
                     />
                   </div>
@@ -199,13 +210,15 @@ export function AnimalChessBoard({
                 // the cave sits centered in its square.
                 terrainOverlay = (
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
-                    <img
+                    <Image
                       src={
                         isBlueDen
                           ? "/games/animal-chess/terrain-den-blue.png"
                           : "/games/animal-chess/terrain-den-red.png"
                       }
                       alt="Hang"
+                      width={256}
+                      height={256}
                       className="w-full h-full object-contain filter drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)] scale-110 -translate-x-[7%] -translate-y-[8.5%]"
                     />
                   </div>
@@ -266,7 +279,7 @@ export function AnimalChessBoard({
                   {isValidTarget && (
                     <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
                       {piece ? (
-                        <div className="w-full h-full border-4 border-rose-500 rounded-2xl scale-95 animate-pulse shadow-[0_0_12px_rgba(244,63,94,0.7)]" />
+                        <div className="w-full h-full border-4 border-rose-500 rounded-2xl scale-95 animate-pulse shadow-[inset_0_0_12px_rgba(244,63,94,0.55)]" />
                       ) : (
                         <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 bg-emerald-300 rounded-full ring-2 ring-white shadow-[0_2px_6px_rgba(16,185,129,0.8)]" />
                       )}

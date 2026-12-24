@@ -102,9 +102,9 @@
     },
     "werewolf": {
       "title": "MA SÓI",
-      "badge": "6-12P",
+      "badge": "6-16P",
       "description": "Đấu trí ban đêm và biểu quyết tìm sói ban ngày.",
-      "players": "6-12 Người",
+      "players": "6-16 Người",
       "tag": "SOCIAL"
     },
     "chess": {
@@ -147,7 +147,9 @@
     "phase": {
       "lobby": "Sảnh chờ",
       "nightDoctor": "Đêm — Bác Sĩ",
+      "nightGuardian": "Đêm — Hộ Vệ",
       "nightWerewolf": "Đêm — Ma Sói",
+      "nightWolfSeer": "Đêm — Sói Tiên Tri",
       "nightSeer": "Đêm — Tiên Tri",
       "nightWitch": "Đêm — Phù Thủy",
       "dayDawn": "Bình minh",
@@ -189,6 +191,39 @@
         "desc": "Phục vụ bầy Sói, biết Sói là ai và thắng cùng Sói. Tiên Tri soi ra là Dân.",
         "pack": "Bầy Sói của bạn"
       },
+      "fool": {
+        "name": "Thằng Ngố",
+        "desc": "Phe thứ ba: bạn thắng một mình nếu bị làng treo cổ ở phiên vote ban ngày. Chết ban đêm thì thua như thường."
+      },
+      "executioner": {
+        "name": "Đao Phủ",
+        "desc": "Phe thứ ba: bạn được giao một mục tiêu thuộc phe Dân. Nếu mục tiêu bị treo cổ, bạn thắng một mình. Nếu mục tiêu chết ban đêm, bạn hóa thành Thằng Ngố.",
+        "target": "Mục tiêu của bạn"
+      },
+      "guardian": {
+        "name": "Hộ Vệ",
+        "desc": "Phe Dân: mỗi đêm, canh gác cho một người. Nếu Sói tấn công người đó, bạn đỡ đòn thay — bạn sống sót sau đòn đầu tiên, nhưng đòn thứ hai sẽ giết bạn."
+      },
+      "mayor": {
+        "name": "Trưởng Làng",
+        "desc": "Phiếu vote ban ngày của bạn được tính gấp đôi."
+      },
+      "wolfSeer": {
+        "name": "Sói Tiên Tri",
+        "desc": "Thuộc bầy Sói. Sau khi bầy chọn nạn nhân, mỗi đêm bạn soi phe của một người chơi."
+      },
+      "wolfCub": {
+        "name": "Sói Con",
+        "desc": "Thuộc bầy Sói. Nếu bạn chết, đêm kế tiếp bầy Sói nổi điên và cắn hai người."
+      },
+      "dreamWolf": {
+        "name": "Sói Ngủ Mơ",
+        "desc": "Thuộc bầy Sói nhưng bắt đầu trong giấc ngủ: bạn không biết bầy và không được tham gia vote cắn. Khi một Sói khác chết, bạn tỉnh dậy và đi săn cùng bầy."
+      },
+      "kittenWolf": {
+        "name": "Sói Mèo Con",
+        "desc": "Thuộc bầy Sói. Nếu bạn chết, đêm sau bầy trả thù cho bạn: nạn nhân của bầy, nếu là Dân thường, sẽ bị lây thành Sói thay vì bị cắn chết."
+      },
       "spectator": "Khán giả"
     },
     "board": {
@@ -200,9 +235,12 @@
       "skip": "Bỏ qua",
       "confirm": "Xác nhận",
       "resolveVote": "Chốt phiếu",
+      "voteProgress": "Đã vote {voted}/{total} người",
       "doctorPrompt": "Chọn người cần bảo vệ",
       "werewolfPrompt": "Chọn nạn nhân đêm nay",
       "seerPrompt": "Chọn người cần soi",
+      "wolfSeerPrompt": "Soi phe của một người chơi",
+      "execTarget": "Mục tiêu",
       "votePrompt": "Bỏ phiếu loại kẻ tình nghi",
       "hunterPrompt": "Chọn người cần bắn",
       "witchPrompt": "Cứu nạn nhân hoặc đầu độc một người — hoặc bỏ qua",
@@ -224,6 +262,7 @@
       "newMatch": "Ván mới",
       "role": "Vai",
       "seerCheck": "Soi: {result}",
+      "wolfSeerCheck": "Sói Tiên Tri soi: {target} — {faction}",
       "roomNotFound": "Không tìm thấy phòng {code}.",
       "roomNotWerewolf": "Phòng {code} không phải phòng Ma Sói.",
       "roomUnverified": "Không kiểm tra được phòng {code}.",
@@ -232,7 +271,11 @@
     },
     "win": {
       "village": "Dân Làng thắng!",
-      "werewolf": "Ma Sói thắng!"
+      "werewolf": "Ma Sói thắng!",
+      "solo": "{name} thắng solo!"
+    },
+    "faction": {
+      "neutral": "Phe thứ ba"
     },
     "dawn": {
       "eliminated": "Đêm qua, {name} đã bị loại.",
@@ -251,6 +294,7 @@
       "joining": "Đang kết nối vào phòng...",
       "offline": "Chưa cấu hình Realtime nên không chơi multiplayer được. Kiểm tra lại Supabase.",
       "addBot": "Thêm bot",
+      "revealRoles": "Hiện tất cả role",
       "removeBot": "Xóa bot",
       "botCount": "{count} bot",
       "testRoomNote": "Phòng test — đã bật bot. Bot chỉ chơi trong phiên test này, không vào game thật.",
@@ -272,10 +316,15 @@
       "nightStart": "Đêm xuống trên ngôi làng.",
       "werewolfTurn": "Ma Sói chọn nạn nhân.",
       "seerTurn": "Tiên Tri soi một người chơi.",
+      "wolfSeerTurn": "Sói Tiên Tri soi một người chơi.",
+      "wolfSeerScried": "Sói Tiên Tri đã soi một người chơi.",
       "nightEliminated": "Sáng ra, {name} đã bị loại.",
       "nightSafe": "Làng thức dậy an toàn.",
       "dayVoteStart": "Ban ngày — thảo luận và bỏ phiếu.",
       "doctorProtected": "Bác Sĩ đã bảo vệ một người.",
+      "guardianTurn": "Hộ Vệ vào vị trí canh gác.",
+      "guardianGuarded": "Hộ Vệ đã canh gác cho một người.",
+      "guardianAbsorbed": "Hộ Vệ đã đỡ đòn thay cho một người.",
       "werewolfTargeted": "Ma Sói đã chọn mục tiêu.",
       "seerInspected": "Tiên Tri đã soi một người.",
       "dayEliminated": "{name} đã bị loại bởi phiếu bầu của làng.",
@@ -283,7 +332,8 @@
       "hunterShot": "Thợ Săn đã bắn {name}.",
       "witchTurn": "Phù Thủy quyết định.",
       "witchHealed": "Phù Thủy đã cứu một người.",
-      "witchPoisoned": "Phù Thủy đã đầu độc một người."
+      "witchPoisoned": "Phù Thủy đã đầu độc một người.",
+      "packConverted": "Bầy Sói đông thêm — có người đã bị lây trong đêm."
     },
     "chat": {
       "title": "Thảo luận",

@@ -52,7 +52,7 @@ export function XiangqiScoreboard({
 }: XiangqiScoreboardProps) {
   const t = useTranslations("game");
 
-  const isMeRed = myRole !== PlayerRole.O;
+  const isMeRed = myRole !== PlayerRole.GUEST;
   const myColor = isMeRed ? XiangqiColor.RED : XiangqiColor.BLACK;
   const opponentColor = isMeRed ? XiangqiColor.BLACK : XiangqiColor.RED;
 

@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
+import { PlayerRole, GameWinner, RealtimeEventType } from "@/shared/types/room";
 import {
-  PlayerRole,
-  GameWinner,
-  RealtimeEventType,
-  type RealtimeEvent,
-} from "@/shared/types/room";
-import { WordGridCell } from "../types";
+  WordGridCell,
+  WordGridRealtimeEventType,
+  type WordGridRealtimeEvent,
+} from "../types";
 import {
   generateRandomWordGrid,
   evaluateGridWord,
@@ -17,7 +16,7 @@ import { sounds } from "@/shared/lib/sound-effects";
 
 interface UseWordGridGameProps {
   myRole: PlayerRole;
-  sendEvent: (event: RealtimeEvent) => Promise<void>;
+  sendEvent: (event: WordGridRealtimeEvent) => Promise<void>;
   onShowResultDialog: (winner: GameWinner) => void;
 }
 
@@ -36,14 +35,14 @@ export function useWordGridGame({
     () => new Set(),
   );
   const [scores, setScores] = useState<
-    Record<PlayerRole.X | PlayerRole.O, number>
+    Record<PlayerRole.HOST | PlayerRole.GUEST, number>
   >({
-    [PlayerRole.X]: 0,
-    [PlayerRole.O]: 0,
+    [PlayerRole.HOST]: 0,
+    [PlayerRole.GUEST]: 0,
   });
-  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(
-    PlayerRole.X,
-  );
+  const [currentTurn, setCurrentTurn] = useState<
+    PlayerRole.HOST | PlayerRole.GUEST
+  >(PlayerRole.HOST);
   const [winner, setWinner] = useState<GameWinner | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -52,11 +51,11 @@ export function useWordGridGame({
     let countO = 0;
     grid.forEach((row) =>
       row.forEach((cell) => {
-        if (cell.owner === PlayerRole.X) countX++;
-        if (cell.owner === PlayerRole.O) countO++;
+        if (cell.owner === PlayerRole.HOST) countX++;
+        if (cell.owner === PlayerRole.GUEST) countO++;
       }),
     );
-    return { [PlayerRole.X]: countX, [PlayerRole.O]: countO };
+    return { [PlayerRole.HOST]: countX, [PlayerRole.GUEST]: countO };
   }, [grid]);
 
   const handleSelectCell = useCallback(
@@ -97,8 +96,10 @@ export function useWordGridGame({
   const submitPath = useCallback(async () => {
     if (winner || currentTurn !== myRole || selectedPath.length < 3) return;
 
-    const currentRole = myRole === PlayerRole.O ? PlayerRole.O : PlayerRole.X;
-    const nextTurn = currentRole === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+    const currentRole =
+      myRole === PlayerRole.GUEST ? PlayerRole.GUEST : PlayerRole.HOST;
+    const nextTurn =
+      currentRole === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
 
     const gridCopy = grid.map((r) => r.map((c) => ({ ...c })));
     const evaluation = evaluateGridWord(
@@ -126,7 +127,7 @@ export function useWordGridGame({
     setCurrentTurn(nextTurn);
 
     await sendEvent({
-      type: RealtimeEventType.GAME_MOVE,
+      type: WordGridRealtimeEventType.GAME_MOVE,
       payload: {
         row: selectedPath[0]?.row ?? 0,
         col: selectedPath[0]?.col ?? 0,
@@ -149,12 +150,12 @@ export function useWordGridGame({
   ]);
 
   const handleRealtimeEvent = useCallback(
-    (event: RealtimeEvent) => {
+    (event: WordGridRealtimeEvent) => {
       if (event.type === RealtimeEventType.REQUEST_ROOM_SYNC) {
         // If Host or player with moves, broadcast current board state so guest is synchronized
-        if (myRole === PlayerRole.X) {
+        if (myRole === PlayerRole.HOST) {
           sendEvent({
-            type: RealtimeEventType.RESPONSE_WORD_GRID_SYNC,
+            type: WordGridRealtimeEventType.RESPONSE_WORD_GRID_SYNC,
             payload: {
               grid,
               currentTurn,
@@ -164,7 +165,9 @@ export function useWordGridGame({
             },
           }).catch(() => {});
         }
-      } else if (event.type === RealtimeEventType.RESPONSE_WORD_GRID_SYNC) {
+      } else if (
+        event.type === WordGridRealtimeEventType.RESPONSE_WORD_GRID_SYNC
+      ) {
         const payload = event.payload;
         setGrid(payload.grid as WordGridCell[][]);
         setCurrentTurn(payload.currentTurn);
@@ -176,13 +179,13 @@ export function useWordGridGame({
         setSelectedPath([]);
         setErrorMsg(null);
         sounds.play("forbidden");
-      } else if (event.type === RealtimeEventType.GAME_MOVE) {
+      } else if (event.type === WordGridRealtimeEventType.GAME_MOVE) {
         const payload = event.payload as unknown as {
           path: Array<{ row: number; col: number }>;
           word: string;
           points: number;
-          player: PlayerRole.X | PlayerRole.O;
-          nextTurn: PlayerRole.X | PlayerRole.O;
+          player: PlayerRole.HOST | PlayerRole.GUEST;
+          nextTurn: PlayerRole.HOST | PlayerRole.GUEST;
         };
 
         setGrid((prev) => {
@@ -207,7 +210,8 @@ export function useWordGridGame({
 
   const passTurnOnTimeout = useCallback(async () => {
     if (winner || currentTurn !== myRole) return;
-    const nextTurn = myRole === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+    const nextTurn =
+      myRole === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
     setCurrentTurn(nextTurn);
     setSelectedPath([]);
     setErrorMsg(null);

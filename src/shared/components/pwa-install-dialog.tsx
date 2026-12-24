@@ -1,28 +1,28 @@
-"use client";
+'use client';
 
-import { ImageViewer } from "@/shared/components/image-viewer";
-import { Button } from "@/shared/components/ui/button";
-import { Card } from "@/shared/components/ui/card";
+import { ImageViewer } from '@/shared/components/image-viewer';
+import { Button } from '@/shared/components/ui/button';
+import { Card } from '@/shared/components/ui/card';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
+} from '@/shared/components/ui/dialog';
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/shared/components/ui/tabs";
-import { getPlatformSteps } from "@/shared/constants/pwa-install-guide";
-import { usePortal } from "@/shared/hooks/use-portal";
-import type { InstallPlatformTab } from "@/shared/hooks/use-pwa-install";
-import type { PortalProps } from "@/shared/types/portal.types";
-import { useTranslations } from "next-intl";
-import Image from "next/image";
-import { useEffect, useState } from "react";
+} from '@/shared/components/ui/tabs';
+import { getPlatformSteps } from '@/shared/constants/pwa-install-guide';
+import { usePortal } from '@/shared/hooks/use-portal';
+import type { InstallPlatformTab } from '@/shared/hooks/use-pwa-install';
+import type { PortalProps } from '@/shared/types/portal.types';
+import { useTranslations } from 'next-intl';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
 
 export interface PwaInstallDialogData {
   isIos?: boolean;
@@ -36,13 +36,13 @@ export function PwaInstallDialog({
   onDismiss,
   data,
 }: PortalProps<PwaInstallDialogData>) {
-  const t = useTranslations("profile");
+  const t = useTranslations('profile');
 
   const resolveInitialTab = (): InstallPlatformTab => {
     if (data?.recommendedPlatform) return data.recommendedPlatform;
-    if (data?.isIos) return "ios";
-    if (data?.isAndroid) return "android";
-    return "desktop";
+    if (data?.isIos) return 'ios';
+    if (data?.isAndroid) return 'android';
+    return 'desktop';
   };
 
   const [activeTab, setActiveTab] =
@@ -52,7 +52,7 @@ export function PwaInstallDialog({
   // shared backdrop dims the guide below it, and Esc / backdrop click close
   // only the viewer (PortalRenderer always dismisses the top-most portal).
   const [presentViewer, , isViewerOpen] = usePortal(ImageViewer, {
-    key: "image-viewer",
+    key: 'image-viewer',
   });
 
   useEffect(() => {
@@ -77,7 +77,7 @@ export function PwaInstallDialog({
         className="sm:w-[32rem] sm:max-w-lg overflow-y-hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
       >
         <DialogHeader className="shrink-0">
-          <DialogTitle>{t("pwaGuideTitle")}</DialogTitle>
+          <DialogTitle>{t('pwaGuideTitle')}</DialogTitle>
         </DialogHeader>
 
         <Tabs
@@ -86,12 +86,12 @@ export function PwaInstallDialog({
           className="w-full flex-1 min-h-0 flex flex-col pt-1"
         >
           <TabsList className="grid w-full grid-cols-3 rounded-xl shrink-0">
-            <TabsTrigger value="ios">{t("pwaTabIos")}</TabsTrigger>
-            <TabsTrigger value="android">{t("pwaTabAndroid")}</TabsTrigger>
-            <TabsTrigger value="desktop">{t("pwaTabDesktop")}</TabsTrigger>
+            <TabsTrigger value="ios">{t('pwaTabIos')}</TabsTrigger>
+            <TabsTrigger value="android">{t('pwaTabAndroid')}</TabsTrigger>
+            <TabsTrigger value="desktop">{t('pwaTabDesktop')}</TabsTrigger>
           </TabsList>
 
-          {(["ios", "android", "desktop"] as InstallPlatformTab[]).map(
+          {(['ios', 'android', 'desktop'] as InstallPlatformTab[]).map(
             (platform) => (
               <TabsContent
                 key={platform}
@@ -113,8 +113,10 @@ export function PwaInstallDialog({
                       </span>
                     </div>
 
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      enableRipple={false}
                       onClick={() =>
                         presentViewer({
                           images: platformSteps[platform].map((step) => ({
@@ -127,7 +129,7 @@ export function PwaInstallDialog({
                         })
                       }
                       aria-label={item.text}
-                      className="flex w-full cursor-zoom-in justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-ring"
+                      className="flex h-auto w-full cursor-zoom-in justify-center rounded-xl p-0 active:scale-100 focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       <div
                         className="relative overflow-hidden rounded-xl bg-background"
@@ -145,7 +147,7 @@ export function PwaInstallDialog({
                           className="pointer-events-none h-full w-full rounded-xl object-contain"
                         />
                       </div>
-                    </button>
+                    </Button>
                   </Card>
                 ))}
               </TabsContent>
@@ -160,7 +162,7 @@ export function PwaInstallDialog({
             onClick={() => onDismiss?.()}
             className="w-full sm:w-auto font-semibold"
           >
-            {t("pwaGotIt")}
+            {t('pwaGotIt')}
           </Button>
         </DialogFooter>
       </DialogContent>

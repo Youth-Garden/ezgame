@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/shared/components/ui/button";
 import { WordGridCell } from "../types";
 import { PlayerRole } from "@/shared/types/room";
 
@@ -29,8 +30,8 @@ export function WordGridBoard({
           row.map((cell, c) => {
             const selected = isSelected(r, c);
             const order = getSelectionIndex(r, c);
-            const isPlayerX = cell.owner === PlayerRole.X;
-            const isPlayerO = cell.owner === PlayerRole.O;
+            const isPlayerX = cell.owner === PlayerRole.HOST;
+            const isPlayerO = cell.owner === PlayerRole.GUEST;
 
             let ownerStyle =
               "bg-secondary text-foreground hover:bg-secondary/70";
@@ -45,12 +46,14 @@ export function WordGridBoard({
             }
 
             return (
-              <button
+              <Button
                 key={`${r}-${c}`}
                 type="button"
+                variant="ghost"
+                enableRipple={false}
                 disabled={disabled}
                 onClick={() => onSelectCell(r, c)}
-                className={`relative flex items-center justify-center rounded-xl text-lg sm:text-2xl font-bold uppercase transition-all duration-100 border-none shadow-none ${ownerStyle}`}
+                className={`relative h-full w-full p-0 rounded-xl text-lg sm:text-2xl font-bold uppercase transition-all duration-100 shadow-none active:scale-100 focus-visible:ring-0 disabled:opacity-100 ${ownerStyle}`}
               >
                 {cell.letter}
                 {selected && (
@@ -58,7 +61,7 @@ export function WordGridBoard({
                     {order + 1}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           }),
         )}

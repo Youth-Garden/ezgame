@@ -9,14 +9,19 @@ import { usePortal } from "@/shared/components/portal";
 import {
   ChessPieceColor,
   ChessPieceType,
+  ChessRealtimeEventType,
   type ChessMovePayload,
+  type ChessRealtimeEvent,
 } from "../types";
 import {
   PawnPromotionDialog,
   type PawnPromotionDialogData,
 } from "../components/pawn-promotion-dialog";
 
-export type UseChessGameProps = UseGameEngineParams<GameWinner>;
+export type UseChessGameProps = UseGameEngineParams<
+  GameWinner,
+  ChessRealtimeEvent
+>;
 
 export function useChessGame({
   myRole,
@@ -28,9 +33,9 @@ export function useChessGame({
   const [, setTick] = useState(0);
   const rerender = useCallback(() => setTick((t) => t + 1), []);
 
-  const [currentTurn, setCurrentTurn] = useState<PlayerRole.X | PlayerRole.O>(
-    PlayerRole.X,
-  );
+  const [currentTurn, setCurrentTurn] = useState<
+    PlayerRole.HOST | PlayerRole.GUEST
+  >(PlayerRole.HOST);
   const [winner, setWinner] = useState<GameWinner | null>(null);
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(
@@ -44,7 +49,7 @@ export function useChessGame({
 
   // My chess color: X is White (first to move), O is Black
   const myColor =
-    myRole === PlayerRole.X ? ChessPieceColor.WHITE : ChessPieceColor.BLACK;
+    myRole === PlayerRole.HOST ? ChessPieceColor.WHITE : ChessPieceColor.BLACK;
   const isMyTurn = currentTurn === myRole && !winner;
 
   // Board representation from chess.js
@@ -123,9 +128,10 @@ export function useChessGame({
   const checkGameOver = useCallback(() => {
     if (chess.isCheckmate()) {
       // The side whose turn it is has been checkmated
-      const losingRole = chess.turn() === "w" ? PlayerRole.X : PlayerRole.O;
+      const losingRole =
+        chess.turn() === "w" ? PlayerRole.HOST : PlayerRole.GUEST;
       const winningRole =
-        losingRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        losingRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       setWinner(winningRole);
       onShowResultDialog(winningRole);
       sounds.playWinFanfare();
@@ -168,20 +174,21 @@ export function useChessGame({
           sounds.playMove();
         }
 
-        const nextTurn = chess.turn() === "w" ? PlayerRole.X : PlayerRole.O;
+        const nextTurn =
+          chess.turn() === "w" ? PlayerRole.HOST : PlayerRole.GUEST;
         setCurrentTurn(nextTurn);
         rerender();
 
         // Broadcast if local move
         if (isLocal) {
           await sendEvent({
-            type: RealtimeEventType.CHESS_MOVE,
+            type: ChessRealtimeEventType.CHESS_MOVE,
             payload: {
               from: movePayload.from,
               to: movePayload.to,
               promotion: movePayload.promotion,
               fen: chess.fen(),
-              player: myRole as PlayerRole.X | PlayerRole.O,
+              player: myRole as PlayerRole.HOST | PlayerRole.GUEST,
               timestamp: Date.now(),
             },
           });
@@ -282,7 +289,7 @@ export function useChessGame({
     async (timedOutPlayer: PlayerRole) => {
       if (winner) return;
       const nextTurn =
-        timedOutPlayer === PlayerRole.X ? PlayerRole.O : PlayerRole.X;
+        timedOutPlayer === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
       setCurrentTurn(nextTurn);
       sounds.playTimerWarning();
 
@@ -302,7 +309,7 @@ export function useChessGame({
 
   // Reset game for rematch
   const resetGame = useCallback(
-    (startingPlayer: PlayerRole.X | PlayerRole.O = PlayerRole.X) => {
+    (startingPlayer: PlayerRole.HOST | PlayerRole.GUEST = PlayerRole.HOST) => {
       chess.reset();
       setWinner(null);
       setCurrentTurn(startingPlayer);

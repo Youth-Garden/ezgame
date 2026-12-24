@@ -36,9 +36,9 @@ export function useMatchVsTrigger({
       hasShownVsModalRef.current = true;
 
       const playerXProfile =
-        myRole === PlayerRole.X ? myProfile : opponentProfile;
+        myRole === PlayerRole.HOST ? myProfile : opponentProfile;
       const playerOProfile =
-        myRole === PlayerRole.O ? myProfile : opponentProfile;
+        myRole === PlayerRole.GUEST ? myProfile : opponentProfile;
 
       presentVsDialog({
         playerXName: playerXProfile?.name || "Player 1",

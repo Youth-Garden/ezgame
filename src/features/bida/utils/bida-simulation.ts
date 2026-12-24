@@ -9,6 +9,7 @@ import {
 } from "./bida-physics";
 import { BidaBall, BidaBallType } from "../types";
 import { createTableCushions } from "./bida-cushions";
+import { createPoolSimulation } from "./bida-engine";
 
 export interface SimulationStepResult {
   pocketedIds: number[];
@@ -339,6 +340,50 @@ export function createMatterPoolSimulation(
     applyShot,
     syncBallPositions,
     destroy,
+  };
+}
+
+/**
+ * Engine switch with instant rollback: flip BIDA_ENGINE_KIND to "matter" to
+ * return to the legacy matter-js simulation (kept intact above).
+ */
+export type BidaEngineKind = "custom" | "matter";
+
+export const BIDA_ENGINE_KIND: BidaEngineKind = "custom";
+
+/** Common simulation surface used by use-bida-game, whichever engine runs. */
+export interface BidaSimulation {
+  step: () => SimulationStepResult;
+  applyShot: (
+    cueAngle: number,
+    power: number,
+    englishX?: number,
+    englishY?: number,
+  ) => void;
+  syncBallPositions: (balls: BidaBall[]) => void;
+  /** Teleport a ball (ball-in-hand / pre-shot placement), zeroing its motion. */
+  placeBall: (ballId: number, x: number, y: number) => void;
+  destroy: () => void;
+}
+
+export function createBidaSimulation(initialBalls: BidaBall[]): BidaSimulation {
+  if (BIDA_ENGINE_KIND === "custom") {
+    return createPoolSimulation(initialBalls);
+  }
+  const sim = createMatterPoolSimulation(initialBalls);
+  return {
+    step: sim.step,
+    applyShot: sim.applyShot,
+    syncBallPositions: sim.syncBallPositions,
+    destroy: sim.destroy,
+    placeBall: (ballId, x, y) => {
+      const body = sim.ballsMap.get(ballId);
+      if (body) {
+        Matter.Body.setPosition(body, { x, y });
+        Matter.Body.setVelocity(body, { x: 0, y: 0 });
+        Matter.Body.setAngularVelocity(body, 0);
+      }
+    },
   };
 }
 

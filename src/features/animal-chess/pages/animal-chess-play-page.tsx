@@ -9,7 +9,6 @@ import {
   GameWinner,
   PlayerRole,
   RealtimeEventType,
-  type RealtimeEvent,
 } from "@/shared/types/room";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
@@ -17,7 +16,11 @@ import { DEFAULT_ANIMAL_CHESS_CONFIG } from "../config/animal-chess-config";
 import { useAnimalChessGame } from "../hooks/use-animal-chess-game";
 import { AnimalChessBoard } from "../components/animal-chess-board";
 import { AnimalChessScoreboard } from "../components/animal-chess-scoreboard";
-import type { AnimalBoardState } from "../types";
+import {
+  AnimalChessRealtimeEventType,
+  type AnimalBoardState,
+  type AnimalChessRealtimeEvent,
+} from "../types";
 
 export function AnimalChessPlayPage() {
   const t = useTranslations("game");
@@ -42,14 +45,15 @@ export function AnimalChessPlayPage() {
     gameTitle: tGames("animalChess.title"),
     gameType: GameType.ANIMAL_CHESS,
     defaultRoomCode: DEFAULT_ANIMAL_CHESS_CONFIG.defaultRoomCode,
-    onEventReceived: (event: RealtimeEvent) => handleRealtimeEvent(event),
+    onEventReceived: (event: AnimalChessRealtimeEvent) =>
+      handleRealtimeEvent(event),
     onResetGame: () => {
-      resetGame(PlayerRole.X);
+      resetGame(PlayerRole.HOST);
       resetTimer();
     },
     onSurrenderConfirmed: async () => {
       const gameWinner: GameWinner =
-        myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+        myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
       setGameWinner(gameWinner);
       showResultDialog(gameWinner);
       await sendEvent({
@@ -94,7 +98,7 @@ export function AnimalChessPlayPage() {
     onTimeOut: async () => {
       if (DEFAULT_ANIMAL_CHESS_CONFIG.timeoutDefeat && currentTurn === myRole) {
         const gameWinner: GameWinner =
-          myRole === PlayerRole.X ? GameWinner.O : GameWinner.X;
+          myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
         setGameWinner(gameWinner);
         showResultDialog(gameWinner);
         await sendEvent({
@@ -113,9 +117,9 @@ export function AnimalChessPlayPage() {
 
   // Handle incoming realtime network events
   const handleRealtimeEvent = useCallback(
-    (event: RealtimeEvent) => {
+    (event: AnimalChessRealtimeEvent) => {
       switch (event.type) {
-        case RealtimeEventType.ANIMAL_CHESS_MOVE: {
+        case AnimalChessRealtimeEventType.ANIMAL_CHESS_MOVE: {
           executeMove(
             { row: event.payload.fromRow, col: event.payload.fromCol },
             { row: event.payload.toRow, col: event.payload.toCol },
@@ -129,7 +133,7 @@ export function AnimalChessPlayPage() {
           if (event.payload.from !== myRole) {
             const current = latestStateRef.current;
             sendEvent({
-              type: RealtimeEventType.RESPONSE_ANIMAL_CHESS_SYNC,
+              type: AnimalChessRealtimeEventType.RESPONSE_ANIMAL_CHESS_SYNC,
               payload: {
                 board: current.board.map((row) =>
                   row.map((cell) =>
@@ -154,7 +158,7 @@ export function AnimalChessPlayPage() {
           break;
         }
 
-        case RealtimeEventType.RESPONSE_ANIMAL_CHESS_SYNC: {
+        case AnimalChessRealtimeEventType.RESPONSE_ANIMAL_CHESS_SYNC: {
           if (event.payload.board) {
             setBoard(event.payload.board as unknown as AnimalBoardState);
             if (event.payload.winner) setGameWinner(event.payload.winner);
@@ -165,7 +169,9 @@ export function AnimalChessPlayPage() {
 
         case RealtimeEventType.PLAYER_SURRENDER: {
           const gameWinner =
-            event.payload.player === PlayerRole.X ? GameWinner.O : GameWinner.X;
+            event.payload.player === PlayerRole.HOST
+              ? GameWinner.GUEST
+              : GameWinner.HOST;
           setGameWinner(gameWinner);
           showResultDialog(gameWinner);
           break;

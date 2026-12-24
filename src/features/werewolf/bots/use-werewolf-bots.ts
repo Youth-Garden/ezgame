@@ -27,7 +27,7 @@ export interface UseWerewolfBotsOptions {
   isHost: boolean;
   /** Current roster size (humans + bots already present). */
   playerCount: number;
-  /** Slots to fill (room config playerCount, default 8). */
+  /** Slots to fill (fixed room size: always 16). */
   targetPlayerCount: number;
   /** Display names already in the room, for distinct bot names. */
   rosterNames: string[];
