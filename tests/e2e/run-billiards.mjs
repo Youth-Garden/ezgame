@@ -14,6 +14,7 @@ const GROUPS = {
     { width: 1366, height: 768, isRotated: true, checks: ["mouse"] },
   ],
   pair: [],
+  refresh: [{ width: 1366, height: 768, checks: ["refresh"] }],
   phone: [
     { width: 844, height: 390, checks: ["mouse", "touch"] },
     { width: 390, height: 844, isRotated: true, checks: ["mouse", "touch"] },

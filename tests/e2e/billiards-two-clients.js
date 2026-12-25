@@ -30,6 +30,35 @@ const isOneTurn = ({ hostTurn, guestTurn }) => hostTurn !== guestTurn;
 const click = (tab, name) =>
   tab.getByRole("button", { name }).last().click({ timeout: 6000 });
 
+/*
+ * Only one tab is on screen and browsers give hidden tabs no animation frames,
+ * so a worker drives them. Two players on two devices both have a visible page.
+ */
+const keepAnimating = (tab) =>
+  tab.evaluate(() => {
+    const FIRST_ID = 1e9;
+    const nativeCancel = window.cancelAnimationFrame.bind(window);
+    const pending = new Map();
+    let nextId = FIRST_ID;
+    window.requestAnimationFrame = (callback) => {
+      nextId += 1;
+      pending.set(nextId, callback);
+      return nextId;
+    };
+    window.cancelAnimationFrame = (id) => {
+      if (id > FIRST_ID) pending.delete(id);
+      else nativeCancel(id);
+    };
+    const source = "setInterval(() => postMessage(0), 1000 / 60)";
+    const clock = new Worker(URL.createObjectURL(new Blob([source])));
+    clock.onmessage = () => {
+      const callbacks = [...pending.values()];
+      pending.clear();
+      callbacks.forEach((callback) => callback(performance.now()));
+    };
+    return document.visibilityState;
+  });
+
 /** A soft shot away from the rack: it always settles as a foul. */
 async function shoot(tab) {
   const box = await tab.evaluate(() => {
@@ -61,6 +90,7 @@ try {
     await tab.goto(`${CHECK.baseUrl}/play/bida/${room}?role=${role}`, {
       waitUntil: "domcontentloaded",
     });
+    await keepAnimating(tab);
   }
   let state = await waitForTurns(({ hostTurn }) => hostTurn, 15_000);
   await sleep(2500);
@@ -72,6 +102,13 @@ try {
   );
 
   await shoot(host);
+  await sleep(300);
+  state = await turns();
+  report(
+    "nobody can shoot while the balls roll",
+    !state.hostTurn && !state.guestTurn,
+    state.text,
+  );
   state = await waitForTurns(({ guestTurn }) => guestTurn, 9000);
   report(
     "a shot passes the turn on both pages",
@@ -80,6 +117,7 @@ try {
   );
 
   await guest.reload({ waitUntil: "domcontentloaded" });
+  await keepAnimating(guest);
   await sleep(4500);
   state = await turns();
   report(

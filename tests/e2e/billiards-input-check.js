@@ -129,13 +129,19 @@ async function start({ width, height }, isRotated) {
   const started = await waitForEvent("GAME_START", 1, 15_000);
   if (!started) throw new Error("The match did not start");
   await sleep(400);
-  const box = await canvasBox();
-  if (isRotated && box.height < box.width) {
+  /* Aside repaints an unfocused tab only when asked, so sizes can be stale. */
+  const isUpright = async () => {
+    await tab.screenshot({ type: "jpeg", quality: 20 });
+    await sleep(400);
+    const box = await canvasBox();
+    return box.height > box.width;
+  };
+  if (isRotated && !(await isUpright())) {
     await tab
-      .getByRole("button", { name: /vertical/i })
+      .getByRole("button", { name: /vertical view/i })
       .first()
       .click();
-    await sleep(500);
+    if (!(await isUpright())) throw new Error("The table did not turn");
   }
 }
 
@@ -265,58 +271,76 @@ async function checkLastBall() {
   );
 }
 
-/** Replaces the display clock, so one machine can stand in for any screen. */
+/*
+ * Replaces the display by a virtual one: every frame is exactly 1/rate seconds
+ * long, however slow this machine is. Outgoing messages are stamped with it.
+ */
 const setRefreshRate = (hertz) =>
   tab.evaluate((rate) => {
-    window.nativeFrame ??= window.requestAnimationFrame.bind(window);
-    if (!rate) {
-      window.requestAnimationFrame = window.nativeFrame;
-      return;
+    const FIRST_ID = 1e9;
+    if (!window.display) {
+      const nativeCancel = window.cancelAnimationFrame.bind(window);
+      const channel = new MessageChannel();
+      const pending = new Map();
+      const display = { interval: 0, now: performance.now(), stamps: {} };
+      let nextId = FIRST_ID;
+      channel.port1.onmessage = () => {
+        display.now += display.interval;
+        const callbacks = [...pending.values()];
+        pending.clear();
+        callbacks.forEach((callback) => callback(display.now));
+      };
+      window.requestAnimationFrame = (callback) => {
+        if (pending.size === 0) channel.port2.postMessage(0);
+        nextId += 1;
+        pending.set(nextId, callback);
+        return nextId;
+      };
+      window.cancelAnimationFrame = (id) => {
+        if (id > FIRST_ID) pending.delete(id);
+        else nativeCancel(id);
+      };
+      const nativeSend = WebSocket.prototype.send;
+      WebSocket.prototype.send = function send(data) {
+        const text =
+          typeof data === "string" ? data : new TextDecoder().decode(data);
+        for (const type of ["BIDA_SHOT", "BIDA_STATE_SYNC"]) {
+          if (text.includes(type)) display.stamps[type] = display.now;
+        }
+        return nativeSend.call(this, data);
+      };
+      window.display = display;
     }
-    let due = performance.now();
-    window.requestAnimationFrame = (callback) => {
-      due = Math.max(due + 1000 / rate, performance.now());
-      return setTimeout(
-        () => callback(performance.now()),
-        due - performance.now(),
-      );
-    };
+    window.display.interval = 1000 / rate;
+    window.display.stamps = {};
   }, hertz);
 
 async function checkRefreshRates() {
   const timings = [];
-  let reference = null;
-  let isSamePlace = true;
-  for (const hertz of [30, 60, 120, 144]) {
+  const seconds = [];
+  const places = new Set();
+  for (const hertz of [120, 30, 144, 60]) {
     await setTable({ 0: CUE, ...FAR });
     await setRefreshRate(hertz);
     const syncs = (await events("BIDA_STATE_SYNC")).length;
-    const shots = (await events("BIDA_SHOT")).length;
     await mouseShot([300, 400], CUE, 130);
-    const shot = await waitForEvent("BIDA_SHOT", shots + 1, 1500);
-    const settled = await waitForEvent("BIDA_STATE_SYNC", syncs + 1, 12_000);
-    if (!shot || !settled) {
+    const settled = await waitForEvent("BIDA_STATE_SYNC", syncs + 1, 20_000);
+    if (!settled) {
       timings.push(`${hertz} Hz: did not settle`);
-      isSamePlace = false;
+      seconds.push(NaN);
       continue;
     }
-    const seconds = (settled.at - shot.at) / 1000;
+    const stamps = await tab.evaluate(() => window.display.stamps);
+    seconds.push((stamps.BIDA_STATE_SYNC - stamps.BIDA_SHOT) / 1000);
     const cue = settled.payload.balls.find((ball) => ball.id === 0);
-    const place = `${cue.x.toFixed(3)},${cue.y.toFixed(3)}`;
-    reference ??= { seconds, place };
-    isSamePlace &&= place === reference.place;
+    places.add(`${cue.x.toFixed(3)},${cue.y.toFixed(3)}`);
     timings.push(
-      `${hertz} Hz: ${seconds.toFixed(2)} s, power ${shot.payload.power.toFixed(0)}, cue ${place}`,
+      `${hertz} Hz: ${seconds.at(-1).toFixed(2)} s, cue ${[...places].at(-1)}`,
     );
   }
-  await setRefreshRate(null);
-  const seconds = timings.map((text) =>
-    Number(text.match(/: ([\d.]+) s/)?.[1]),
-  );
-  const spread = Math.max(...seconds) / Math.min(...seconds);
   report(
     "refresh rate: same duration and result",
-    spread < 1.15 && isSamePlace,
+    Math.max(...seconds) - Math.min(...seconds) < 0.1 && places.size === 1,
     timings.join("; "),
   );
 }
