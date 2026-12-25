@@ -1,6 +1,8 @@
 # EzGame Backlog
 
-Updated: 2026-12-24. Owner of this file: lead BA. Work happens in `D:/learn/ezgame-team`, branch `ezgame-hoan-thien`, baseline `98d959e`. Defect IDs refer to `inventory.md`.
+Updated: 2026-12-25. Owner of this file: lead BA. Work happens in `D:/learn/ezgame-team`, branch `ezgame-hoan-thien`, baseline `98d959e`. Defect IDs refer to `inventory.md`.
+
+**Team handover (2026-12-25):** Switched all active roles (BA, FE, GAME, QA) to Antigravity (`--agent antigravity`); old Claude sessions retired. All active team branches have clean working trees with work committed locally (not pushed).
 
 ## 1. Definition of done
 
@@ -30,13 +32,13 @@ Spec for FND-03, FND-02 and FND-05: `foundation/spec.md`.
 
 | Status | Items |
 |---|---|
-| Code done, waiting for QA. **Not done yet** | BIDA-00 and BIDA-01 (GAME). BIDA-00 still lacks, on its final commit: full tests, type check, lint, production build, Aside at 844x390, 390x844 and 1366x768, and a two-client rematch. BIDA-01 has 97 focused tests passing; full tests, project type check, lint and build are not run. Players do not get the BIDA-01 rules until BIDA-04 |
-| Done | QA-01: baseline at `98ee151` in the QA branch. It covers commands, all pages and the responsive matrix without a match running |
-| In progress | BIDA-02 (GAME); FND-03 (FE, branch `ez-fe`) |
+| Done / QA verified | **QA-01 & QA branch** (`Kaitou/ez-qa`, HEAD `348212c`): clean working tree; QA-01 baseline (`98ee151`), BIDA-00 verification and E2E refinements (`2a81e4d`), and touch emulation and play-page shell E2E check (`348212c`) committed. **BIDA-00** (`Kaitou/ez-game-bida`, `2a7f762`): QA verified (pass; defects Q-12 and Q-13 logged in `billiards/qa-report.md` on `Kaitou/ez-qa`, B-05/B-06 refresh placeholders remaining) |
+| Code done, waiting for QA | **FND-03** (`Kaitou/ez-fe`, `e4d2228`): done, awaiting QA (play-page shell checks). **BIDA-01** (`ez-game-bida-01`, `f734147`) and **BIDA-02** (`ez-game-bida-02`, `5d7c745`): done, awaiting QA. **BIDA-04a** (`ez-game-bida-04a`, HEAD `5c1cefb`): clean working tree; implementation, legacy rule cleanup, docs, and lint fixes committed (244 bida unit tests passing); remaining: final build/typecheck and QA verification before BIDA-04b |
+| In progress | **FND-02** (`ez-fe-fnd02`, HEAD `42bb560`): WIP committed cleanly (`src/shared/lib/realtime/` transport layer with 37/37 unit tests passing, `PlayerPresence` seat fields, lazy Supabase init); remaining: fix TS2322 in `local-room-channel.ts:67`, channel transport tests, wire `use-room-realtime.ts`, UI/store/i18n/docs, Werewolf hooks/bots |
 | **Not played by anyone yet** | Caro, Chess, Xiangqi, Animal Chess, Werewolf, Word Duel, Word Grid, Vocab Blitz. A match needs a second client, so this waits for FND-02. Until then no result about play, rotation during a match, or the playing screens of Werewolf and Vocab Blitz exists |
-| Tools ready to reuse | FND-01: QA already has a self-play runner and a local realtime server under `tests/`. FND-04: the responsive script has run on all pages; the FPS probe is still to do |
+| Tools ready to reuse | FND-01: QA already has a self-play runner and a local realtime server under `tests/`. FND-04: the responsive script has run on all pages (touch emulation and play-page shell E2E check committed at `348212c`); the FPS probe is still to do |
 | Written, cases not run | QA-02: 159 cases for AC-01 to AC-92 |
-| Spec ready, waiting for the item before it | FND-02 and FND-06 (after FND-03), FND-05 (after FND-02), BIDA-06 (after BIDA-02), BIDA-05 (after BIDA-04a) |
+| Spec ready, waiting for the item before it | FND-06 (ready after FND-03), FND-05 (after FND-02), BIDA-06 (ready after BIDA-02), BIDA-05 (after BIDA-04a QA) |
 | Todo | Everything else |
 
 | ID | Work | Role | Depends on | Parallel with |
@@ -74,8 +76,8 @@ Source: `qa-baseline.md` in the QA branch. In the order to fix. Rows for differe
 |---|---|---|---|---|---|
 | 1 | Q-03 | Major | `bida-rules.test.ts` uses fields that do not exist. Use real ball and report types | GAME | Done in BIDA-01 (`0dfcaa8`), waiting for QA |
 | 2 | Q-01 | Major | Caro board has no visible grid and is not square. Seen in both themes | FE, UI | Fixed in `db20bb1` (FND-03 branch), waiting for QA |
-| 3 | Q-08 | Major | Scoreboard cut off on short screens, 28 to 97 px at 1366x768 and 94 px on landscape phones | FE, UI | FND-03, in progress. Fully covered by FND-AC-01 to 06 and 12. Billiards: AC-66 and AC-67 in BIDA-03 and BIDA-07 |
-| 4 | Q-09 | Major on touch | Controls below 44 px. With a mouse, small controls are intended (FND-AC-08) and not a defect | FE, UI | FND-03, in progress. Game pages: FND-AC-07. Lobby, about, not-found, header and tabs: new FND-AC-69. Caro cells: exempt, see CARO-01 and D-31. Billiards buttons: AC-68 |
+| 3 | Q-08 | Major | Scoreboard cut off on short screens, 28 to 97 px at 1366x768 and 94 px on landscape phones | FE, UI | Done in FND-03 (`Kaitou/ez-fe`, `e4d2228`), waiting for QA. Fully covered by FND-AC-01 to 06 and 12. Billiards: AC-66 and AC-67 in BIDA-03 and BIDA-07 |
+| 4 | Q-09 | Major on touch | Controls below 44 px. With a mouse, small controls are intended (FND-AC-08) and not a defect | FE, UI | Done in FND-03 (`Kaitou/ez-fe`, `e4d2228`), waiting for QA. Game pages: FND-AC-07. Lobby, about, not-found, header and tabs: new FND-AC-69. Caro cells: exempt, see CARO-01 and D-31. Billiards buttons: AC-68 |
 | 5 | Q-07 | Major | Game cards cannot be reached or opened by keyboard | FE | FND-06, first. New FND-AC-63 |
 | 6 | Q-11 | Major | Dialogs and sheets have no dialog role or name; focus does not move into them | FE | FND-06. New FND-AC-66 to 68 |
 | 7 | Q-10 | Minor now, major once BIDA-05 needs links | A link to a dialog opens only the lobby | FE | FND-06. New FND-AC-64 and 65. Needed by AC-84 |
@@ -161,10 +163,10 @@ Names come from `.env.example`. The team copy has no `.env.local`.
 
 Solo, shared-device, rules, simulation and responsive work need no variable.
 
-## 9. First assignments
+## 9. Current assignments (post-handover, 2026-12-25)
 
-1. **QA: check BIDA-00 and BIDA-01**, then FND-03 when FE hands it over. Results are measured against the finished QA-01 baseline.
-2. **GAME: BIDA-02** (in progress), then FND-01 with Q-04 and Q-05, then BIDA-06. FE stays out of `src/features/bida/` until BIDA-00 to BIDA-02 are merged.
-3. **FE with UI: FND-03** (in progress), then FND-02, FND-06 and FND-05, following `foundation/spec.md`. They touch `src/shared/`, the lobby and the other game pages, but not `src/features/bida/`.
+1. **QA (`Kaitou/ez-qa`, HEAD `348212c`)**: BIDA-00 verified (`2a7f762`); run play-page shell checks on FND-03 (`Kaitou/ez-fe`, `e4d2228`), then verify BIDA-01 (`ez-game-bida-01`, `f734147`), BIDA-02 (`ez-game-bida-02`, `5d7c745`), and BIDA-04a (`ez-game-bida-04a`, `5c1cefb`).
+2. **FE (`ez-fe-fnd02`, HEAD `42bb560`)**: Finish FND-02 (fix TS2322 in `local-room-channel.ts:67`, channel transport tests, wire `use-room-realtime.ts`, UI/store/i18n/docs, Werewolf hooks/bots), then proceed to FND-06 and FND-05.
+3. **GAME (`ez-game-bida-04a`, HEAD `5c1cefb`)**: Complete final build/typecheck for BIDA-04a before QA verification, then proceed to FND-01 (with Q-04 and Q-05), BIDA-06, and BIDA-04b (once FND-05 is ready).
 
 These run in parallel without editing the same files. GAME owns `package.json` in this round.
