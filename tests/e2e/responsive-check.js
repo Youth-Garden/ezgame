@@ -120,6 +120,7 @@ function measureLayout() {
 
   return {
     viewport: { width: window.innerWidth, height: window.innerHeight },
+    isCoarse: matchMedia("(pointer: coarse)").matches,
     overflowX: Math.max(0, root.scrollWidth - root.clientWidth),
     scrollY: Math.max(0, root.scrollHeight - window.innerHeight),
     board,
@@ -135,7 +136,7 @@ function measureLayout() {
     smallControls: small.length,
     smallest: small
       .sort((first, second) => smallestSide(first) - smallestSide(second))
-      .slice(0, 3)
+      .slice(0, 8)
       .map((element) => {
         const box = toBox(element);
         return `${describe(element)} ${Math.round(box.width)}x${Math.round(box.height)}`;
@@ -208,6 +209,13 @@ async function load(target) {
 
 const results = [];
 const tab = await openTab("about:blank");
+if (CHECK.isTouch) {
+  const devtools = await tab.newCDPSession();
+  await devtools.send("Emulation.setTouchEmulationEnabled", {
+    enabled: true,
+    maxTouchPoints: 5,
+  });
+}
 let currentPage = null;
 const record = (kind, text) => {
   const entry = `${kind}: ${String(text).replace(/\s+/g, " ").slice(0, 300)}`;

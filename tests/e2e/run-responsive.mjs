@@ -65,6 +65,7 @@ const check = {
   baseUrl: option("base", "http://localhost:3110"),
   pages: GROUPS[groupName],
   sizes: SIZES,
+  isTouch: flags.includes("--touch"),
   settleMs: Number(option("settle", "1500")),
 };
 
