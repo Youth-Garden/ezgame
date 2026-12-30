@@ -36,6 +36,8 @@ interface UseGameRoomParams<TEvent extends RealtimeEventLike = RealtimeEvent> {
   onResetGame?: () => void;
   onEventReceived?: (event: TEvent) => void;
   onSurrenderConfirmed?: () => Promise<void> | void;
+  /** Called when the match is awarded because the opponent stayed offline. */
+  onOpponentLeft?: (winner: GameWinner) => void;
 }
 
 export function useGameRoom<TEvent extends RealtimeEventLike = RealtimeEvent>({
@@ -45,6 +47,7 @@ export function useGameRoom<TEvent extends RealtimeEventLike = RealtimeEvent>({
   onResetGame,
   onEventReceived,
   onSurrenderConfirmed,
+  onOpponentLeft,
 }: UseGameRoomParams<TEvent>) {
   const routeParams = useParams();
   const searchParams = useSearchParams();
@@ -249,6 +252,7 @@ export function useGameRoom<TEvent extends RealtimeEventLike = RealtimeEvent>({
     isGameOverRef,
     myRole,
     onOpponentDisconnected: (winRole) => {
+      onOpponentLeft?.(winRole);
       showResultDialog(
         winRole,
         false,

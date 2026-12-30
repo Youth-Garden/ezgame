@@ -9,7 +9,7 @@ import {
   type PlayerProfile,
 } from '@/shared/types';
 import { useTranslations } from 'next-intl';
-import { BidaBall, BidaBallType } from '../types';
+import { BidaBall, BidaBallType, BidaFoulCode } from '../types';
 import { BidaBallItem } from './bida-ball-item';
 
 interface BidaScoreboardProps {
@@ -17,7 +17,7 @@ interface BidaScoreboardProps {
   myRole: PlayerRole;
   winner?: GameWinner | null;
   balls: BidaBall[];
-  lastFoul?: string | null;
+  lastFoul?: BidaFoulCode | null;
   assignedGroups?: {
     [PlayerRole.HOST]: BidaBallType | null;
     [PlayerRole.GUEST]: BidaBallType | null;
@@ -160,11 +160,11 @@ export function BidaScoreboard({
           !isGameFinished && isGameStarted ? (
             isEightBallPocketed ? (
               <span className="text-[10px] font-bold text-rose-500 uppercase">
-                🎱 8-Ball Pocketed
+                {t('eightBallPocketed')}
               </span>
             ) : lastFoul ? (
               <span className="text-[10px] text-rose-500 dark:text-rose-400 font-bold tracking-tight text-center animate-in fade-in duration-150">
-                ⚠️ {lastFoul}
+                {t(`bidaFoul.${lastFoul}`)}
               </span>
             ) : null
           ) : null

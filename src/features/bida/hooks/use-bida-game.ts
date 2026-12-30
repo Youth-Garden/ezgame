@@ -4,6 +4,7 @@ import { sounds } from "@/shared/lib/sound-effects";
 import {
   BidaBall,
   BidaBallType,
+  BidaFoulCode,
   BidaTurnState,
   BidaRealtimeEventType,
   type BidaRealtimeEvent,
@@ -14,6 +15,14 @@ import {
   type BidaSimulation,
   type SimulationStepResult,
 } from "../utils/bida-simulation";
+import { createShotRunner, stopAllBalls } from "../utils/bida-shot-runner";
+import {
+  buildSyncPayload,
+  getPhaseAfterShot,
+  getRematchBreaker,
+  isRepeatedRematch,
+  type SeatRole,
+} from "../utils/bida-match";
 import { evaluate8BallShot } from "../utils/bida-rules";
 import { FALL_PHASE_1_MS } from "../utils/bida-2d-render";
 
@@ -37,12 +46,17 @@ export function useBidaGame({
   const [turnState, setTurnState] = useState<BidaTurnState>(
     BidaTurnState.AIMING,
   );
-  const [lastFoul, setLastFoul] = useState<string | null>(null);
+  const [lastFoul, setLastFoul] = useState<BidaFoulCode | null>(null);
   const [isBreakShot, setIsBreakShot] = useState(true);
+  const [winner, setWinner] = useState<GameWinner | null>(null);
   const [assignedGroups, setAssignedGroups] = useState<{
     [PlayerRole.HOST]: BidaBallType | null;
     [PlayerRole.GUEST]: BidaBallType | null;
   }>({ [PlayerRole.HOST]: null, [PlayerRole.GUEST]: null });
+
+  // Read by the rematch handler, which may be called from an older render.
+  const breakerRef = useRef<SeatRole>(PlayerRole.HOST);
+  const [breaker, setBreaker] = useState<SeatRole>(PlayerRole.HOST);
 
   const animFrameRef = useRef<number | null>(null);
   const simulationRef = useRef<BidaSimulation | null>(null);
@@ -78,6 +92,18 @@ export function useBidaGame({
     isBreakShot,
   };
 
+  // Events and double releases can arrive before React renders, so the phase
+  // is readable at once through stateRef.
+  const setPhase = useCallback((nextPhase: BidaTurnState) => {
+    stateRef.current.turnState = nextPhase;
+    setTurnState(nextPhase);
+  }, []);
+
+  // A surrender or a player leaving ends the match outside the rules; a state
+  // sync still on its way must not reopen it.
+  const isForfeitedRef = useRef(false);
+  const isFreshRackRef = useRef(false);
+
   // Keep stateRef.current.myRole up to date whenever myRole changes
   useEffect(() => {
     stateRef.current.myRole = myRole;
@@ -88,8 +114,12 @@ export function useBidaGame({
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       const newRack = createInitialRack();
       setBalls(newRack);
+      breakerRef.current = startingRole;
+      setBreaker(startingRole);
+      isForfeitedRef.current = false;
+      setWinner(null);
       setCurrentTurn(startingRole);
-      setTurnState(BidaTurnState.AIMING);
+      setPhase(BidaTurnState.AIMING);
       setLastFoul(null);
       setIsBreakShot(true);
       setAssignedGroups({ [PlayerRole.HOST]: null, [PlayerRole.GUEST]: null });
@@ -99,7 +129,29 @@ export function useBidaGame({
       syncLiveSnapshot(newRack);
       sounds.playRematchSound();
     },
-    [onDismissResultDialog],
+    [onDismissResultDialog, setPhase, syncLiveSnapshot],
+  );
+
+  const startRematch = useCallback(() => {
+    const isRepeated = isRepeatedRematch({
+      isFreshRack: isFreshRackRef.current,
+      turnState: stateRef.current.turnState,
+    });
+    if (isRepeated) return;
+    resetGame(getRematchBreaker(breakerRef.current));
+    isFreshRackRef.current = true;
+  }, [resetGame]);
+
+  /** Ends the match outside the rules: surrender or opponent gone. */
+  const forfeitMatch = useCallback(
+    (forfeitWinner: GameWinner) => {
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = null;
+      isForfeitedRef.current = true;
+      setWinner(forfeitWinner);
+      setPhase(BidaTurnState.GAME_OVER);
+    },
+    [setPhase],
   );
 
   useEffect(() => {
@@ -119,19 +171,13 @@ export function useBidaGame({
       ) => void,
     ) => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-      const allPocketedThisTurn: number[] = [];
-      const startTime = Date.now();
+      const simulation = simulationRef.current;
+      if (!simulation) return;
+      const runner = createShotRunner(simulation, liveBallsRef.current);
 
-      const tick = () => {
-        const sim = simulationRef.current;
-        if (!sim) return;
-
-        // Keep the previous step's snapshot so the renderer can
-        // interpolate between the two most recent physics steps.
-        prevBallsRef.current = liveBallsRef.current;
-        const result = sim.step();
-        if (result.pocketedIds.length > 0) {
-          allPocketedThisTurn.push(...result.pocketedIds);
+      const tick = (frameTime: number) => {
+        const frame = runner.advance(frameTime);
+        if (frame.pocketedIds.length > 0) {
           // The fall animation slides to the pocket centre first; time
           // the pocket sound to the sink phase, not the capture instant.
           window.setTimeout(
@@ -139,34 +185,21 @@ export function useBidaGame({
             FALL_PHASE_1_MS,
           );
         }
-        if (result.hasCollisions) sounds.playBallCollisionSound();
+        if (frame.hasCollisions) sounds.playBallCollisionSound();
 
-        // Build the new snapshot on top of the previous live snapshot so
-        // balls pocketed this turn keep their last simulated position.
-        const currentSimBalls = liveBallsRef.current.map((b) => ({ ...b }));
-        sim.syncBallPositions(currentSimBalls);
-        allPocketedThisTurn.forEach((id) => {
-          const ball = currentSimBalls.find((b) => b.id === id);
-          if (ball) ball.isPocketed = true;
-        });
-        liveBallsRef.current = currentSimBalls;
-        lastStepAtRef.current = performance.now();
+        // The renderer blends the two latest snapshots by the time since the
+        // last step, which is the frame time minus what is left over.
+        prevBallsRef.current = runner.getPreviousBalls();
+        liveBallsRef.current = runner.getBalls();
+        lastStepAtRef.current = frameTime - frame.leftoverMs;
 
         // React state is dispatched only once, when the shot settles;
         // while balls roll, the table renders from the live refs.
-        if (!result.isStillMoving) {
-          setBalls(currentSimBalls);
-        }
-
-        // Watchdog: after 7.5s, force settled even if small collision vibrations continue
-        const elapsed = Date.now() - startTime;
-        if (result.isStillMoving && elapsed < 7500) {
-          animFrameRef.current = requestAnimationFrame(tick);
+        if (frame.isSettled) {
+          animFrameRef.current = null;
+          onSettled(runner.getResult(), runner.getBalls());
         } else {
-          onSettled(
-            { ...result, pocketedIds: allPocketedThisTurn },
-            currentSimBalls,
-          );
+          animFrameRef.current = requestAnimationFrame(tick);
         }
       };
       animFrameRef.current = requestAnimationFrame(tick);
@@ -189,13 +222,10 @@ export function useBidaGame({
       syncLiveSnapshot(evaluation.settledBalls);
       setCurrentTurn(evaluation.nextTurn);
       setAssignedGroups(evaluation.assignedGroups);
-      setLastFoul(evaluation.foulMessage);
+      setLastFoul(evaluation.foulCode);
       setIsBreakShot(false);
-      setTurnState(
-        evaluation.isBallInHand
-          ? BidaTurnState.BALL_IN_HAND
-          : BidaTurnState.AIMING,
-      );
+      setWinner(evaluation.winner);
+      setPhase(getPhaseAfterShot(evaluation));
 
       if (simulationRef.current) {
         simulationRef.current.destroy();
@@ -207,40 +237,30 @@ export function useBidaGame({
           sounds.playWinFanfare();
         else sounds.playLoseTone();
         onShowResultDialog(evaluation.winner);
-      } else if (evaluation.foulMessage) {
+      } else if (evaluation.foulCode) {
         sounds.playLoseTone();
       }
 
       if (stateRef.current.myRole === activePlayer) {
-        const winnerRole =
-          evaluation.winner === GameWinner.HOST
-            ? PlayerRole.HOST
-            : evaluation.winner === GameWinner.GUEST
-              ? PlayerRole.GUEST
-              : null;
         sendEventRef.current({
           type: BidaRealtimeEventType.BIDA_STATE_SYNC,
-          payload: {
-            balls: evaluation.settledBalls.map((b) => ({
-              id: b.id,
-              x: b.x,
-              y: b.y,
-              number: b.id,
-              type: b.type,
-              color: b.color,
-              isPocketed: b.isPocketed,
-            })),
-            currentTurn: evaluation.nextTurn,
-            assignedGroups: evaluation.assignedGroups,
-            winner: winnerRole,
-            foulMessage: evaluation.foulMessage,
-            isBallInHand: evaluation.isBallInHand,
-            timestamp: Date.now(),
-          },
+          payload: buildSyncPayload(
+            {
+              balls: evaluation.settledBalls,
+              currentTurn: evaluation.nextTurn,
+              turnState: getPhaseAfterShot(evaluation),
+              assignedGroups: evaluation.assignedGroups,
+              isBreakShot: false,
+              lastFoul: evaluation.foulCode,
+              winner: evaluation.winner,
+              breaker: breakerRef.current,
+            },
+            Date.now(),
+          ),
         });
       }
     },
-    [onShowResultDialog],
+    [onShowResultDialog, setPhase, syncLiveSnapshot],
   );
 
   const applyShot = useCallback(
@@ -253,7 +273,9 @@ export function useBidaGame({
       englishX = 0,
       englishY = 0,
     ) => {
-      setTurnState(BidaTurnState.ROLLING);
+      if (stateRef.current.turnState === BidaTurnState.GAME_OVER) return;
+      isFreshRackRef.current = false;
+      setPhase(BidaTurnState.ROLLING);
       sounds.playCueHitSound();
       setBalls((prev) =>
         prev.map((b) =>
@@ -272,7 +294,7 @@ export function useBidaGame({
       }
       runPhysicsLoop(handleShotSettled);
     },
-    [runPhysicsLoop, handleShotSettled],
+    [runPhysicsLoop, handleShotSettled, setPhase, syncLiveSnapshot],
   );
 
   const applyAuthoritativeSync = useCallback(
@@ -284,12 +306,16 @@ export function useBidaGame({
         [PlayerRole.GUEST]: string | null;
       };
       winner?: PlayerRole | null;
-      foulMessage?: string | null;
+      foulCode?: BidaFoulCode | null;
       isBallInHand?: boolean;
+      isBreakShot?: boolean;
+      breaker?: SeatRole;
     }) => {
+      if (isForfeitedRef.current) return;
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      const incomingBalls = stopAllBalls(payload.balls);
       setBalls((prev) =>
-        payload.balls.map((b) => {
+        incomingBalls.map((b) => {
           const existing = prev.find((p) => p.id === b.id);
           return {
             ...existing,
@@ -310,13 +336,24 @@ export function useBidaGame({
         }),
       );
       setCurrentTurn(payload.currentTurn);
-      setTurnState(
-        payload.isBallInHand
-          ? BidaTurnState.BALL_IN_HAND
-          : BidaTurnState.AIMING,
+      if (payload.breaker) {
+        breakerRef.current = payload.breaker;
+        setBreaker(payload.breaker);
+      }
+      const payloadWinner = !payload.winner
+        ? null
+        : payload.winner === PlayerRole.HOST
+          ? GameWinner.HOST
+          : GameWinner.GUEST;
+      setWinner(payloadWinner);
+      setPhase(
+        getPhaseAfterShot({
+          winner: payloadWinner,
+          isBallInHand: payload.isBallInHand,
+        }),
       );
-      setLastFoul(payload.foulMessage ?? null);
-      setIsBreakShot(false);
+      setLastFoul(payload.foulCode ?? null);
+      setIsBreakShot(payload.isBreakShot ?? false);
 
       if (payload.assignedGroups) {
         setAssignedGroups({
@@ -327,27 +364,28 @@ export function useBidaGame({
         });
       }
       simulationRef.current?.destroy();
-      simulationRef.current = createBidaSimulation(payload.balls);
+      simulationRef.current = createBidaSimulation(incomingBalls);
       syncLiveSnapshot(
         stateRef.current.balls.map((b) => {
-          const incoming = payload.balls.find((p) => p.id === b.id);
+          const incoming = incomingBalls.find((p) => p.id === b.id);
           return incoming ? { ...b, ...incoming } : b;
         }),
       );
 
-      if (payload.winner) {
-        onShowResultDialog(
-          payload.winner === PlayerRole.HOST
-            ? GameWinner.HOST
-            : GameWinner.GUEST,
-        );
-      }
+      if (payloadWinner) onShowResultDialog(payloadWinner);
     },
-    [onShowResultDialog],
+    [onShowResultDialog, setPhase, syncLiveSnapshot],
   );
 
   const fireShot = useCallback(
     (angle: number, power: number, englishX = 0, englishY = 0) => {
+      const { turnState: phase } = stateRef.current;
+      if (
+        phase !== BidaTurnState.AIMING &&
+        phase !== BidaTurnState.BALL_IN_HAND
+      ) {
+        return;
+      }
       const cueBall = stateRef.current.balls.find(
         (b) => b.type === BidaBallType.CUE && !b.isPocketed,
       );
@@ -393,9 +431,10 @@ export function useBidaGame({
     assignedGroups,
     isBreakShot,
     passTurnTimeout: (nextTurnPlayer: PlayerRole.HOST | PlayerRole.GUEST) => {
+      if (stateRef.current.turnState === BidaTurnState.GAME_OVER) return;
       setCurrentTurn(nextTurnPlayer);
-      setLastFoul("Lượt chuyển do hết thời gian");
-      setTurnState(BidaTurnState.AIMING);
+      setLastFoul(BidaFoulCode.SHOT_CLOCK);
+      setPhase(BidaTurnState.AIMING);
       // Ensure cue ball is unpocketed and active if it was accidentally marked pocketed
       setBalls((prev) =>
         prev.map((b) =>
@@ -405,11 +444,16 @@ export function useBidaGame({
         ),
       );
     },
+    breaker,
+    winner,
+    forfeitMatch,
     resetGame,
+    startRematch,
     applyShot,
     applyAuthoritativeSync,
     fireShot,
     placeCueBall: (x: number, y: number) => {
+      if (stateRef.current.turnState !== BidaTurnState.BALL_IN_HAND) return;
       setBalls((prev) =>
         prev.map((b) =>
           b.type === BidaBallType.CUE
@@ -424,7 +468,7 @@ export function useBidaGame({
             : b,
         ),
       );
-      setTurnState(BidaTurnState.AIMING);
+      setPhase(BidaTurnState.AIMING);
       if (simulationRef.current) {
         simulationRef.current.placeBall(0, x, y);
       }

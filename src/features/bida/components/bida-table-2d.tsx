@@ -1,21 +1,20 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  type MouseEvent,
-  type RefObject,
-  type TouchEvent,
-} from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { usePortal } from "@/shared/components/portal";
 import { PlayerRole } from "@/shared/types/room";
 import { BidaBall, BidaBallType, BidaTurnState } from "../types";
 import { useBidaCueInteraction } from "../hooks/use-bida-cue-interaction";
 import { POCKETS } from "../utils/bida-physics";
 import { computeAimGuides } from "../utils/bida-aim";
+import { canControlTable } from "../utils/bida-match";
+import { STEP_MS } from "../utils/bida-shot-runner";
 import {
   VIEW_WIDTH,
   VIEW_HEIGHT,
+  getViewMatrix,
+} from "../utils/bida-view-transform";
+import {
   TABLE_BLEED,
   createTableCanvas,
   drawAimGuides,
@@ -39,6 +38,7 @@ interface BidaTable2DProps {
   myGroup?: BidaBallType | null;
   isVertical?: boolean;
   isOpponentOnline?: boolean;
+  isGameStarted?: boolean;
   onFireShot: (
     angle: number,
     power: number,
@@ -109,6 +109,7 @@ export function BidaTable2D({
   myGroup = null,
   isVertical = false,
   isOpponentOnline = false,
+  isGameStarted = false,
   onFireShot,
   onPlaceCueBall,
 }: BidaTable2DProps) {
@@ -131,11 +132,12 @@ export function BidaTable2D({
   const cueBall = balls.find(
     (ball) => ball.type === BidaBallType.CUE && !ball.isPocketed,
   );
-  const canPlay =
-    isMyTurn &&
-    isOpponentOnline &&
-    (turnState === BidaTurnState.AIMING ||
-      turnState === BidaTurnState.BALL_IN_HAND);
+  const canPlay = canControlTable({
+    isMyTurn,
+    isOpponentOnline,
+    isGameStarted,
+    turnState,
+  });
 
   const {
     effectiveCueAngle,
@@ -144,11 +146,11 @@ export function BidaTable2D({
     setEnglish,
     isCharging,
     cancelShot,
-    handlePointerDown,
-    handlePointerMove,
-    handlePointerUp,
+    nudgeAim,
+    tableHandlers,
+    powerBarHandlers,
   } = useBidaCueInteraction({
-    containerRef,
+    isVertical,
     balls,
     cueBall,
     canPlay,
@@ -264,10 +266,7 @@ export function BidaTable2D({
       const prevBalls = state.prevBallsRef?.current;
       const lastStepAt = state.lastStepAtRef?.current ?? 0;
       if (liveBalls && prevBalls && lastStepAt > 0 && now - lastStepAt < 150) {
-        const alpha = Math.min(
-          1,
-          Math.max(0, (now - lastStepAt) / (1000 / 60)),
-        );
+        const alpha = Math.min(1, Math.max(0, (now - lastStepAt) / STEP_MS));
         if (alpha >= 1) {
           displayBalls = liveBalls;
         } else {
@@ -296,13 +295,12 @@ export function BidaTable2D({
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssWidth, cssHeight);
-      const scale = state.isVertical
-        ? Math.min(cssWidth / VIEW_HEIGHT, cssHeight / VIEW_WIDTH)
-        : Math.min(cssWidth / VIEW_WIDTH, cssHeight / VIEW_HEIGHT);
-      ctx.translate(cssWidth / 2, cssHeight / 2);
-      ctx.scale(scale, scale);
-      if (state.isVertical) ctx.rotate(Math.PI / 2);
-      ctx.translate(-VIEW_WIDTH / 2, -VIEW_HEIGHT / 2);
+      ctx.transform(
+        ...getViewMatrix(
+          { width: cssWidth, height: cssHeight },
+          state.isVertical,
+        ),
+      );
 
       ctx.drawImage(
         tableCanvas,
@@ -354,54 +352,32 @@ export function BidaTable2D({
   };
 
   return (
-    <div className="relative w-full flex flex-col items-center select-none">
+    <div className="relative w-full flex flex-col items-center select-none [@media(orientation:landscape)_and_(max-height:500px)]:flex-row [@media(orientation:landscape)_and_(max-height:500px)]:justify-center [@media(orientation:landscape)_and_(max-height:500px)]:items-stretch [@media(orientation:landscape)_and_(max-height:500px)]:gap-2">
       <div
         ref={containerRef}
-        className={`relative w-full rounded-3xl overflow-hidden bg-neutral-950 shadow-[0_28px_55px_-12px_rgba(2,6,23,0.5)] transition-all duration-300 ${
+        data-testid="bida-table"
+        className={`relative rounded-3xl overflow-hidden bg-neutral-950 shadow-[0_28px_55px_-12px_rgba(2,6,23,0.5)] transition-all duration-300 ${
           canPlay ? "cursor-crosshair" : "cursor-not-allowed"
         } touch-none ${
           isVertical
-            ? "max-w-[620px] aspect-[540/940]"
-            : "max-w-[1360px] aspect-[940/540]"
+            ? "w-[min(100%,620px,calc((100dvh-16rem)*540/940))] min-w-[240px] aspect-[540/940] [@media(orientation:landscape)_and_(max-height:500px)]:w-[calc((100dvh-1rem)*540/940)] [@media(orientation:landscape)_and_(max-height:500px)]:min-w-0"
+            : "w-[min(100%,calc((100dvh-16rem)*940/540))] min-w-[min(100%,480px)] aspect-[940/540] [@media(orientation:landscape)_and_(max-height:500px)]:w-[min(calc(100%-9rem),calc((100dvh-1rem)*940/540))] [@media(orientation:landscape)_and_(max-height:500px)]:min-w-0"
         }`}
-        onContextMenu={(event) => {
-          event.preventDefault();
-          cancelShot();
-        }}
-        onMouseDown={(event: MouseEvent<HTMLDivElement>) => {
-          if (event.button === 2) {
-            cancelShot();
-            return;
-          }
-          handlePointerDown(event.clientX, event.clientY);
-        }}
-        onMouseMove={(event: MouseEvent<HTMLDivElement>) =>
-          handlePointerMove(event.clientX, event.clientY)
-        }
-        onMouseUp={handlePointerUp}
-        onTouchStart={(event: TouchEvent<HTMLDivElement>) => {
-          const touch = event.touches[0];
-          if (touch) handlePointerDown(touch.clientX, touch.clientY);
-        }}
-        onTouchMove={(event: TouchEvent<HTMLDivElement>) => {
-          const touch = event.touches[0];
-          if (touch) handlePointerMove(touch.clientX, touch.clientY);
-        }}
-        onTouchEnd={handlePointerUp}
+        {...tableHandlers}
       >
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       </div>
 
-      <div className="w-full max-w-[1360px] flex justify-center">
+      <div className="w-full flex justify-center [@media(orientation:landscape)_and_(max-height:500px)]:w-34 [@media(orientation:landscape)_and_(max-height:500px)]:shrink-0">
         <BidaActionBar
-          isOpponentOnline={isOpponentOnline}
-          isMyTurn={isMyTurn}
-          turnState={turnState}
+          canPlay={canPlay}
           isDragging={isCharging}
           power={power}
           english={english}
           onOpenSpinModal={handleOpenSpinModal}
           onCancelShot={cancelShot}
+          onNudgeAim={nudgeAim}
+          powerBarHandlers={powerBarHandlers}
         />
       </div>
     </div>

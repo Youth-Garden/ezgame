@@ -5,19 +5,34 @@ import {
   useEffect,
   useRef,
   useState,
-  type RefObject,
+  type MouseEvent,
+  type PointerEvent,
 } from "react";
 import { BidaBall, BidaTurnState } from "../types";
 import {
-  BALL_RADIUS,
-  CUSHION_HEIGHT,
-  CUSHION_WIDTH,
-  TABLE_HEIGHT,
-  TABLE_WIDTH,
-} from "../utils/bida-physics";
+  cancelCueInput,
+  CueInputEffectType,
+  CueInputMode,
+  CuePointerKind,
+  INITIAL_CUE_INPUT,
+  moveOnTable,
+  movePowerBar,
+  nudgeAim as nudgeCueAim,
+  pressPowerBar,
+  pressTable,
+  releaseKeyCharge,
+  releasePowerBar,
+  releaseTable,
+  startKeyCharge,
+  tickKeyCharge,
+  type CueInputContext,
+  type CueInputResult,
+  type CuePointer,
+} from "../utils/bida-cue-input";
+import { screenToTable, type Point } from "../utils/bida-view-transform";
 
 export interface UseBidaCueInteractionParams {
-  containerRef: RefObject<HTMLDivElement | null>;
+  isVertical: boolean;
   balls: BidaBall[];
   cueBall: BidaBall | undefined;
   canPlay: boolean;
@@ -31,8 +46,37 @@ export interface UseBidaCueInteractionParams {
   onPlaceCueBall?: (x: number, y: number) => void;
 }
 
+const RIGHT_BUTTON_MASK = 2;
+
+function toCuePointer(
+  event: PointerEvent<HTMLElement>,
+  isVertical: boolean,
+): CuePointer {
+  const rect = event.currentTarget.getBoundingClientRect();
+  return {
+    kind:
+      event.pointerType === "mouse"
+        ? CuePointerKind.MOUSE
+        : CuePointerKind.TOUCH,
+    pointerId: event.pointerId,
+    point: screenToTable(
+      { x: event.clientX - rect.left, y: event.clientY - rect.top },
+      rect,
+      isVertical,
+    ),
+  };
+}
+
+/** Position along the bar's long side, so it works lying down or upright. */
+function toPowerRatio(event: PointerEvent<HTMLElement>): number {
+  const rect = event.currentTarget.getBoundingClientRect();
+  return rect.width >= rect.height
+    ? (event.clientX - rect.left) / rect.width
+    : (event.clientY - rect.top) / rect.height;
+}
+
 export function useBidaCueInteraction({
-  containerRef,
+  isVertical,
   balls,
   cueBall,
   canPlay,
@@ -40,252 +84,194 @@ export function useBidaCueInteraction({
   onFireShot,
   onPlaceCueBall,
 }: UseBidaCueInteractionParams) {
-  const [cueAngle, setCueAngle] = useState(0);
-  const [power, setPower] = useState(0);
-  const [english, setEnglish] = useState({ x: 0, y: 0 });
-  const [isCharging, setIsCharging] = useState(false);
+  const [input, setInput] = useState(INITIAL_CUE_INPUT);
+  // Several pointer events can arrive before React renders, so handlers read
+  // and write the ref; the state copy only drives rendering.
+  const inputRef = useRef(INITIAL_CUE_INPUT);
 
-  const isDraggingRef = useRef(false);
-  const isSpaceChargingRef = useRef(false);
-  const spaceChargeIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const dragStartPosRef = useRef({ x: 0, y: 0 });
-  const lockedAngleRef = useRef(0);
-  const powerRef = useRef(0);
+  const context: CueInputContext = { balls, cueBall, canPlay, turnState };
+
+  const apply = ({ state, effect }: CueInputResult) => {
+    inputRef.current = state;
+    setInput(state);
+    if (effect?.type === CueInputEffectType.SHOOT) {
+      onFireShot(
+        effect.angle,
+        effect.power,
+        effect.english.x,
+        effect.english.y,
+      );
+    } else if (effect?.type === CueInputEffectType.PLACE_CUE_BALL) {
+      onPlaceCueBall?.(effect.point.x, effect.point.y);
+    }
+  };
 
   const cancelShot = useCallback(() => {
-    isDraggingRef.current = false;
-    isSpaceChargingRef.current = false;
-    setIsCharging(false);
-    if (spaceChargeIntervalRef.current) {
-      clearInterval(spaceChargeIntervalRef.current);
-      spaceChargeIntervalRef.current = null;
-    }
-    powerRef.current = 0;
-    setPower(0);
+    inputRef.current = cancelCueInput(inputRef.current);
+    setInput(inputRef.current);
   }, []);
 
   useEffect(() => {
+    if (!canPlay) return;
+    window.addEventListener("blur", cancelShot);
+    return () => {
+      window.removeEventListener("blur", cancelShot);
+      cancelShot();
+    };
+  }, [canPlay, cancelShot]);
+
+  // The key listeners live as long as the page and read the latest render
+  // through this ref: the turn clock re-renders every frame, and re-attaching
+  // them each time used to kill the charge.
+  const latestRef = useRef({ apply, context });
+  useEffect(() => {
+    latestRef.current = { apply, context };
+  });
+
+  useEffect(() => {
+    let frameId = 0;
+    const tick = () => {
+      if (inputRef.current.mode !== CueInputMode.KEY_CHARGING) return;
+      latestRef.current.apply({
+        state: tickKeyCharge(inputRef.current, performance.now()),
+      });
+      frameId = requestAnimationFrame(tick);
+    };
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         cancelShot();
         return;
       }
-
-      if (
-        event.code === "Space" &&
-        canPlay &&
-        !isDraggingRef.current &&
-        !isSpaceChargingRef.current
-      ) {
-        event.preventDefault();
-        isSpaceChargingRef.current = true;
-        setIsCharging(true);
-        lockedAngleRef.current = cueAngle;
-        powerRef.current = 0;
-        setPower(0);
-
-        spaceChargeIntervalRef.current = setInterval(() => {
-          powerRef.current = Math.min(100, powerRef.current + 2);
-          setPower(powerRef.current);
-        }, 16);
-      }
+      const { apply: applyInput, context: latestContext } = latestRef.current;
+      if (event.code !== "Space" || !latestContext.canPlay) return;
+      event.preventDefault();
+      // Auto-repeat after a cancel must not start a new charge.
+      if (event.repeat || inputRef.current.mode !== CueInputMode.IDLE) return;
+      applyInput({
+        state: startKeyCharge(
+          inputRef.current,
+          performance.now(),
+          latestContext,
+        ),
+      });
+      frameId = requestAnimationFrame(tick);
     };
 
     const handleKeyUp = (event: KeyboardEvent) => {
-      if (event.code === "Space" && isSpaceChargingRef.current) {
-        event.preventDefault();
-        isSpaceChargingRef.current = false;
-        setIsCharging(false);
-        if (spaceChargeIntervalRef.current) {
-          clearInterval(spaceChargeIntervalRef.current);
-          spaceChargeIntervalRef.current = null;
-        }
-
-        const shotPower = powerRef.current;
-        if (shotPower > 2 && canPlay) {
-          onFireShot(lockedAngleRef.current, shotPower, english.x, english.y);
-        }
-        powerRef.current = 0;
-        setPower(0);
+      if (
+        event.code !== "Space" ||
+        inputRef.current.mode !== CueInputMode.KEY_CHARGING
+      ) {
+        return;
       }
+      event.preventDefault();
+      const { apply: applyInput, context: latestContext } = latestRef.current;
+      applyInput(
+        releaseKeyCharge(inputRef.current, performance.now(), latestContext),
+      );
     };
 
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
-
     return () => {
+      cancelAnimationFrame(frameId);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
-      if (spaceChargeIntervalRef.current) {
-        clearInterval(spaceChargeIntervalRef.current);
-      }
     };
-  }, [canPlay, cueAngle, english, onFireShot, cancelShot]);
+  }, [cancelShot]);
 
-  const handlePointerDown = useCallback(
-    (clientX: number, clientY: number) => {
-      if (!canPlay || !cueBall || isSpaceChargingRef.current) return;
-
-      const container = containerRef.current;
-      if (
-        turnState === BidaTurnState.BALL_IN_HAND &&
-        container &&
-        onPlaceCueBall
-      ) {
-        const rect = container.getBoundingClientRect();
-        const pointerX = (clientX - rect.left) * (TABLE_WIDTH / rect.width);
-        const pointerY = (clientY - rect.top) * (TABLE_HEIGHT / rect.height);
-        const distanceToCue = Math.hypot(
-          pointerX - cueBall.x,
-          pointerY - cueBall.y,
-        );
-
-        if (distanceToCue > 45) {
-          const minX = CUSHION_WIDTH + BALL_RADIUS * 1.5;
-          const maxX = TABLE_WIDTH - CUSHION_WIDTH - BALL_RADIUS * 1.5;
-          const minY = CUSHION_HEIGHT + BALL_RADIUS * 1.5;
-          const maxY = TABLE_HEIGHT - CUSHION_HEIGHT - BALL_RADIUS * 1.5;
-
-          if (
-            pointerX >= minX &&
-            pointerX <= maxX &&
-            pointerY >= minY &&
-            pointerY <= maxY
-          ) {
-            const hasOverlap = balls.some(
-              (ball) =>
-                ball.id !== 0 &&
-                !ball.isPocketed &&
-                Math.hypot(pointerX - ball.x, pointerY - ball.y) <
-                  BALL_RADIUS * 2.2,
-            );
-            if (!hasOverlap) {
-              onPlaceCueBall(pointerX, pointerY);
-              return;
-            }
-          }
-        }
-      }
-
-      isDraggingRef.current = true;
-      setIsCharging(true);
-      dragStartPosRef.current = { x: clientX, y: clientY };
-      lockedAngleRef.current = cueAngle;
-      powerRef.current = 0;
-      setPower(0);
+  const tableHandlers = {
+    onContextMenu: (event: MouseEvent<HTMLElement>) => {
+      event.preventDefault();
+      cancelShot();
     },
-    [
-      canPlay,
-      cueBall,
-      containerRef,
-      turnState,
-      onPlaceCueBall,
-      balls,
-      cueAngle,
-    ],
-  );
-
-  const handlePointerMove = useCallback(
-    (clientX: number, clientY: number) => {
-      if (!cueBall || !canPlay || isSpaceChargingRef.current) return;
-      const container = containerRef.current;
-      if (!container) return;
-
-      const rect = container.getBoundingClientRect();
-
-      if (!isDraggingRef.current) {
-        const pointerX = clientX - rect.left;
-        const pointerY = clientY - rect.top;
-        const scaleX = TABLE_WIDTH / rect.width;
-        const scaleY = TABLE_HEIGHT / rect.height;
-        const deltaX = pointerX - cueBall.x / scaleX;
-        const deltaY = pointerY - cueBall.y / scaleY;
-        setCueAngle(Math.atan2(deltaY, deltaX));
-      } else {
-        const deltaX = clientX - dragStartPosRef.current.x;
-        const deltaY = clientY - dragStartPosRef.current.y;
-        const aimDirX = Math.cos(lockedAngleRef.current);
-        const aimDirY = Math.sin(lockedAngleRef.current);
-        const pullAlongAim = -(deltaX * aimDirX + deltaY * aimDirY);
-        const dragDistance = Math.max(
-          0,
-          pullAlongAim > 0 ? pullAlongAim : Math.hypot(deltaX, deltaY),
-        );
-
-        if (dragDistance < 8 && powerRef.current > 0) {
-          powerRef.current = 0;
-          setPower(0);
-          return;
-        }
-
-        const calculatedPower = Math.min(
-          100,
-          Math.max(0, (dragDistance / 120) * 100),
-        );
-        powerRef.current = calculatedPower;
-        setPower(calculatedPower);
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      if (event.button !== 0) {
+        cancelShot();
+        return;
       }
+      event.currentTarget.setPointerCapture(event.pointerId);
+      apply(
+        pressTable(inputRef.current, toCuePointer(event, isVertical), context),
+      );
     },
-    [cueBall, canPlay, containerRef],
-  );
-
-  const handlePointerUp = useCallback(() => {
-    if (!isDraggingRef.current) return;
-    isDraggingRef.current = false;
-    setIsCharging(false);
-
-    const shotPower = powerRef.current;
-    if (shotPower > 2 && canPlay) {
-      onFireShot(lockedAngleRef.current, shotPower, english.x, english.y);
-    }
-    powerRef.current = 0;
-    setPower(0);
-  }, [canPlay, onFireShot, english]);
-
-  useEffect(() => {
-    const handleGlobalMouseMove = (event: globalThis.MouseEvent) => {
-      if (!isDraggingRef.current) return;
-      handlePointerMove(event.clientX, event.clientY);
-    };
-
-    const handleGlobalTouchMove = (event: globalThis.TouchEvent) => {
-      if (!isDraggingRef.current) return;
-      const touch = event.touches[0];
-      if (touch) {
-        handlePointerMove(touch.clientX, touch.clientY);
+    onPointerMove: (event: PointerEvent<HTMLElement>) => {
+      // A second mouse button arrives as a move, not as a new press.
+      if (event.buttons & RIGHT_BUTTON_MASK) {
+        cancelShot();
+        return;
       }
-    };
+      const pointer = toCuePointer(event, isVertical);
+      apply({ state: moveOnTable(inputRef.current, pointer, context) });
+    },
+    onPointerUp: (event: PointerEvent<HTMLElement>) => {
+      const pointer = toCuePointer(event, isVertical);
+      apply(releaseTable(inputRef.current, pointer, context));
+    },
+    onPointerCancel: cancelShot,
+    onLostPointerCapture: cancelShot,
+  };
 
-    const handleGlobalUp = () => {
-      if (isDraggingRef.current) {
-        handlePointerUp();
+  const powerBarHandlers = {
+    onContextMenu: tableHandlers.onContextMenu,
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      if (event.button !== 0) {
+        cancelShot();
+        return;
       }
-    };
+      event.currentTarget.setPointerCapture(event.pointerId);
+      apply({
+        state: pressPowerBar(
+          inputRef.current,
+          event.pointerId,
+          toPowerRatio(event),
+          context,
+        ),
+      });
+    },
+    onPointerMove: (event: PointerEvent<HTMLElement>) => {
+      if (event.buttons & RIGHT_BUTTON_MASK) {
+        cancelShot();
+        return;
+      }
+      apply({
+        state: movePowerBar(
+          inputRef.current,
+          event.pointerId,
+          toPowerRatio(event),
+          context,
+        ),
+      });
+    },
+    onPointerUp: (event: PointerEvent<HTMLElement>) =>
+      apply(releasePowerBar(inputRef.current, event.pointerId, context)),
+    onPointerCancel: cancelShot,
+    onLostPointerCapture: cancelShot,
+  };
 
-    window.addEventListener("mousemove", handleGlobalMouseMove);
-    window.addEventListener("mouseup", handleGlobalUp);
-    window.addEventListener("touchmove", handleGlobalTouchMove, {
-      passive: true,
-    });
-    window.addEventListener("touchend", handleGlobalUp);
+  const setEnglish = (english: Point) =>
+    apply({ state: { ...inputRef.current, english } });
 
-    return () => {
-      window.removeEventListener("mousemove", handleGlobalMouseMove);
-      window.removeEventListener("mouseup", handleGlobalUp);
-      window.removeEventListener("touchmove", handleGlobalTouchMove);
-      window.removeEventListener("touchend", handleGlobalUp);
-    };
-  }, [handlePointerMove, handlePointerUp]);
+  const nudgeAim = (steps: number) =>
+    apply({ state: nudgeCueAim(inputRef.current, steps, context) });
 
   return {
-    effectiveCueAngle: isCharging ? lockedAngleRef.current : cueAngle,
-    power,
-    english,
+    effectiveCueAngle: input.angle,
+    power: input.power,
+    english: input.english,
     setEnglish,
-    isCharging,
+    isCharging:
+      input.mode === CueInputMode.PULLING ||
+      input.mode === CueInputMode.POWER_BAR ||
+      input.mode === CueInputMode.KEY_CHARGING,
     cancelShot,
-    handlePointerDown,
-    handlePointerMove,
-    handlePointerUp,
+    nudgeAim,
+    tableHandlers,
+    powerBarHandlers,
   };
 }
+
+export type BidaPowerBarHandlers = ReturnType<
+  typeof useBidaCueInteraction
+>["powerBarHandlers"];

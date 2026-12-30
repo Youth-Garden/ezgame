@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { RoomHeader } from "@/shared/components/room-header";
 import { Button } from "@/shared/components/ui/button";
@@ -16,7 +16,9 @@ import {
 import { BidaTable2D } from "../components/bida-table-2d";
 import { BidaScoreboard } from "../components/bida-scoreboard";
 import { useBidaGame } from "../hooks/use-bida-game";
+import { useBidaTableOrientation } from "../hooks/use-bida-table-orientation";
 import { useBidaRealtimeSync } from "../hooks/use-bida-realtime-sync";
+import { buildSyncPayload, type BidaMatchSnapshot } from "../utils/bida-match";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { DEFAULT_BIDA_CONFIG } from "../config/bida-config";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
@@ -30,15 +32,14 @@ import {
 export function BidaPlayPage() {
   const t = useTranslations("game");
   const tGames = useTranslations("games");
-  const [isVertical, setIsVertical] = useState(false);
+  const { isVertical, isPortraitPhone, toggleOrientation } =
+    useBidaTableOrientation();
 
   const realtimeHandlerRef = useRef<(event: BidaRealtimeEvent) => void>(
     () => {},
   );
-  const rematchHandlersRef = useRef<{
-    onRequest: () => void;
-    onAccept: () => void;
-  }>({ onRequest: () => {}, onAccept: () => {} });
+  const startRematchRef = useRef<() => void>(() => {});
+  const forfeitMatchRef = useRef<(winner: GameWinner) => void>(() => {});
 
   const {
     roomCode,
@@ -58,18 +59,15 @@ export function BidaPlayPage() {
     gameTitle: tGames("bida.title"),
     gameType: GameType.BIDA,
     defaultRoomCode: DEFAULT_BIDA_CONFIG.defaultRoomCode,
+    onResetGame: () => startRematchRef.current(),
     onEventReceived: (event: BidaRealtimeEvent) =>
       realtimeHandlerRef.current(event),
+    onOpponentLeft: (winner) => forfeitMatchRef.current(winner),
     onSurrenderConfirmed: async () => {
       const winner: GameWinner =
         myRole === PlayerRole.HOST ? GameWinner.GUEST : GameWinner.HOST;
-      showResultDialog(
-        winner,
-        false,
-        false,
-        () => rematchHandlersRef.current.onRequest(),
-        () => rematchHandlersRef.current.onAccept(),
-      );
+      forfeitMatchRef.current(winner);
+      showResultDialog(winner);
       await sendEvent({
         type: RealtimeEventType.PLAYER_SURRENDER,
         payload: { player: myRole },
@@ -87,7 +85,11 @@ export function BidaPlayPage() {
     lastFoul,
     assignedGroups,
     isBreakShot,
+    breaker,
+    winner,
+    forfeitMatch,
     resetGame,
+    startRematch,
     applyShot,
     applyAuthoritativeSync,
     fireShot,
@@ -96,30 +98,29 @@ export function BidaPlayPage() {
   } = useBidaGame({
     myRole,
     sendEvent: async (event) => sendEventRef.current(event),
-    onShowResultDialog: (winner) =>
-      showResultDialog(
-        winner,
-        false,
-        false,
-        () => rematchHandlersRef.current.onRequest(),
-        () => rematchHandlersRef.current.onAccept(),
-      ),
+    onShowResultDialog: (winner) => showResultDialog(winner),
     onDismissResultDialog: dismissResultDialog,
   });
 
-  const {
-    handleRealtimeEvent,
-    handleRequestRematchRef,
-    handleAcceptRematchRef,
-  } = useBidaRealtimeSync({
-    myRole,
-    isBreakShot,
+  const snapshot: BidaMatchSnapshot = {
     balls,
     currentTurn,
+    turnState,
     assignedGroups,
+    isBreakShot,
     lastFoul,
+    winner,
+    breaker,
+  };
+
+  const { handleRealtimeEvent } = useBidaRealtimeSync({
+    myRole,
+    snapshot,
     sendEventRef,
-    showResultDialog,
+    onSurrender: (surrenderWinner) => {
+      forfeitMatch(surrenderWinner);
+      showResultDialog(surrenderWinner);
+    },
     resetGame,
     applyShot,
     applyAuthoritativeSync,
@@ -127,10 +128,8 @@ export function BidaPlayPage() {
   });
 
   realtimeHandlerRef.current = handleRealtimeEvent;
-  rematchHandlersRef.current = {
-    onRequest: () => handleRequestRematchRef.current(),
-    onAccept: () => handleAcceptRematchRef.current(),
-  };
+  startRematchRef.current = startRematch;
+  forfeitMatchRef.current = forfeitMatch;
 
   const isMyTurn = currentTurn === myRole;
   const isGameActive =
@@ -188,9 +187,8 @@ export function BidaPlayPage() {
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => setIsVertical((prev) => !prev)}
+              onClick={toggleOrientation}
               className="text-xs gap-1.5"
-              title="Toggle table orientation (horizontal / vertical)"
             >
               <Icons name="arrow-up-right" size={14} />
               <span>
@@ -204,6 +202,7 @@ export function BidaPlayPage() {
           <BidaScoreboard
             currentTurn={currentTurn}
             myRole={myRole}
+            winner={winner}
             balls={balls}
             lastFoul={lastFoul}
             assignedGroups={assignedGroups}
@@ -219,7 +218,10 @@ export function BidaPlayPage() {
           />
         </div>
 
-        <GameBoard gameType={GameType.BIDA}>
+        <GameBoard
+          gameType={GameType.BIDA}
+          className="[@media(orientation:landscape)_and_(max-height:500px)]:max-w-none!"
+        >
           <BidaTable2D
             balls={balls}
             liveBallsRef={liveBallsRef}
@@ -235,26 +237,33 @@ export function BidaPlayPage() {
             }
             isVertical={isVertical}
             isOpponentOnline={isOpponentOnline}
+            isGameStarted={isGameStarted}
             onFireShot={fireShot}
             onPlaceCueBall={(posX, posY) => {
               placeCueBall(posX, posY);
               sendEvent({
                 type: BidaRealtimeEventType.BIDA_STATE_SYNC,
-                payload: {
-                  balls: balls.map((ball) =>
-                    ball.id === 0
-                      ? { ...ball, x: posX, y: posY, isPocketed: false }
-                      : ball,
-                  ),
-                  currentTurn,
-                  assignedGroups,
-                  winner: null,
-                  foulMessage: null,
-                  timestamp: Date.now(),
-                },
+                payload: buildSyncPayload(
+                  {
+                    ...snapshot,
+                    balls: balls.map((ball) =>
+                      ball.id === 0
+                        ? { ...ball, x: posX, y: posY, isPocketed: false }
+                        : ball,
+                    ),
+                    turnState: BidaTurnState.AIMING,
+                    lastFoul: null,
+                  },
+                  Date.now(),
+                ),
               }).catch(() => {});
             }}
           />
+          {isPortraitPhone && (
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">
+              {t("rotateForLargerTable")}
+            </p>
+          )}
         </GameBoard>
       </main>
     </PageTransition>
