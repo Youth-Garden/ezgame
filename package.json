@@ -7,6 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "test:sim": "bun test tests/sim",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "graph": "skott --displayMode=webapp --includeBaseDir=src"
@@ -30,6 +33,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/bun": "^1.5.0",
     "@types/canvas-confetti": "^1.9.0",
     "@types/matter-js": "^0.20.2",
     "@types/node": "^20",
