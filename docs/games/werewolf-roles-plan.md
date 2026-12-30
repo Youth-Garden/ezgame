@@ -182,4 +182,3 @@ Mục 3.1 trước đây ghi "Bác Sĩ / Hộ Vệ" chung 1 hàng — research �
 5. **Sói Phục Kích** — role duy nhất đánh vào thói quen chọn mục tiêu ban đêm của phe Dân.
 
 Chờ user duyệt mục 9 rồi mới xếp đợt triển khai, sinh token art và code.
-
