@@ -447,10 +447,39 @@
       "WRONG_BALL_FIRST": "Foul: wrong ball hit first",
       "BEHIND_HEAD_STRING": "Foul: first ball hit was behind the head string",
       "NO_CUSHION": "Foul: no ball reached a cushion",
-      "SHOT_CLOCK": "Turn passed: time ran out",
+      "SHOT_CLOCK": "Turn passed: time ran out"
+    },
+    "bidaEndReason": {
+      "EIGHT_BALL_POCKETED": "8-ball pocketed legally",
       "EIGHT_BALL_EARLY": "8-ball pocketed too early",
-      "EIGHT_BALL_WITH_SCRATCH": "8-ball and cue ball pocketed together",
-      "EIGHT_BALL_WRONG_CONTACT": "8-ball pocketed after hitting the wrong ball first"
+      "EIGHT_BALL_WITH_FOUL": "8-ball pocketed on a foul",
+      "EIGHT_BALL_WRONG_POCKET": "8-ball went into the wrong pocket",
+      "NO_PROGRESS": "Draw: no ball was pocketed for too long",
+      "SURRENDER": "A player surrendered",
+      "ABANDONED": "A player left the match"
+    },
+    "bidaNotice": {
+      "CUE_BALL_OUT_OF_TABLE": "The cue ball must stay on the table",
+      "CUE_BALL_BEYOND_HEAD_STRING": "The cue ball must stay behind the head string",
+      "CUE_BALL_OVERLAPS": "The cue ball cannot overlap another ball",
+      "POCKET_NOT_CALLED": "Choose a pocket for the 8-ball before you shoot",
+      "SHOT_NOT_SETTLED": "That shot could not be completed. Please shoot again"
+    },
+    "bidaMatch": {
+      "chooseGroup": "Choose your group",
+      "opponentChoosingGroup": "Opponent is choosing a group...",
+      "breakDecision": "Weak break. Play the table as it is, or re-rack?",
+      "opponentBreakDecision": "Opponent is deciding about the break...",
+      "playOn": "Play on",
+      "rerack": "Re-rack and break",
+      "callPocket": "Tap a pocket to call it for the 8-ball",
+      "pocketCalled": "Pocket called. Tap another pocket to change it",
+      "moveCueBall": "Move cue ball",
+      "aimFromHere": "Aim from here",
+      "placeCueBall": "Tap the table to place the cue ball",
+      "placeCueBallBehindLine": "Tap behind the head string to place the cue ball",
+      "breakShot": "Break shot",
+      "ballsRolling": "Balls are rolling..."
     },
     "connectingMatch": "Connecting match session...",
     "red": "Red",

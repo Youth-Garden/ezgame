@@ -447,10 +447,39 @@
       "WRONG_BALL_FIRST": "Lỗi: chạm sai bi trước",
       "BEHIND_HEAD_STRING": "Lỗi: bi chạm đầu tiên nằm sau vạch phát bóng",
       "NO_CUSHION": "Lỗi: không bi nào chạm băng",
-      "SHOT_CLOCK": "Mất lượt: hết thời gian",
+      "SHOT_CLOCK": "Mất lượt: hết thời gian"
+    },
+    "bidaEndReason": {
+      "EIGHT_BALL_POCKETED": "Ăn bi 8 hợp lệ",
       "EIGHT_BALL_EARLY": "Ăn bi 8 quá sớm",
-      "EIGHT_BALL_WITH_SCRATCH": "Bi 8 và bi cái cùng rơi lỗ",
-      "EIGHT_BALL_WRONG_CONTACT": "Ăn bi 8 sau khi chạm sai bi trước"
+      "EIGHT_BALL_WITH_FOUL": "Bi 8 rơi lỗ trong cú đánh phạm lỗi",
+      "EIGHT_BALL_WRONG_POCKET": "Bi 8 rơi sai lỗ",
+      "NO_PROGRESS": "Hòa: quá lâu không có bi nào rơi lỗ",
+      "SURRENDER": "Một người chơi đã đầu hàng",
+      "ABANDONED": "Một người chơi đã rời trận"
+    },
+    "bidaNotice": {
+      "CUE_BALL_OUT_OF_TABLE": "Bi cái phải nằm trong bàn",
+      "CUE_BALL_BEYOND_HEAD_STRING": "Bi cái phải nằm sau vạch phát bóng",
+      "CUE_BALL_OVERLAPS": "Bi cái không được đè lên bi khác",
+      "POCKET_NOT_CALLED": "Hãy chọn lỗ cho bi 8 trước khi đánh",
+      "SHOT_NOT_SETTLED": "Cú đánh không thể hoàn tất. Hãy đánh lại"
+    },
+    "bidaMatch": {
+      "chooseGroup": "Chọn nhóm bi của bạn",
+      "opponentChoosingGroup": "Đối thủ đang chọn nhóm bi...",
+      "breakDecision": "Phá bi yếu. Đánh tiếp thế bàn này hay xếp lại?",
+      "opponentBreakDecision": "Đối thủ đang quyết định về cú phá bi...",
+      "playOn": "Đánh tiếp",
+      "rerack": "Xếp lại và phá bi",
+      "callPocket": "Chạm vào một lỗ để chọn cho bi 8",
+      "pocketCalled": "Đã chọn lỗ. Chạm lỗ khác để đổi",
+      "moveCueBall": "Di chuyển bi cái",
+      "aimFromHere": "Ngắm từ đây",
+      "placeCueBall": "Chạm vào bàn để đặt bi cái",
+      "placeCueBallBehindLine": "Chạm phía sau vạch phát bóng để đặt bi cái",
+      "breakShot": "Cú phá bi",
+      "ballsRolling": "Bi đang lăn..."
     },
     "connectingMatch": "Đang kết nối phiên đấu...",
     "red": "Đỏ",

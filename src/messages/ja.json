@@ -447,10 +447,39 @@
       "WRONG_BALL_FIRST": "ファウル：違う球に先に当たりました",
       "BEHIND_HEAD_STRING": "ファウル：最初に当たった球がヘッドストリングの内側でした",
       "NO_CUSHION": "ファウル：どの球もクッションに届いていません",
-      "SHOT_CLOCK": "時間切れで交代です",
+      "SHOT_CLOCK": "時間切れで交代です"
+    },
+    "bidaEndReason": {
+      "EIGHT_BALL_POCKETED": "8番を正しく落としました",
       "EIGHT_BALL_EARLY": "8番を早く落としました",
-      "EIGHT_BALL_WITH_SCRATCH": "8番と手球が同時に落ちました",
-      "EIGHT_BALL_WRONG_CONTACT": "違う球に先に当てて8番を落としました"
+      "EIGHT_BALL_WITH_FOUL": "ファウルのショットで8番が落ちました",
+      "EIGHT_BALL_WRONG_POCKET": "8番が違うポケットに落ちました",
+      "NO_PROGRESS": "引き分け：長い間どの球も落ちませんでした",
+      "SURRENDER": "プレイヤーが降参しました",
+      "ABANDONED": "プレイヤーが退出しました"
+    },
+    "bidaNotice": {
+      "CUE_BALL_OUT_OF_TABLE": "手球はテーブルの中に置いてください",
+      "CUE_BALL_BEYOND_HEAD_STRING": "手球はヘッドストリングの内側に置いてください",
+      "CUE_BALL_OVERLAPS": "手球を他の球に重ねることはできません",
+      "POCKET_NOT_CALLED": "ショットの前に8番のポケットを選んでください",
+      "SHOT_NOT_SETTLED": "ショットを完了できませんでした。もう一度打ってください"
+    },
+    "bidaMatch": {
+      "chooseGroup": "グループを選んでください",
+      "opponentChoosingGroup": "相手がグループを選んでいます...",
+      "breakDecision": "ブレイクが弱すぎました。このまま続けますか、ラックし直しますか？",
+      "opponentBreakDecision": "相手がブレイクについて決めています...",
+      "playOn": "このまま続ける",
+      "rerack": "ラックし直してブレイク",
+      "callPocket": "8番を入れるポケットをタップしてください",
+      "pocketCalled": "ポケットを指定しました。別のポケットをタップすると変更できます",
+      "moveCueBall": "手球を動かす",
+      "aimFromHere": "ここから狙う",
+      "placeCueBall": "テーブルをタップして手球を置いてください",
+      "placeCueBallBehindLine": "ヘッドストリングの内側をタップして手球を置いてください",
+      "breakShot": "ブレイクショット",
+      "ballsRolling": "球が動いています..."
     },
     "connectingMatch": "対戦セッションに接続中...",
     "red": "赤",

@@ -35,6 +35,10 @@ interface BidaScoreboardProps {
   isGameStarted?: boolean;
   isHost?: boolean;
   onStartGame?: () => void;
+  /** Length of the shot clock, for the timer ring. */
+  shotClockSeconds?: number;
+  /** Shown instead of whose turn it is, for example while the balls roll. */
+  activityText?: string | null;
 }
 
 export function BidaScoreboard({
@@ -53,6 +57,8 @@ export function BidaScoreboard({
   isGameStarted = true,
   isHost = false,
   onStartGame,
+  shotClockSeconds = 45,
+  activityText = null,
 }: BidaScoreboardProps) {
   const t = useTranslations('game');
   const isGameFinished = Boolean(winner);
@@ -95,7 +101,7 @@ export function BidaScoreboard({
                 timeLeft,
                 timeFraction,
                 isWarning: isTimerWarning,
-                totalTime: 45,
+                totalTime: shotClockSeconds,
               }
             : undefined
         }
@@ -150,6 +156,8 @@ export function BidaScoreboard({
                 <span>{t('waitingForHost')}</span>
               </Badge>
             )
+          ) : activityText ? (
+            activityText
           ) : isMyTurn ? (
             t('yourTurn')
           ) : (
@@ -184,7 +192,7 @@ export function BidaScoreboard({
                 timeLeft,
                 timeFraction,
                 isWarning: isTimerWarning,
-                totalTime: 45,
+                totalTime: shotClockSeconds,
               }
             : undefined
         }

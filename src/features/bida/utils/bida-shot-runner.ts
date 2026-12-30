@@ -1,6 +1,7 @@
 import type { BidaBall } from "../types";
-import { BIDA_PHYSICS_CONSTANTS } from "./bida-engine";
-import type { BidaSimulation, SimulationStepResult } from "./bida-simulation";
+import type { ShotReport } from "../types/match";
+import { BIDA_PHYSICS_CONSTANTS, type PoolSimulation } from "./bida-engine";
+import type { SimulationStepResult } from "./bida-simulation";
 
 export const STEP_MS = 1000 / BIDA_PHYSICS_CONSTANTS.STEP_HZ;
 /** Safety net only: every real shot stops on its own well before 20 s. */
@@ -22,19 +23,35 @@ export interface ShotFrame {
 export interface ShotRunner {
   /** Advances to the display timestamp; call once per animation frame. */
   advance: (frameTime: number) => ShotFrame;
+  /**
+   * Plays the rest of the shot at once, for a tab that went out of view. The
+   * frame it returns carries no sound events on purpose.
+   */
+  finish: () => ShotFrame;
   getBalls: () => BidaBall[];
   getPreviousBalls: () => BidaBall[];
-  /** Outcome of the whole shot so far, for the rules. */
+  /** Totals of the whole shot so far, for sound and display. */
   getResult: () => SimulationStepResult;
+  /**
+   * What the rules need (AC-35). Null until the balls have stopped, and null
+   * for good when they did not stop in time: that shot must not be settled.
+   */
+  getReport: () => ShotReport | null;
   getStepCount: () => number;
 }
+
+export type ShotRunnerSimulation = Pick<
+  PoolSimulation,
+  "step" | "syncBallPositions"
+> &
+  Partial<Pick<PoolSimulation, "getShotReport">>;
 
 export function stopAllBalls(balls: BidaBall[]): BidaBall[] {
   return balls.map((ball) => ({ ...ball, vx: 0, vy: 0 }));
 }
 
 export function createShotRunner(
-  simulation: Pick<BidaSimulation, "step" | "syncBallPositions">,
+  simulation: ShotRunnerSimulation,
   initialBalls: BidaBall[],
 ): ShotRunner {
   let balls = initialBalls;
@@ -42,6 +59,7 @@ export function createShotRunner(
   let lastFrameTime: number | null = null;
   let accumulatedMs = 0;
   let isSettled = false;
+  let hasTimedOut = false;
   let stepCount = 0;
   let result: SimulationStepResult = {
     pocketedIds: [],
@@ -66,6 +84,13 @@ export function createShotRunner(
       pocketedIds,
       hasCollisions: result.hasCollisions || stepResult.hasCollisions,
     };
+    if (!stepResult.isStillMoving) {
+      isSettled = true;
+    } else if (stepCount >= MAX_SHOT_STEPS) {
+      isSettled = true;
+      hasTimedOut = true;
+    }
+    if (isSettled) balls = stopAllBalls(balls);
     return stepResult;
   };
 
@@ -90,20 +115,28 @@ export function createShotRunner(
       const stepResult = runStep();
       frame.pocketedIds.push(...stepResult.pocketedIds);
       frame.hasCollisions ||= stepResult.hasCollisions;
-      isSettled = !stepResult.isStillMoving || stepCount >= MAX_SHOT_STEPS;
     }
 
-    if (isSettled) balls = stopAllBalls(balls);
     frame.leftoverMs = isSettled ? 0 : accumulatedMs;
     frame.isSettled = isSettled;
     return frame;
   };
 
+  const finish = (): ShotFrame => {
+    while (!isSettled) runStep();
+    // The renderer blends from the previous snapshot; there is nothing to blend.
+    previousBalls = balls;
+    return { pocketedIds: [], hasCollisions: false, leftoverMs: 0, isSettled };
+  };
+
   return {
     advance,
+    finish,
     getBalls: () => balls,
     getPreviousBalls: () => previousBalls,
     getResult: () => result,
+    getReport: () =>
+      isSettled && !hasTimedOut ? (simulation.getShotReport?.() ?? null) : null,
     getStepCount: () => stepCount,
   };
 }

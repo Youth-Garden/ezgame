@@ -177,6 +177,26 @@ function settle(
     : reject(MatchRejection.INVALID_REPORT);
 }
 
+function voidShot(state: MatchState, shotId: number): MatchUpdate {
+  const shot = state.pendingShot;
+  if (!shot) return reject(MatchRejection.WRONG_PHASE);
+  if (shot.shotId !== shotId) return reject(MatchRejection.STALE_SHOT);
+  const phaseBeforeShot = shot.isBreak
+    ? MatchPhase.BREAK
+    : shot.ballInHand === BallInHand.NONE
+      ? MatchPhase.AIMING
+      : MatchPhase.BALL_IN_HAND;
+  return accept({
+    ...state,
+    phase: phaseBeforeShot,
+    ballInHand: shot.ballInHand,
+    balls: shot.startBalls,
+    calledPocket: null,
+    pendingShot: null,
+    clockId: state.clockId + 1,
+  });
+}
+
 const restartClock = (state: MatchState): MatchState => ({
   ...state,
   clockId: state.clockId + 1,
@@ -281,6 +301,8 @@ export function applyAction(
   switch (action.type) {
     case MatchActionType.SHOT_SETTLED:
       return settle(state, action);
+    case MatchActionType.SHOT_VOIDED:
+      return voidShot(state, action.shotId);
     case MatchActionType.TIME_EXPIRED:
       return expireClock(state, action.clockId);
     case MatchActionType.SURRENDER:
