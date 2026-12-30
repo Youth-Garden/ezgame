@@ -209,13 +209,13 @@ async function load(target) {
 
 const results = [];
 const tab = await openTab("about:blank");
-if (CHECK.isTouch) {
-  const devtools = await tab.newCDPSession();
-  await devtools.send("Emulation.setTouchEmulationEnabled", {
-    enabled: true,
-    maxTouchPoints: 5,
-  });
-}
+const setSize = async (width, height) => {
+  if (CHECK.isTouch) {
+    await tab.emulate({ viewport: { width, height }, hasTouch: true });
+  } else {
+    await tab.setViewportSize({ width, height });
+  }
+};
 let currentPage = null;
 const record = (kind, text) => {
   const entry = `${kind}: ${String(text).replace(/\s+/g, " ").slice(0, 300)}`;
@@ -256,7 +256,7 @@ try {
     results.push(currentPage);
     try {
       const [[firstWidth, firstHeight]] = CHECK.sizes;
-      await tab.setViewportSize({ width: firstWidth, height: firstHeight });
+      await setSize(firstWidth, firstHeight);
       await load(target);
       await tab.evaluate(() => {
         window.__responsiveCheckMarker = true;
@@ -266,7 +266,7 @@ try {
       let lastLayout = null;
       currentPage.contentKept = true;
       for (const [width, height] of CHECK.sizes) {
-        await tab.setViewportSize({ width, height });
+        await setSize(width, height);
         await settle();
         lastLayout = await tab.evaluate(measureLayout);
         currentPage.sizes[`${width}x${height}`] = lastLayout;
@@ -286,6 +286,7 @@ try {
     }
   }
 } finally {
+  if (CHECK.isTouch) await tab.emulate(null).catch(() => null);
   await closeTab(tab);
 }
 console.log(`RESPONSIVE_RESULT ${JSON.stringify(results)}`);

@@ -9,11 +9,15 @@ const report = (page, code, isPass, detail) =>
 
 const tab = await openTab("about:blank");
 const devtools = await tab.newCDPSession();
-const setTouch = (isTouch) =>
-  devtools.send("Emulation.setTouchEmulationEnabled", {
-    enabled: isTouch,
-    maxTouchPoints: isTouch ? 5 : 1,
-  });
+let isTouchMode = false;
+const setTouch = async (isTouch, width = 360, height = 640) => {
+  isTouchMode = isTouch;
+  if (isTouch) {
+    await tab.emulate({ viewport: { width, height }, hasTouch: true });
+  } else {
+    await tab.emulate(null);
+  }
+};
 
 const opponent = (path, body) =>
   tab.evaluate(
@@ -101,10 +105,15 @@ function measureShell() {
     };
   });
 
+  const shell = document.querySelector(".game-shell");
+  const scrollY = Math.max(
+    root.scrollHeight - innerHeight,
+    shell ? shell.scrollHeight - shell.clientHeight : 0,
+  );
   return {
     isCoarse: matchMedia("(pointer: coarse)").matches,
     overflowX: root.scrollWidth - root.clientWidth,
-    overflowY: root.scrollHeight - innerHeight,
+    overflowY: scrollY,
     board: [round(board.width), round(board.height)],
     boardLeft: round(board.left),
     scoreboard: [round(scoreboard.width), round(scoreboard.height)],
@@ -141,13 +150,17 @@ function measureShell() {
 
 /* Containers and media queries settle on the next painted frame. */
 async function resize(width, height) {
-  await tab.setViewportSize({ width, height });
+  if (isTouchMode) {
+    await tab.emulate({ viewport: { width, height }, hasTouch: true });
+  } else {
+    await tab.setViewportSize({ width, height });
+  }
   await sleep(350);
 }
 
 async function start(game, width, height) {
-  await setTouch(true);
-  await resize(width, height);
+  await setTouch(true, width, height);
+  await sleep(350);
   await tab.goto(CHECK.opponentUrl, { waitUntil: "domcontentloaded" });
   const room = `SH${Date.now() % 1_000_000}`;
   await tab.goto(`${CHECK.baseUrl}/play/${game}/${room}?role=HOST`, {
@@ -340,10 +353,18 @@ async function checkGame({ game, limits, minimumCell }) {
       (low.overflowY > 1 || fits(low)),
     `board ${low.board.join("x")}, scroll ${low.overflowX}/${low.overflowY}`,
   );
-  await resize(640, 360);
-  display(await tab.screenshot({ type: "jpeg", quality: 60 }));
-  await resize(360, 640);
-  display(await tab.screenshot({ type: "jpeg", quality: 60 }));
+  if (CHECK.screenshots) {
+    await resize(640, 360);
+    await tab
+      .screenshot({ type: "jpeg", quality: 60 })
+      .then(display)
+      .catch(() => null);
+    await resize(360, 640);
+    await tab
+      .screenshot({ type: "jpeg", quality: 60 })
+      .then(display)
+      .catch(() => null);
+  }
 }
 
 try {
@@ -356,6 +377,7 @@ try {
   }
 } finally {
   await setTouch(false).catch(() => null);
+  await devtools.detach().catch(() => null);
   await closeTab(tab);
 }
 console.log(`SHELL_RESULT ${JSON.stringify(results)}`);
