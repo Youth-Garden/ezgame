@@ -14,6 +14,8 @@ import {
   formatSocialShareUrl,
 } from "@/shared/constants/social-share";
 import { Icons } from "@/shared/icons";
+import { TransportKind } from "@/shared/lib/realtime/room-channel";
+import { useAppStore } from "@/shared/store/app.store";
 import { type PortalProps } from "@/shared/types/portal.types";
 import { useCopyToClipboard } from "@uidotdev/usehooks";
 import { useTranslations } from "next-intl";
@@ -33,6 +35,7 @@ export function InviteShareDialog({
 }: PortalProps<InviteShareDialogData>) {
   const tNav = useTranslations("nav");
   const tCommon = useTranslations("common");
+  const transportKind = useAppStore((state) => state.transportKind);
   const [, copyToClipboard] = useCopyToClipboard();
   const [copied, setCopied] = useState(false);
 
@@ -105,6 +108,11 @@ export function InviteShareDialog({
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-5 pt-3">
+          {transportKind === TransportKind.LOCAL && (
+            <p className="w-full rounded-xl bg-muted/60 px-3.5 py-2.5 text-center text-xs font-medium text-muted-foreground">
+              {tNav("localInviteNotice")}
+            </p>
+          )}
           {/* QR Code Container with Shared Tactile Card Frame and Center Brand Icon */}
           <div className="flex flex-col items-center gap-2.5">
             <Card

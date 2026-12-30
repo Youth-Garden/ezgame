@@ -1,9 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { RealtimeChannel } from "@supabase/supabase-js";
-import { getSupabaseClient, isSupabaseConfigured } from "@/shared/lib/supabase";
 import { getAvatarUrl, type AvatarStyle } from "@/shared/lib/avatar";
+import {
+  ChannelStatus,
+  TransportKind,
+  createRoomChannel,
+  getOrCreateClientId,
+  getTransportKind,
+  renewClientId,
+  type RoomChannel,
+} from "@/shared/lib/realtime";
+import { useAppStore } from "@/shared/store/app.store";
 import {
   PlayerRole,
   type PlayerPresence,
@@ -63,16 +71,6 @@ interface WerewolfDeal {
 }
 
 const LEAVE_GRACE_MS = 10000;
-
-function getOrCreateClientId(): string {
-  if (typeof window === "undefined") return "client_ssr";
-  let id = window.sessionStorage.getItem("client_id");
-  if (!id) {
-    id = `client_${Math.random().toString(36).substring(2, 9)}`;
-    window.sessionStorage.setItem("client_id", id);
-  }
-  return id;
-}
 
 function toPublicState(state: WerewolfMatchState): WerewolfPublicState {
   return {
@@ -260,10 +258,16 @@ export function useWerewolfRoom({
   allowBots?: boolean;
 }) {
   const { profile } = usePlayerProfile();
-  const [clientId] = useState(() => getOrCreateClientId());
-  const [isConfigured] = useState(() => isSupabaseConfigured());
+  const [clientId, setClientId] = useState(() => getOrCreateClientId());
+  const [transportKind] = useState<TransportKind>(() => getTransportKind());
+  const [channelStatus, setChannelStatus] = useState<ChannelStatus>(() =>
+    transportKind === TransportKind.NONE
+      ? ChannelStatus.CLOSED
+      : ChannelStatus.CONNECTING,
+  );
   const [peers, setPeers] = useState<PlayerPresence[]>([]);
-  const [isChannelReady, setIsChannelReady] = useState(false);
+  const isChannelReady = channelStatus === ChannelStatus.READY;
+  const isConfigured = transportKind === TransportKind.SUPABASE;
   const [deal, setDeal] = useState<WerewolfDeal | null>(null);
   const [publicState, setPublicState] = useState<WerewolfPublicState | null>(
     null,
@@ -334,12 +338,16 @@ export function useWerewolfRoom({
     };
   }, [roomCode]);
 
-  const channelRef = useRef<RealtimeChannel | null>(null);
+  const channelRef = useRef<RoomChannel<WerewolfRealtimeEvent> | null>(null);
   const hostStateRef = useRef<WerewolfMatchState | null>(null);
   const dealRef = useRef<WerewolfDeal | null>(null);
   const peersRef = useRef<PlayerPresence[]>([]);
   const profileRef = useRef<PlayerProfile | null>(null);
   const clientIdRef = useRef(clientId);
+
+  useEffect(() => {
+    clientIdRef.current = clientId;
+  }, [clientId]);
   const phaseTimerRef = useRef<NodeJS.Timeout | null>(null);
   const leaveTimersRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
   const lastMergedStateRef = useRef<WerewolfMatchState | null>(null);
@@ -437,33 +445,26 @@ export function useWerewolfRoom({
 
   const isGameStarted = deal !== null;
 
-  const sendEvent = useCallback(
-    async (event: WerewolfRealtimeEvent) => {
-      if (isConfigured && channelRef.current) {
-        try {
-          // P1 (g): measure the ack latency (channel uses ack: true).
-          const startedAt = Date.now();
-          await channelRef.current.send({
-            type: "broadcast",
-            event: "game_event",
-            payload: event,
-          });
-          const ackMs = Date.now() - startedAt;
-          const prev = broadcastLatencyRef.current;
-          const count = prev.count + 1;
-          broadcastLatencyRef.current = {
-            lastMs: ackMs,
-            avgMs: (prev.avgMs * prev.count + ackMs) / count,
-            count,
-          };
-          setLastBroadcastAckMs(ackMs);
-        } catch {
-          // Broadcast failures are non-fatal; the next state sync recovers.
-        }
-      }
-    },
-    [isConfigured],
-  );
+  const sendEvent = useCallback(async (event: WerewolfRealtimeEvent) => {
+    if (!channelRef.current) return;
+    try {
+      // P1 (g): measure the ack latency (channel uses ack: true).
+      const startedAt = Date.now();
+      const sent = await channelRef.current.send(event);
+      if (!sent) return;
+      const ackMs = Date.now() - startedAt;
+      const prev = broadcastLatencyRef.current;
+      const count = prev.count + 1;
+      broadcastLatencyRef.current = {
+        lastMs: ackMs,
+        avgMs: (prev.avgMs * prev.count + ackMs) / count,
+        count,
+      };
+      setLastBroadcastAckMs(ackMs);
+    } catch {
+      // Broadcast failures are non-fatal; the next state sync recovers.
+    }
+  }, []);
 
   // P1 (e/f): send one slim STATE_SYNC with a monotonic seq + host clock.
   const sendStateSyncNow = useCallback(
@@ -725,6 +726,7 @@ export function useWerewolfRoom({
     derivedRoles,
     witchPotionsUsed,
     convertedPlayerId,
+    clientId,
   ]);
 
   const matchStateRef = useRef<WerewolfMatchState | null>(null);
@@ -1170,62 +1172,31 @@ export function useWerewolfRoom({
   }, [handleRealtimeEvent]);
 
   useEffect(() => {
-    if (!roomCode || !isConfigured) return;
+    if (!roomCode) return;
 
     let active = true;
-    const supabase = getSupabaseClient();
-    const channelName = `room-${roomCode}`;
-    const channel = supabase.channel(channelName, {
-      config: {
-        private: false,
-        presence: {
-          key: clientId,
-        },
-        broadcast: {
-          self: false,
-          ack: true,
-        },
-      },
-    });
-    channelRef.current = channel;
+    let hasRequestedSync = false;
+    let syncTimer: ReturnType<typeof setTimeout> | null = null;
+    let previousPeerIds = new Set<string>();
+    const leaveTimers = leaveTimersRef.current;
 
-    const syncPeers = async () => {
-      if (!active) return;
-      const presenceState = channel.presenceState<PlayerPresence>();
-      const currentPeers: PlayerPresence[] = [];
-      Object.values(presenceState).forEach((presences) => {
-        presences.forEach((peer) => currentPeers.push(peer));
-      });
-      setPeers(currentPeers);
-    };
+    useAppStore.getState().setTransportKind(transportKind);
 
-    channel
-      .on("presence", { event: "sync" }, syncPeers)
-      .on("presence", { event: "join" }, ({ newPresences }) => {
+    const channel = createRoomChannel<WerewolfRealtimeEvent>(roomCode, {
+      onPeers: (nextPeers) => {
         if (!active) return;
-        const incoming = newPresences as unknown as PlayerPresence[];
-        setPeers((prev) => {
-          const ids = new Set(prev.map((peer) => peer.id));
-          const added = incoming.filter((peer) => !ids.has(peer.id));
-          return [...prev, ...added];
-        });
-        incoming.forEach((peer) => {
-          const timer = leaveTimersRef.current.get(peer.id);
+        setPeers(nextPeers);
+        const nextIds = new Set(nextPeers.map((peer) => peer.id));
+        nextIds.forEach((id) => {
+          const timer = leaveTimersRef.current.get(id);
           if (timer) {
             clearTimeout(timer);
-            leaveTimersRef.current.delete(peer.id);
+            leaveTimersRef.current.delete(id);
           }
         });
-      })
-      .on("presence", { event: "leave" }, ({ leftPresences }) => {
-        if (!active) return;
-        const leftIds = new Set(
-          (leftPresences as unknown as PlayerPresence[]).map((peer) => peer.id),
-        );
-        setPeers((prev) => prev.filter((peer) => !leftIds.has(peer.id)));
         if (isHostRef.current && dealRef.current) {
-          leftIds.forEach((id) => {
-            if (id === clientIdRef.current) return;
+          previousPeerIds.forEach((id) => {
+            if (nextIds.has(id) || id === clientIdRef.current) return;
             const existing = leaveTimersRef.current.get(id);
             if (existing) clearTimeout(existing);
             const timer = setTimeout(() => {
@@ -1237,59 +1208,72 @@ export function useWerewolfRoom({
             leaveTimersRef.current.set(id, timer);
           });
         }
-      })
-      .on("broadcast", { event: "game_event" }, ({ payload }) => {
+        previousPeerIds = nextIds;
+      },
+      onEvent: (event) => {
         if (!active) return;
-        if (payload) {
-          handleRealtimeEventRef.current?.(payload as WerewolfRealtimeEvent);
-        }
-      })
-      .subscribe(async (status) => {
-        if (status === "SUBSCRIBED") {
-          setIsChannelReady(true);
-          await channel.track({
-            id: clientId,
-            role: PlayerRole.SPECTATOR,
-            joinedAt: Date.now(),
-            name: profileRef.current?.name,
-            avatarSeed: profileRef.current?.avatarSeed,
-            avatarStyle: profileRef.current?.avatarStyle,
-          });
-          // Late joiners ask the host for the current deal + state.
-          setTimeout(() => {
-            if (active) {
-              void sendEvent({
-                type: WerewolfRealtimeEventType.WEREWOLF_REQUEST_SYNC,
-                payload: {
-                  from: clientId,
-                  timestamp: Date.now(),
-                  hasDeal: dealRef.current !== null,
-                },
-              });
-            }
+        handleRealtimeEventRef.current?.(event);
+      },
+      onStatus: (status) => {
+        if (!active) return;
+        setChannelStatus(status);
+        useAppStore.getState().setChannelStatus(status);
+        if (status === ChannelStatus.READY && !hasRequestedSync) {
+          hasRequestedSync = true;
+          syncTimer = setTimeout(() => {
+            if (!active) return;
+            void sendEvent({
+              type: WerewolfRealtimeEventType.WEREWOLF_REQUEST_SYNC,
+              payload: {
+                from: clientId,
+                timestamp: Date.now(),
+                hasDeal: dealRef.current !== null,
+              },
+            });
           }, 800);
         }
-      });
+      },
+      onClientIdTaken: () => {
+        if (!active) return;
+        active = false;
+        channel.leave();
+        channelRef.current = null;
+        setClientId(renewClientId());
+      },
+    });
+    channelRef.current = channel;
+
+    channel.join({
+      id: clientId,
+      role: PlayerRole.SPECTATOR,
+      joinedAt: Date.now(),
+      name: profileRef.current?.name,
+      avatarSeed: profileRef.current?.avatarSeed,
+      avatarStyle: profileRef.current?.avatarStyle,
+    });
 
     return () => {
       active = false;
+      if (syncTimer) {
+        clearTimeout(syncTimer);
+      }
       if (phaseTimerRef.current) {
         clearTimeout(phaseTimerRef.current);
         phaseTimerRef.current = null;
       }
-      // P1 (c): drop any vote-phase sync still waiting in the debounce.
       if (syncDebounceRef.current) {
         clearTimeout(syncDebounceRef.current);
         syncDebounceRef.current = null;
       }
-      leaveTimersRef.current.forEach((timer) => clearTimeout(timer));
-      leaveTimersRef.current.clear();
-      if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
+      leaveTimers.forEach((timer) => clearTimeout(timer));
+      leaveTimers.clear();
+      channel.leave();
+      if (channelRef.current === channel) {
         channelRef.current = null;
       }
+      useAppStore.getState().setChannelStatus(null);
     };
-  }, [roomCode, isConfigured, clientId, sendEvent]);
+  }, [roomCode, clientId, transportKind, sendEvent]);
 
   return {
     roomCode,
@@ -1299,6 +1283,8 @@ export function useWerewolfRoom({
     allowBots,
     isChannelReady,
     isSupabaseConfigured: isConfigured,
+    transportKind,
+    channelStatus,
     isGameStarted,
     targetPlayerCount,
     matchState,

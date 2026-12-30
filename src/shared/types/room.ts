@@ -46,6 +46,11 @@ export interface PlayerPresence {
   avatarStyle?: string;
   /** Test bot (Werewolf bots, test-only): set by the bot's presence track. */
   isBot?: boolean;
+  /** Random per page load, never stored: tells two pages with one ID apart. */
+  connectionId?: string;
+  inMatch?: boolean;
+  /** The seated opponent this client plays against; holds a seat on reload. */
+  opponentId?: string;
 }
 
 export enum RealtimeEventType {

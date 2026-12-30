@@ -45,19 +45,26 @@ flowchart TD
 
 ## 3. Realtime Synchronization Architecture
 
-Match synchronization relies on a dual-protocol model:
+Match synchronization runs over a unified `RoomChannel` transport abstraction (`src/shared/lib/realtime/`):
+
+- **Transport Selection (`selectTransport`)**: Decided once per page load.
+  - `SUPABASE`: Used whenever `isSupabaseConfigured()` is true. A Supabase failure never falls back to `LOCAL`; it stays on `SUPABASE`, shows a "Reconnecting" state, and retries.
+  - `LOCAL`: Used when Supabase is not configured and `BroadcastChannel` is available. Connects tabs within one browser profile on the same origin, using `HELLO`, `PRESENCE`, `PING`/`PONG`, `ID_TAKEN`, `BYE`, and `EVENT` messages on channel `room-<CODE>`.
+  - `NONE`: Used when neither Supabase nor `BroadcastChannel` is available; `send` resolves to `false` and the UI displays an unavailable notice with a lobby button.
+- **Deterministic Room Seats (`computeRoomSeats`)**: Every client in a two-player game derives seats from the same peer list. Explicit `?role=SPECTATOR` visitors never take a seat; seated players in an active match hold their opponent's seat across reloads; third visitors become spectators without disturbing the match.
+- **Duplicated Tab Recovery**: When a duplicated tab copies `sessionStorage`, the existing tab detects the duplicate `client_id` via distinct in-memory `connectionId` values and sends `ID_TAKEN`. The newcomer renews its `client_id`, clears the copied `role_<CODE>`, and rejoins.
 
 ```mermaid
 sequenceDiagram
     participant Player1 as Player X (Host)
-    participant Channel as Supabase Realtime Channel
+    participant Channel as RoomChannel (Supabase or Local BroadcastChannel)
     participant Player2 as Player O (Peer)
 
-    Note over Player1,Player2: Room Presence & Role Handshake
-    Player1->>Channel: Presence Join (ClientId, Role X, Profile)
-    Player2->>Channel: Presence Join (ClientId, Role O, Profile)
-    Channel-->>Player1: Sync Event (Opponent Online)
-    Channel-->>Player2: Sync Event (Opponent Online)
+    Note over Player1,Player2: Room Presence & Deterministic Seat Handshake
+    Player1->>Channel: Join (ClientId, Requested Role, Profile)
+    Player2->>Channel: Join (ClientId, Requested Role, Profile)
+    Channel-->>Player1: Peers Sync (computeRoomSeats -> Opponent Online)
+    Channel-->>Player2: Peers Sync (computeRoomSeats -> Opponent Online)
 
     Note over Player1,Player2: Authoritative State Handshake
     Player2->>Channel: REQUEST_ROOM_SYNC
@@ -72,6 +79,7 @@ sequenceDiagram
 
 ### Protocol Resilience Strategy
 
-1. Debounced Presence Disconnect: A 4-second grace period prevents layout flickering during minor network jitter or page reloads (F5).
-2. Authoritative Re-sync: Reconnecting peers broadcast `REQUEST_ROOM_SYNC`. The active peer replies with an immutable snapshot, ensuring game continuity.
-3. Turn Timer Fallback: If a client experiences a timeout, the active client broadcasts `GAME_TIMEOUT_PASS_TURN` to maintain synchronized progression.
+1. Debounced Presence Disconnect: A 4-second grace period prevents layout flickering during minor network jitter or page reloads (F5), followed by a 15-second disconnect grace before declaring a forfeit win.
+2. Hidden-Tab Liveness: In `LOCAL` mode, only visible tabs prune silent peers (after 3 missed 2-second pings), while hidden tabs still answer `PING` with `PONG` from the message handler so neither side appears offline.
+3. Authoritative Re-sync: Reconnecting peers broadcast `REQUEST_ROOM_SYNC`. The active peer replies with an immutable snapshot, ensuring game continuity.
+4. Turn Timer Fallback: If a client experiences a timeout, the active client broadcasts `GAME_TIMEOUT_PASS_TURN` to maintain synchronized progression.

@@ -6,6 +6,7 @@ import {
   MultiplayerWaitingRoom,
   type WaitingRoomPlayer,
 } from "@/shared/components/multiplayer-waiting-room";
+import { TransportKind } from "@/shared/lib/realtime/room-channel";
 import type { WerewolfRoomPlayer } from "../hooks/use-werewolf-room";
 import { isBotClientId, isBotDisplayName } from "../bots/bot-names";
 
@@ -15,7 +16,7 @@ export interface WerewolfWaitingRoomProps {
   minPlayers: number;
   maxPlayers: number;
   targetPlayerCount?: number;
-  isSupabaseConfigured: boolean;
+  transportKind: TransportKind;
   isChannelReady: boolean;
   onStartGame: () => void;
   /** Game-specific extra under the footer (bot controls in test rooms). */
@@ -34,7 +35,7 @@ export const WerewolfWaitingRoom: React.FC<WerewolfWaitingRoomProps> = ({
   minPlayers,
   maxPlayers,
   targetPlayerCount = minPlayers,
-  isSupabaseConfigured,
+  transportKind,
   isChannelReady,
   onStartGame,
   footer,
@@ -53,11 +54,12 @@ export const WerewolfWaitingRoom: React.FC<WerewolfWaitingRoomProps> = ({
   // earliest non-bot joiner (same rule useWerewolfRoom uses for isHost).
   const hostId = players.find((player) => !player.isBot)?.id ?? null;
 
-  const connectionState = !isSupabaseConfigured
-    ? "offline"
-    : !isChannelReady
-      ? "joining"
-      : "ready";
+  const connectionState =
+    transportKind === TransportKind.NONE
+      ? "offline"
+      : !isChannelReady
+        ? "joining"
+        : "ready";
 
   return (
     <MultiplayerWaitingRoom

@@ -17,8 +17,11 @@
  * manager hook stops every client on unmount, and closing the tab drops
  * the socket, so presence `leave` fires for every bot.
  */
-import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
-import { createBotSupabaseClient } from "@/shared/lib/supabase";
+import {
+  ChannelStatus,
+  createRoomChannel,
+  type RoomChannel,
+} from "@/shared/lib/realtime";
 import { PlayerRole } from "@/shared/types";
 import {
   deriveExecutionerTarget,
@@ -81,8 +84,8 @@ export class BotClient {
   private readonly roomCode: string;
   private readonly onLog?: (entry: BotLogEntry) => void;
 
-  private channel: RealtimeChannel | null = null;
-  private supabaseClient: SupabaseClient | null = null;
+  private channel: RoomChannel<WerewolfRealtimeEvent> | null = null;
+  private syncTimer: ReturnType<typeof setTimeout> | null = null;
   private started = false;
   private deal: BotDeal | null = null;
   private roles: WerewolfRole[] | null = null;
@@ -111,72 +114,62 @@ export class BotClient {
   start(): void {
     if (this.started) return;
     this.started = true;
-    const supabase = createBotSupabaseClient();
-    this.supabaseClient = supabase;
-    const channel = supabase.channel(`room-${this.roomCode}`, {
-      config: {
-        private: false,
-        presence: { key: this.clientId },
-        broadcast: { self: false, ack: true },
+    let hasRequestedSync = false;
+    const channel = createRoomChannel<WerewolfRealtimeEvent>(
+      this.roomCode,
+      {
+        onEvent: (event) => this.handleGameEvent(event),
+        onStatus: (status) => {
+          if (status !== ChannelStatus.READY || hasRequestedSync) return;
+          hasRequestedSync = true;
+          this.syncTimer = setTimeout(() => {
+            if (!this.started) return;
+            void this.sendEvent({
+              type: WerewolfRealtimeEventType.WEREWOLF_REQUEST_SYNC,
+              payload: {
+                from: this.clientId,
+                timestamp: Date.now(),
+                hasDeal: this.deal !== null,
+              },
+            });
+          }, REQUEST_SYNC_DELAY_MS);
+        },
       },
-    });
+      { useDedicatedClient: true },
+    );
     this.channel = channel;
-    channel
-      .on("broadcast", { event: "game_event" }, ({ payload }) => {
-        if (payload) this.handleGameEvent(payload as WerewolfRealtimeEvent);
-      })
-      .subscribe(async (status) => {
-        if (status !== "SUBSCRIBED") return;
-        await channel.track({
-          id: this.clientId,
-          role: PlayerRole.SPECTATOR,
-          joinedAt: Date.now(),
-          name: this.name,
-          avatarSeed: this.clientId,
-          avatarStyle: "bottts-neutral",
-          isBot: true,
-        });
-        // Late joiners ask the host for the current deal + state, like
-        // any human client (REQUEST_SYNC, hasDeal = whether we hold one).
-        setTimeout(() => {
-          if (!this.started) return;
-          void this.sendEvent({
-            type: WerewolfRealtimeEventType.WEREWOLF_REQUEST_SYNC,
-            payload: {
-              from: this.clientId,
-              timestamp: Date.now(),
-              hasDeal: this.deal !== null,
-            },
-          });
-        }, REQUEST_SYNC_DELAY_MS);
-      });
+    channel.join({
+      id: this.clientId,
+      role: PlayerRole.SPECTATOR,
+      joinedAt: Date.now(),
+      name: this.name,
+      avatarSeed: this.clientId,
+      avatarStyle: "bottts-neutral",
+      isBot: true,
+    });
   }
 
   /** Leave the channel and stop the decision loop (G-5). */
   stop(): void {
     this.started = false;
+    if (this.syncTimer) {
+      clearTimeout(this.syncTimer);
+      this.syncTimer = null;
+    }
     if (this.actionTimer) {
       clearTimeout(this.actionTimer);
       this.actionTimer = null;
     }
     if (this.channel) {
-      this.supabaseClient?.removeChannel(this.channel);
+      this.channel.leave();
       this.channel = null;
     }
-    // The bot owns its client (one socket per bot): disconnect it so its
-    // presence `leave` fires immediately (G-5).
-    this.supabaseClient?.realtime.disconnect();
-    this.supabaseClient = null;
   }
 
   private async sendEvent(event: WerewolfRealtimeEvent): Promise<void> {
     if (!this.channel) return;
     try {
-      await this.channel.send({
-        type: "broadcast",
-        event: "game_event",
-        payload: event,
-      });
+      await this.channel.send(event);
     } catch {
       // Broadcast failures are non-fatal; the next state sync recovers.
     }

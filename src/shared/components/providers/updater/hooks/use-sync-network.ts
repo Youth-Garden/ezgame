@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { useAppStore } from "@/shared/store/app.store";
+import { useEffect, useSyncExternalStore } from "react";
+import { getTransportKind } from "@/shared/lib/realtime";
 import { isSupabaseConfigured as checkSupabase } from "@/shared/lib/supabase";
+import { useAppStore } from "@/shared/store/app.store";
 
 export interface NetworkState {
   online: boolean | null;
@@ -31,26 +32,20 @@ export function useSyncNetwork(): NetworkState {
     getSnapshot,
     getServerSnapshot,
   );
-  const [mounted, setMounted] = useState(false);
   const setIsOnline = useAppStore((state) => state.setIsOnline);
   const setIsSupabaseConfigured = useAppStore(
     (state) => state.setIsSupabaseConfigured,
   );
+  const setTransportKind = useAppStore((state) => state.setTransportKind);
 
   useEffect(() => {
-    setMounted(true);
     setIsSupabaseConfigured(checkSupabase());
-  }, [setIsSupabaseConfigured]);
+    setTransportKind(getTransportKind());
+  }, [setIsSupabaseConfigured, setTransportKind]);
 
   useEffect(() => {
     setIsOnline(Boolean(isOnline));
-    if (!mounted) return;
-    if (isOnline) {
-      console.log("[NetworkSync] Internet connection restored.");
-    } else {
-      console.warn("[NetworkSync] Internet connection lost.");
-    }
-  }, [isOnline, mounted, setIsOnline]);
+  }, [isOnline, setIsOnline]);
 
   return { online: isOnline };
 }

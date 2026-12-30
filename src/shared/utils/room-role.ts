@@ -32,3 +32,8 @@ export function persistRoomRole(roomCode: string, role: PlayerRole): void {
     window.sessionStorage.setItem(`role_${roomCode}`, role);
   }
 }
+
+export function clearRoomRole(roomCode: string): void {
+  if (typeof window === "undefined") return;
+  window.sessionStorage.removeItem(`role_${roomCode}`);
+}

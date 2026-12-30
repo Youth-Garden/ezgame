@@ -63,7 +63,7 @@ export const WerewolfPlayPage: React.FC = () => {
     players,
     isHost,
     isChannelReady,
-    isSupabaseConfigured,
+    transportKind,
     isGameStarted,
     targetPlayerCount,
     matchState,
@@ -231,7 +231,7 @@ export const WerewolfPlayPage: React.FC = () => {
                 minPlayers={DEFAULT_WEREWOLF_CONFIG.minPlayers}
                 maxPlayers={DEFAULT_WEREWOLF_CONFIG.maxPlayers}
                 targetPlayerCount={targetPlayerCount}
-                isSupabaseConfigured={isSupabaseConfigured}
+                transportKind={transportKind}
                 isChannelReady={isChannelReady}
                 onStartGame={startGame}
               />

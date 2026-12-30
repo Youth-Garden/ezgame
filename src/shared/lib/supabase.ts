@@ -54,5 +54,3 @@ export function isSupabaseConfigured(): boolean {
     !key.includes("dummy_key"),
   );
 }
-
-export const supabase = getSupabaseClient();
