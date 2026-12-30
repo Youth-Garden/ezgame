@@ -73,6 +73,15 @@ What exists: custom deterministic engine (`utils/bida-engine.ts`, fixed 1/240 s 
 | B-13 | Foul texts are hard-coded in English, the timeout text in Vietnamese. | CODE |
 | B-14 | Cushion sound files exist but are unused; hit volume ignores impact speed. | CODE |
 
+### Defects found during QA verification (BIDA-00, 2026-12-25)
+
+Source: `Kaitou/ez-qa:docs/plans/ezgame-hoan-thien/billiards/qa-report.md` (verified on `Kaitou/ez-game-bida`, commit `2a7f762`). Triaged on 2026-12-30.
+
+| ID | Severity | Defect | Where | Evidence |
+|---|---|---|---|---|
+| Q-12 | Major | Billiards does not fit a phone in landscape (`844x390`). The table starts 170 px from the top of a 390 px screen, pushing its lower part and most of the power bar below the viewport so the player must scroll between aiming and shooting. | `F/bida/pages/bida-play-page.tsx`, `F/bida/components/bida-table-2d.tsx`, `F/bida/components/bida-power-bar.tsx` | QA E2E (`qa-report.md`) |
+| Q-13 | Minor | A hidden shooter tab stops an online match for both players. When HOST shoots and hides the tab before balls stop, `requestAnimationFrame` pauses, simulation stalls, and neither player can shoot (measured 9 s+). Present on `98d959e` by design. Expected behaviour decided in `decisions.md` D-32. | `F/bida/hooks/use-bida-game.ts`, `F/bida/utils/bida-shot-runner.ts`, `F/bida/hooks/use-bida-realtime-sync.ts` | QA E2E (`qa-report.md`) |
+
 Simulation check (RAN): 150 seeded shots, 75 of them full-power breaks, left no ball outside the table, no overlap, no invalid number, and all stopped. The run took 0.7 s. A centre hit at 300 px/s travelled 292.1 px against 290.7 px by hand. The project profile separately records 36/36 billiards tests passing.
 
 ## 4. Platform

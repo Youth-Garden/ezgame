@@ -1,6 +1,6 @@
 # EzGame Backlog
 
-Updated: 2026-12-25. Owner of this file: lead BA. Work happens in `D:/learn/ezgame-team`, branch `ezgame-hoan-thien`, baseline `98d959e`. Defect IDs refer to `inventory.md`.
+Updated: 2026-12-30. Owner of this file: lead BA. Work happens in `D:/learn/ezgame-team`, branch `ezgame-hoan-thien`, baseline `98d959e`. Defect IDs refer to `inventory.md`.
 
 **Team handover (2026-12-25):** Switched all active roles (BA, FE, GAME, QA) to Antigravity (`--agent antigravity`); old Claude sessions retired. All active team branches have clean working trees with work committed locally (not pushed).
 
@@ -68,9 +68,9 @@ Room options per game:
 
 Werewolf already reads its options.
 
-### Defects from the QA baseline
+### Defects from the QA baseline and verification
 
-Source: `qa-baseline.md` in the QA branch. In the order to fix. Rows for different roles run at the same time:
+Source: `qa-baseline.md` and `billiards/qa-report.md` in the QA branch (`Kaitou/ez-qa`). In the order to fix. Rows for different roles run at the same time:
 
 | Order | ID | Severity | Fix | Role | When |
 |---|---|---|---|---|---|
@@ -85,6 +85,8 @@ Source: `qa-baseline.md` in the QA branch. In the order to fix. Rows for differe
 | 9 | Q-05 | Minor | Type error in `werewolf-rules.test.ts` line 1169 | GAME | FND-01, with Q-04 |
 | 10 | Q-02 | Major | 60 lint errors | FE; GAME for billiards rules and engine files | See below |
 | 11 | Q-06 | Minor | Add `.gitattributes` with LF; format the 15 files that really differ | FE | Two own commits, when no other branch is open on those files |
+| 12 | Q-12 | Major | Billiards does not fit a landscape phone (`844x390`): table starts 170 px from top, pushing lower table and power bar below viewport | GAME, UI | BIDA-03 / BIDA-04a verification and BIDA-07 (AC-66, AC-67); targeted in Wave 2 GAME track |
+| 13 | Q-13 | Minor | Hiding the shooter's browser tab during a rolling shot pauses `requestAnimationFrame` and stalls an online match for both players (9 s+) | BA (decided in D-32), GAME, FE | Local catch-up in BIDA-04a (AC-46); online non-stalling settle in BIDA-04b (D-32); eliminated by server authority in BIDA-08 |
 
 **Lint until Q-02 is closed:** an item may not raise the count above 60 errors, and leaves no errors in the files it rewrites. `use-game-room.ts` is cleaned in FND-05, the billiards page and hooks in BIDA-04a and BIDA-04b, each other game in its P2 item. FE clears the rest before BIDA-09. The full gate in section 1 applies again from then on.
 
@@ -163,10 +165,20 @@ Names come from `.env.example`. The team copy has no `.env.local`.
 
 Solo, shared-device, rules, simulation and responsive work need no variable.
 
-## 9. Current assignments (post-handover, 2026-12-25)
+## 9. Current assignments and Wave 2 plan (updated 2026-12-30)
 
-1. **QA (`Kaitou/ez-qa`, HEAD `348212c`)**: BIDA-00 verified (`2a7f762`); run play-page shell checks on FND-03 (`Kaitou/ez-fe`, `e4d2228`), then verify BIDA-01 (`ez-game-bida-01`, `f734147`), BIDA-02 (`ez-game-bida-02`, `5d7c745`), and BIDA-04a (`ez-game-bida-04a`, `5c1cefb`).
+### Active / Wrapping Up (Wave 1)
+
+1. **QA (`Kaitou/ez-qa`, HEAD `348212c`)**: BIDA-00 verified (`2a7f762`; Q-12 and Q-13 triaged); run play-page shell checks on FND-03 (`Kaitou/ez-fe`, `e4d2228`), then verify BIDA-01 (`ez-game-bida-01`, `f734147`), BIDA-02 (`ez-game-bida-02`, `5d7c745`), and BIDA-04a (`ez-game-bida-04a`, `5c1cefb`).
 2. **FE (`ez-fe-fnd02`, HEAD `42bb560`)**: Finish FND-02 (fix TS2322 in `local-room-channel.ts:67`, channel transport tests, wire `use-room-realtime.ts`, UI/store/i18n/docs, Werewolf hooks/bots), then proceed to FND-06 and FND-05.
-3. **GAME (`ez-game-bida-04a`, HEAD `5c1cefb`)**: Complete final build/typecheck for BIDA-04a before QA verification, then proceed to FND-01 (with Q-04 and Q-05), BIDA-06, and BIDA-04b (once FND-05 is ready).
+3. **GAME (`ez-game-bida-04a`, HEAD `5c1cefb`)**: Complete final build/typecheck for BIDA-04a before QA verification.
 
-These run in parallel without editing the same files. GAME owns `package.json` in this round.
+### Next Parallel Wave (Wave 2 — conflict-free specs in `wave-2-plan.md`)
+
+Full task specifications, acceptance criteria, and strict disjoint file boundaries are in `docs/plans/ezgame-hoan-thien/wave-2-plan.md`:
+
+1. **BE (`WAVE2-BE` / `PLAT-06`)**: Harden `src/app/api/rooms/` — strict `GameType`/`RoomStatus` and per-game room option validation, capacity & caller guard on `PUT`, explicit room expiry semantics, `route.test.ts` unit tests, and `docs/API.md` update.
+2. **FE (`WAVE2-FE` / `WORD-01`, `WORD-02`, `WORD-03`)**: Fix unfinished word games (`src/features/word-duel/`, `src/features/word-grid/`, `src/features/vocab-blitz/`) resolving D-01, D-02, D-03, and D-04, with pure rules, end conditions (D-18), surrender/rematch handling, unit tests, and `docs/games/word-games.md` update (D-33).
+3. **GAME (`WAVE2-GAME` / `BIDA-03`, `BIDA-06`, `BIDA-05` core)**: Execute next billiards items after BIDA-04a inside `src/features/bida/`, `src/app/play/bida/solo/`, and `tests/sim/bida-game.ts`: spin/controls polish + Q-12 landscape 844x390 layout fit (`BIDA-03`), 3-level deterministic AI opponent + Web Worker + bot-vs-bot sim (`BIDA-06`), and local 2P/solo match page & persistence (`BIDA-05` core; lobby dialog wiring waits for FND-06).
+
+All three Wave 2 tracks have strictly disjoint write scopes (no shared edits to `src/shared/*`, `src/messages/*`, `src/features/lobby/*`, or `package.json`).

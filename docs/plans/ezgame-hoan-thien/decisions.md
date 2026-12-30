@@ -235,3 +235,22 @@ Reverse: tell the Lead which project rule should win.
 - Not chosen: zooming the board, which hides part of it, and offering only 12x12 on phones, where cells are still under 30 px.
 - When: CARO-01. Until then phones place with one tap.
 - Reverse: change the 32 px limit, or set it to 0 to turn this off.
+
+### D-32 Hidden tab during a rolling billiards shot (Q-13)
+
+- Date: 2026-12-30.
+- Question: QA found that hiding the shooter's browser tab during a rolling shot pauses `requestAnimationFrame`, stalling both clients in an online match (`qa-report.md`, Q-13). What is the expected behaviour?
+- Chosen:
+  1. **Local modes (solo and shared-device, BIDA-04a / BIDA-05)**: When the tab is hidden during a shot and returns, the shot runner fast-forwards remaining simulation steps synchronously without replaying intermediate collision sounds, producing the exact deterministic result (AC-46). No opponent is blocked.
+  2. **Online client-simulated mode (temporary, BIDA-04b)**: When `document.visibilityState` transitions to `hidden` while a shot is rolling on the shooter's client, the shooter settles the remaining shot steps synchronously (or via a background-safe timer fallback) and broadcasts the settled state immediately so the opponent is never stalled. As a fallback (aligned with the reload rule in BIDA-04b), if the waiting client does not receive the settled state within 5 s after its own local simulation finishes, it broadcasts the deterministic settled state itself.
+  3. **Online server-decided mode (BIDA-08)**: The server simulates and broadcasts the authoritative settled state immediately upon receiving the shot, eliminating tab-visibility stalls permanently.
+- Why: avoids breaking deterministic physics while preventing one hidden tab from freezing a live two-player match.
+- Reverse: remove the client-side hidden-tab catch-up once BIDA-08 is the sole online path.
+
+### D-33 Parallel Wave 2 execution for Word Games alongside Billiards
+
+- Date: 2026-12-30.
+- Question: D-20 deferred Word Duel, Word Grid, and Vocab Blitz until after billiards, but FE capacity is available while GAME executes the next billiards wave.
+- Chosen: Allow FE to implement `WORD-01`, `WORD-02`, and `WORD-03` in parallel with BE (`PLAT-06`) and GAME (`BIDA-03`, `BIDA-06`, `BIDA-05` core) under strict disjoint file boundaries defined in `wave-2-plan.md`. Billiards remains P1 priority; word games use the already-typed `RealtimeEvent` payloads (`starterWord`, `questions`) in `src/shared/types/room.ts` without modifying shared room hooks until `FND-05` lands.
+- Why: maximizes conflict-free parallel throughput across BE, FE, and GAME without delaying billiards.
+- Reverse: hold FE on foundation/billiards items only.
