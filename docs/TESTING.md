@@ -62,9 +62,23 @@ describe("Animal Chess Rules", () => {
 
 ## 4. Test Execution Commands
 
-- Run all unit tests:
-  `bun test`
+- Run all unit and simulation tests:
+  `bun run test` (or `bun test`)
+- Run simulation and bot-versus-bot suites:
+  `bun run test:sim`
+- Run TypeScript typecheck (including `*.test.ts` files):
+  `bun run typecheck` (or `bunx tsc --noEmit`)
 - Run specific game test:
   `bun test src/features/animal-chess`
 - Watch mode:
   `bun test --watch`
+
+---
+
+## 5. Seeded Simulation & Bot-vs-Bot Harness
+
+Shared simulation utilities live under `tests/sim/`:
+
+- `tests/sim/seeded-rng.ts`: deterministic mulberry32 PRNG (`createSeededRng`).
+- `tests/sim/self-play.ts`: generic single-rule self-play runner (`runMatch`, `runSeries`, `saveFailure`, `loadSavedSeeds`).
+- `tests/sim/bot-match.ts`: generic two-bot match and pairing runner (`runBotMatch`, `runBotPairing`, `replaySavedBotSeeds`) that supports alternating first seats, enforces turn limits, checks rule invariants, and writes failing seeds to `tests/seeds/<game>-<seed>.json`.

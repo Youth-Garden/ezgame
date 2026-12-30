@@ -1161,12 +1161,15 @@ describe("werewolf-rules — Tier A roles", () => {
         (player) => player.role === WerewolfRole.EXECUTIONER,
       );
       expect(executioner).toBeDefined();
+      if (!executioner) {
+        throw new Error("Expected an executioner player");
+      }
       const derived = deriveExecutionerTarget(
         match.state.players.map((player) => player.id),
         deriveWerewolfRoles(12, seed),
         seed,
       );
-      expect(derived).toBe(executioner?.executionerTargetId);
+      expect(derived).toBe(executioner.executionerTargetId);
       const target = match.state.players.find(
         (player) => player.id === derived,
       );
