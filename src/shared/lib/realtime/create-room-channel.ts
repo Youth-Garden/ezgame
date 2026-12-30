@@ -47,7 +47,8 @@ export class UnavailableRoomChannel<
 
   updatePresence(): void {}
 
-  async send(): Promise<boolean> {
+  async send(event?: TEvent): Promise<boolean> {
+    void event;
     return false;
   }
 
