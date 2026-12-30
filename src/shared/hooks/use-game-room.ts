@@ -81,6 +81,7 @@ export function useGameRoom<TEvent extends RealtimeEventLike = RealtimeEvent>({
 
   const [hasOpponentEverJoined, setHasOpponentEverJoined] = useState(false);
   const isGameOverRef = useRef(false);
+  const [isGameOver, setIsGameOver] = useState(false);
   const [isGameStarted, setIsGameStarted] = useState(false);
   const isHost = myRole === PlayerRole.HOST;
   const sendEventRef = useRef<(event: TEvent) => Promise<void>>(async () => {});
@@ -112,6 +113,7 @@ export function useGameRoom<TEvent extends RealtimeEventLike = RealtimeEvent>({
     onResetGame?.();
     setIsGameStarted(true);
     isGameOverRef.current = false;
+    setIsGameOver(false);
     dismissResultDialog();
     await sendSharedEvent({
       type: RealtimeEventType.REMATCH_ACCEPT,
@@ -131,6 +133,7 @@ export function useGameRoom<TEvent extends RealtimeEventLike = RealtimeEvent>({
       latestWinnerRef.current = currentWinner;
       if (currentWinner) {
         isGameOverRef.current = true;
+        setIsGameOver(true);
       }
       presentResultDialog({
         winner: currentWinner,
@@ -155,6 +158,7 @@ export function useGameRoom<TEvent extends RealtimeEventLike = RealtimeEvent>({
       ) {
         setIsGameStarted(true);
         isGameOverRef.current = false;
+        setIsGameOver(false);
         if (event.type === RealtimeEventType.REMATCH_ACCEPT) {
           onResetGame?.();
           dismissResultDialog();
@@ -183,16 +187,26 @@ export function useGameRoom<TEvent extends RealtimeEventLike = RealtimeEvent>({
   const {
     isOpponentOnline,
     opponentProfile,
-    sendEvent,
+    sendEvent: sendRealtimeEvent,
     isSupabaseConfigured,
     expectedOpponentRole,
+    transportKind,
+    channelStatus,
   } = useRoomRealtime<TEvent>({
     roomCode,
     myRole,
     profile: myProfile,
+    isInMatch: isGameStarted && !isGameOver,
     onRoleAssigned: (newRole) => setMyRole(newRole),
     onEventReceived: handleInternalEventReceived,
   });
+
+  const sendEvent = useCallback(
+    async (event: TEvent): Promise<void> => {
+      await sendRealtimeEvent(event);
+    },
+    [sendRealtimeEvent],
+  );
 
   const startGame = useCallback(async () => {
     setIsGameStarted(true);
@@ -293,6 +307,8 @@ export function useGameRoom<TEvent extends RealtimeEventLike = RealtimeEvent>({
     opponentProfile,
     expectedOpponentRole,
     isSupabaseConfigured,
+    transportKind,
+    channelStatus,
     sendEvent,
     sendEventRef,
     showResultDialog,

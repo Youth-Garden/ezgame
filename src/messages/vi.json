@@ -42,7 +42,8 @@
     "inviteFriendTitle": "Mời bạn bè vào phòng",
     "shareText": "Vào chơi {game} cùng mình nhé! Phòng: #{code}",
     "scanQrPrompt": "Quét mã để vào chơi ngay",
-    "quickShareVia": "Chia sẻ nhanh qua"
+    "quickShareVia": "Chia sẻ nhanh qua",
+    "localInviteNotice": "Chế độ cục bộ: đường dẫn này chỉ hoạt động ở tab khác trên cùng trình duyệt."
   },
   "lobby": {
     "tagline": "Đấu Trí Trực Tuyến",
@@ -292,7 +293,7 @@
       "needMorePlayers": "Cần ít nhất {min} người chơi để bắt đầu",
       "host": "Chủ phòng",
       "joining": "Đang kết nối vào phòng...",
-      "offline": "Chưa cấu hình Realtime nên không chơi multiplayer được. Kiểm tra lại Supabase.",
+      "offline": "Trình duyệt này không hỗ trợ chơi trực tuyến.",
       "addBot": "Thêm bot",
       "revealRoles": "Hiện tất cả role",
       "removeBot": "Xóa bot",
@@ -471,6 +472,9 @@
     "soundOff": "Âm thanh tắt",
     "clickToCopyCode": "Sao chép mã phòng",
     "offline": "Ngoại tuyến",
+    "localBrowserOnly": "Chỉ trên trình duyệt này",
+    "reconnecting": "Đang kết nối lại",
+    "transportUnavailable": "Trình duyệt này không hỗ trợ chơi trực tuyến.",
     "checkAlert": "⚡ CHIẾU TƯỚNG!",
     "timeFoul": "Lượt chuyển do hết thời gian",
     "nextWordMustStartWith": "Từ tiếp theo phải bắt đầu bằng",

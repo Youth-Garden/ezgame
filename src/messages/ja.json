@@ -42,7 +42,8 @@
     "inviteFriendTitle": "友達をルームに招待",
     "shareText": "{game}を一緒にプレイしましょう！ルーム: #{code}",
     "scanQrPrompt": "QRコードをスキャンしてすぐに対戦",
-    "quickShareVia": "SNSで素早くシェア"
+    "quickShareVia": "SNSで素早くシェア",
+    "localInviteNotice": "ローカルモード：このリンクはこのブラウザの別のタブでのみ動作します。"
   },
   "lobby": {
     "tagline": "オンライン対戦",
@@ -292,7 +293,7 @@
       "needMorePlayers": "開始には最低 {min} 人が必要です",
       "host": "ホスト",
       "joining": "ルームに接続中...",
-      "offline": "リアルタイムが設定されていないため、マルチプレイを開始できません。Supabaseの設定を確認してください。",
+      "offline": "このブラウザではオンライン対戦を利用できません。",
       "addBot": "ボットを追加",
       "revealRoles": "全ロールを表示",
       "removeBot": "ボットを削除",
@@ -471,6 +472,9 @@
     "soundOff": "サウンドオフ",
     "clickToCopyCode": "ルームコードをコピー",
     "offline": "オフライン",
+    "localBrowserOnly": "このブラウザのみ",
+    "reconnecting": "再接続中",
+    "transportUnavailable": "このブラウザではオンライン対戦を利用できません。",
     "checkAlert": "⚡ 王手!",
     "timeFoul": "時間切れによるターン交代",
     "nextWordMustStartWith": "次の単語の頭文字",

@@ -42,7 +42,8 @@
     "inviteFriendTitle": "Invite Friends to Play",
     "shareText": "Join me for a game of {game}! Room: #{code}",
     "scanQrPrompt": "Scan QR code to join immediately",
-    "quickShareVia": "Quick share via"
+    "quickShareVia": "Quick share via",
+    "localInviteNotice": "Local mode: this link only works in another tab of this browser."
   },
   "lobby": {
     "tagline": "Online PvP Gaming",
@@ -292,7 +293,7 @@
       "needMorePlayers": "Need at least {min} players to start",
       "host": "Host",
       "joining": "Connecting to the room...",
-      "offline": "Realtime is not configured, so multiplayer cannot start. Check the Supabase setup.",
+      "offline": "Online play is not available in this browser.",
       "addBot": "Add bot",
       "revealRoles": "Reveal roles",
       "removeBot": "Remove bot",
@@ -471,6 +472,9 @@
     "soundOff": "Sound off",
     "clickToCopyCode": "Click to copy room code",
     "offline": "Offline",
+    "localBrowserOnly": "This browser only",
+    "reconnecting": "Reconnecting",
+    "transportUnavailable": "Online play is not available in this browser.",
     "checkAlert": "⚡ CHECK!",
     "timeFoul": "Turn passed due to timeout",
     "nextWordMustStartWith": "Next Word Must Start With",

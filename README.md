@@ -10,15 +10,14 @@ Designed with **Feature-Sliced Design (FSD)** architecture and a **Zero Configur
 
 ### Case 1: Try It on Your Own Machine (No Setup Required)
 
-- **Pass & Play Mode**: Two people sit side by side sharing one screen and mouse. Just toggle `"Local Mode: ON"`.
-- **Two Tabs on the Same Machine**: Open 2 browser tabs (tab 1 creates a room, tab 2 opens the invite link). The game syncs automatically via the browser's `BroadcastChannel` API — **no Supabase account or database needed**.
+- **Two Tabs in One Browser**: Open two tabs of the same browser profile on the same origin (tab 1 creates a room, tab 2 opens the invite link). When Supabase is not configured, EzGame selects the local `BroadcastChannel` transport automatically — **no Supabase account or database needed**.
+- **Scope of Local Transport**: Local mode works only between tabs of one browser profile on the same origin. The room header shows a "This browser only" badge and the invite dialog notes that the link works only in another tab of that browser. If Supabase is configured, the app always stays on Supabase and retries on disconnect instead of falling back to local mode.
 - **How to Run**:
   ```bash
-  cd d:\learn\ezgame
   bun install
   bun run dev
   ```
-  Access: [http://localhost:3000](http://localhost:3000) and you're playing!
+  Access: [http://localhost:3000](http://localhost:3000) and open a second tab to play.
 
 ---
 

@@ -64,7 +64,23 @@ function listenTo(
 
 export function createBrowserLocalEnvironment(): LocalChannelEnvironment {
   return {
-    createBroadcastChannel: (name) => new BroadcastChannel(name),
+    createBroadcastChannel: (name) => {
+      const channel = new BroadcastChannel(name);
+      return {
+        get onmessage() {
+          return channel.onmessage as
+            | ((message: { data: unknown }) => void)
+            | null;
+        },
+        set onmessage(
+          handler: ((message: { data: unknown }) => void) | null,
+        ) {
+          channel.onmessage = handler;
+        },
+        postMessage: (message) => channel.postMessage(message),
+        close: () => channel.close(),
+      };
+    },
     createConnectionId: () =>
       `conn_${Math.random().toString(36).substring(2, 11)}`,
     now: () => Date.now(),

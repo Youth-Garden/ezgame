@@ -1,16 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import type { RealtimeChannel } from "@supabase/supabase-js";
-import { getSupabaseClient, isSupabaseConfigured } from "@/shared/lib/supabase";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getAvatarUrl, type AvatarStyle } from "@/shared/lib/avatar";
+import {
+  ChannelStatus,
+  TransportKind,
+  computeRoomSeats,
+  createRoomChannel,
+  findSeatedOpponent,
+  getOrCreateClientId,
+  getTransportKind,
+  renewClientId,
+  type RoomChannel,
+} from "@/shared/lib/realtime";
+import { useAppStore } from "@/shared/store/app.store";
 import {
   PlayerRole,
   type PlayerPresence,
+  type PlayerProfile,
   type RealtimeEvent,
   type RealtimeEventLike,
-  type PlayerProfile,
 } from "@/shared/types";
-import { getAvatarUrl, type AvatarStyle } from "@/shared/lib/avatar";
+import { clearRoomRole } from "@/shared/utils/room-role";
 
 interface UseRoomRealtimeOptions<
   TEvent extends RealtimeEventLike = RealtimeEvent,
@@ -18,19 +29,12 @@ interface UseRoomRealtimeOptions<
   roomCode: string;
   myRole: PlayerRole;
   profile?: PlayerProfile;
+  isInMatch?: boolean;
   onRoleAssigned?: (assignedRole: PlayerRole) => void;
   onEventReceived?: (event: TEvent) => void;
 }
 
-function getOrCreateClientId(): string {
-  if (typeof window === "undefined") return "client_ssr";
-  let id = window.sessionStorage.getItem("client_id");
-  if (!id) {
-    id = `client_${Math.random().toString(36).substring(2, 9)}`;
-    window.sessionStorage.setItem("client_id", id);
-  }
-  return id;
-}
+const OPPONENT_OFFLINE_GRACE_MS = 4000;
 
 export function useRoomRealtime<
   TEvent extends RealtimeEventLike = RealtimeEvent,
@@ -38,28 +42,41 @@ export function useRoomRealtime<
   roomCode,
   myRole,
   profile,
+  isInMatch = false,
   onRoleAssigned,
   onEventReceived,
 }: UseRoomRealtimeOptions<TEvent>) {
   const [peers, setPeers] = useState<PlayerPresence[]>([]);
-  const [isChannelReady, setIsChannelReady] = useState(false);
-  const [isConfigured] = useState(() => isSupabaseConfigured());
+  const [transportKind] = useState<TransportKind>(() => getTransportKind());
+  const [channelStatus, setChannelStatus] = useState<ChannelStatus>(() =>
+    transportKind === TransportKind.NONE
+      ? ChannelStatus.CLOSED
+      : ChannelStatus.CONNECTING,
+  );
+  const [clientId, setClientId] = useState(() => getOrCreateClientId());
 
-  const [clientId] = useState(() => getOrCreateClientId());
-  const channelRef = useRef<RealtimeChannel | null>(null);
+  const channelRef = useRef<RoomChannel<TEvent> | null>(null);
   const eventHandlerRef = useRef(onEventReceived);
   const onRoleAssignedRef = useRef(onRoleAssigned);
   const profileRef = useRef(profile);
   const myRoleRef = useRef(myRole);
-  const disconnectTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const requestedRoleRef = useRef<PlayerRole>(myRole);
+  const lastSentRoleRef = useRef<PlayerRole>(myRole);
+  const isInMatchRef = useRef(isInMatch);
+  const seatedOpponentIdRef = useRef<string | undefined>(undefined);
+  const disconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Always keep refs synced without triggering channel teardown
   useEffect(() => {
     myRoleRef.current = myRole;
   }, [myRole]);
 
   useEffect(() => {
     profileRef.current = profile;
+    channelRef.current?.updatePresence({
+      name: profile?.name,
+      avatarSeed: profile?.avatarSeed,
+      avatarStyle: profile?.avatarStyle,
+    });
   }, [profile]);
 
   useEffect(() => {
@@ -70,250 +87,159 @@ export function useRoomRealtime<
     onRoleAssignedRef.current = onRoleAssigned;
   }, [onRoleAssigned]);
 
-  const expectedOpponentRole: PlayerRole =
-    myRole === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
+  const seats = useMemo(() => computeRoomSeats(peers), [peers]);
 
-  // Immediate presence check from active peers
-  const hasOpponentInPeers = useMemo(() => {
-    return peers.some(
-      (peer) =>
-        peer.id !== clientId &&
-        (peer.role === expectedOpponentRole ||
-          peer.role !== myRole ||
-          peers.length >= 2),
-    );
-  }, [peers, expectedOpponentRole, myRole, clientId]);
-
-  // Debounced isOpponentOnline with a 4-second grace period to prevent flickering during transient socket drops / F5
-  const [isOpponentOnline, setIsOpponentOnline] = useState(hasOpponentInPeers);
+  const opponentPresence = useMemo(
+    () => findSeatedOpponent(peers, seats, clientId),
+    [peers, seats, clientId],
+  );
 
   useEffect(() => {
-    if (hasOpponentInPeers) {
-      if (disconnectTimerRef.current) {
-        clearTimeout(disconnectTimerRef.current);
-        disconnectTimerRef.current = null;
+    isInMatchRef.current = isInMatch;
+    if (isInMatch) {
+      if (opponentPresence) {
+        seatedOpponentIdRef.current = opponentPresence.id;
       }
-      setIsOpponentOnline(true);
     } else {
-      // Don't immediately drop the game, give 4 seconds grace period for heartbeat / re-sync
-      if (!disconnectTimerRef.current) {
-        disconnectTimerRef.current = setTimeout(() => {
-          setIsOpponentOnline(false);
-          disconnectTimerRef.current = null;
-        }, 4000);
-      }
+      seatedOpponentIdRef.current = undefined;
     }
-  }, [hasOpponentInPeers]);
+    channelRef.current?.updatePresence({
+      inMatch: isInMatch,
+      opponentId: isInMatch ? seatedOpponentIdRef.current : undefined,
+    });
+  }, [isInMatch, opponentPresence]);
 
-  // Clean up timer on unmount
+  const [isOpponentOnline, setIsOpponentOnline] = useState(false);
+
   useEffect(() => {
     return () => {
       if (disconnectTimerRef.current) {
         clearTimeout(disconnectTimerRef.current);
+        disconnectTimerRef.current = null;
       }
     };
   }, []);
 
-  // Extract opponent profile from presence peers
-  const opponentPresence = useMemo(() => {
-    return (
-      peers.find(
-        (peer) => peer.role === expectedOpponentRole && peer.id !== clientId,
-      ) || peers.find((peer) => peer.id !== clientId)
-    );
-  }, [peers, expectedOpponentRole, clientId]);
+  const expectedOpponentRole: PlayerRole =
+    myRole === PlayerRole.HOST ? PlayerRole.GUEST : PlayerRole.HOST;
 
   const opponentProfile = useMemo(() => {
     if (!opponentPresence) return null;
     const seed = opponentPresence.avatarSeed || opponentPresence.id;
     const style =
       (opponentPresence.avatarStyle as AvatarStyle) || "bottts-neutral";
+    const opponentRole =
+      seats.roles.get(opponentPresence.id) ?? expectedOpponentRole;
     return {
-      name: opponentPresence.name || `Player ${expectedOpponentRole}`,
+      name: opponentPresence.name || `Player ${opponentRole}`,
       avatarUrl: getAvatarUrl(style, seed),
-      role: opponentPresence.role,
+      role: opponentRole,
     };
-  }, [opponentPresence, expectedOpponentRole]);
+  }, [opponentPresence, seats, expectedOpponentRole]);
 
-  // Handle Supabase Realtime Channel
   useEffect(() => {
-    if (!roomCode || !isConfigured) return;
+    if (!roomCode) return;
 
     let active = true;
+    const store = useAppStore.getState();
+    store.setTransportKind(transportKind);
 
-    const supabase = getSupabaseClient();
-    const channelName = `room-${roomCode}`;
-    const channel = supabase.channel(channelName, {
-      config: {
-        private: false,
-        presence: {
-          key: clientId,
-        },
-        broadcast: {
-          self: false,
-          ack: true,
-        },
+    const channel = createRoomChannel<TEvent>(roomCode, {
+      onPeers: (nextPeers) => {
+        if (!active) return;
+        setPeers(nextPeers);
+        const nextSeats = computeRoomSeats(nextPeers);
+        const nextOpponent = findSeatedOpponent(nextPeers, nextSeats, clientId);
+        if (nextOpponent) {
+          if (disconnectTimerRef.current) {
+            clearTimeout(disconnectTimerRef.current);
+            disconnectTimerRef.current = null;
+          }
+          setIsOpponentOnline(true);
+        } else if (!disconnectTimerRef.current) {
+          disconnectTimerRef.current = setTimeout(() => {
+            setIsOpponentOnline(false);
+            disconnectTimerRef.current = null;
+          }, OPPONENT_OFFLINE_GRACE_MS);
+        }
+
+        const assignedRole = nextSeats.roles.get(clientId);
+        if (!assignedRole) return;
+
+        if (assignedRole !== myRoleRef.current) {
+          onRoleAssignedRef.current?.(assignedRole);
+        }
+        // Keep a waiting visitor's requested player role in presence so a
+        // free seat reaches them; only update presence when seated.
+        if (
+          assignedRole !== PlayerRole.SPECTATOR &&
+          assignedRole !== lastSentRoleRef.current
+        ) {
+          requestedRoleRef.current = assignedRole;
+          lastSentRoleRef.current = assignedRole;
+          channel.updatePresence({ role: assignedRole });
+        }
+      },
+      onEvent: (event) => {
+        if (!active) return;
+        eventHandlerRef.current?.(event);
+      },
+      onStatus: (status) => {
+        if (!active) return;
+        setChannelStatus(status);
+        useAppStore.getState().setChannelStatus(status);
+      },
+      onClientIdTaken: () => {
+        if (!active) return;
+        active = false;
+        channel.leave();
+        channelRef.current = null;
+        clearRoomRole(roomCode);
+        const nextClientId = renewClientId();
+        setClientId(nextClientId);
       },
     });
 
     channelRef.current = channel;
+    lastSentRoleRef.current = requestedRoleRef.current;
 
-    const syncPeers = async () => {
-      if (!active) return;
-      const presenceState = channel.presenceState<PlayerPresence>();
-      const currentPeers: PlayerPresence[] = [];
-      Object.values(presenceState).forEach((presences) => {
-        presences.forEach((peer) => currentPeers.push(peer));
-      });
-      setPeers(currentPeers);
-
-      // Auto-assign roles: first arrival gets random X/O, second arrival gets the other role
-      const otherPlayers = currentPeers.filter((p) => p.id !== clientId);
-      const existingPeer = otherPlayers[0];
-
-      if (existingPeer && existingPeer.role) {
-        // There is already a player in the room: give me the opposite role.
-        // Only resolve an actual conflict (same role on both clients, which
-        // can happen because the initial role is random), and break the tie
-        // deterministically by clientId: only the client with the larger id
-        // yields. Without the tie-break both clients flip at the same time
-        // (HOST,HOST -> GUEST,GUEST -> HOST,HOST ...) and presence churns.
-        const oppositeRole =
-          existingPeer.role === PlayerRole.HOST
-            ? PlayerRole.GUEST
-            : PlayerRole.HOST;
-        if (
-          myRoleRef.current === existingPeer.role &&
-          myRoleRef.current !== PlayerRole.SPECTATOR &&
-          clientId > existingPeer.id
-        ) {
-          onRoleAssignedRef.current?.(oppositeRole);
-          await channel.track({
-            id: clientId,
-            role: oppositeRole,
-            joinedAt: Date.now(),
-            name: profileRef.current?.name,
-            avatarSeed: profileRef.current?.avatarSeed,
-            avatarStyle: profileRef.current?.avatarStyle,
-          });
-        }
-      }
-    };
-
-    channel
-      .on("presence", { event: "sync" }, syncPeers)
-      .on("presence", { event: "join" }, ({ newPresences }) => {
-        if (!active) return;
-        const incoming = newPresences as unknown as PlayerPresence[];
-        setPeers((prev) => {
-          const ids = new Set(prev.map((peer) => peer.id));
-          const added = incoming.filter((peer) => !ids.has(peer.id));
-          return [...prev, ...added];
-        });
-
-        // Fast handshake role assignment on immediate join. Same clientId
-        // tie-break as in syncPeers: only the larger clientId yields, so
-        // the two clients never flip roles simultaneously.
-        const otherPeer = incoming.find((p) => p.id !== clientId);
-        if (
-          otherPeer &&
-          otherPeer.role &&
-          myRoleRef.current === otherPeer.role &&
-          clientId > otherPeer.id
-        ) {
-          const oppositeRole =
-            otherPeer.role === PlayerRole.HOST
-              ? PlayerRole.GUEST
-              : PlayerRole.HOST;
-          onRoleAssignedRef.current?.(oppositeRole);
-          channel
-            .track({
-              id: clientId,
-              role: oppositeRole,
-              joinedAt: Date.now(),
-              name: profileRef.current?.name,
-              avatarSeed: profileRef.current?.avatarSeed,
-              avatarStyle: profileRef.current?.avatarStyle,
-            })
-            .catch(() => {});
-        }
-      })
-      .on("presence", { event: "leave" }, ({ leftPresences }) => {
-        if (!active) return;
-        const leftIds = new Set(
-          (leftPresences as unknown as PlayerPresence[]).map((peer) => peer.id),
-        );
-        setPeers((prev) => prev.filter((peer) => !leftIds.has(peer.id)));
-      })
-      .on("broadcast", { event: "game_event" }, ({ payload }) => {
-        if (!active) return;
-        console.log("[Realtime] Received game_event:", payload);
-        if (payload) {
-          // Supabase broadcast payloads are untyped: this is the single
-          // transport cast, everything downstream is typed as TEvent.
-          eventHandlerRef.current?.(payload as TEvent);
-        }
-      })
-      .subscribe(async (status, err) => {
-        console.log(
-          `[Realtime] Subscription status for ${channelName}:`,
-          status,
-          err || "",
-        );
-        if (status === "SUBSCRIBED") {
-          setIsChannelReady(true);
-          await channel.track({
-            id: clientId,
-            role: myRoleRef.current,
-            joinedAt: Date.now(),
-            name: profileRef.current?.name,
-            avatarSeed: profileRef.current?.avatarSeed,
-            avatarStyle: profileRef.current?.avatarStyle,
-          });
-        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          // Attempt graceful re-subscribe on connection failure
-          console.warn(
-            `[Realtime] Socket issue (${status}). Retrying subscription...`,
-          );
-          setTimeout(() => {
-            if (active && channelRef.current) {
-              channelRef.current.subscribe();
-            }
-          }, 2000);
-        }
-      });
+    channel.join({
+      id: clientId,
+      role: requestedRoleRef.current,
+      joinedAt: Date.now(),
+      name: profileRef.current?.name,
+      avatarSeed: profileRef.current?.avatarSeed,
+      avatarStyle: profileRef.current?.avatarStyle,
+      inMatch: isInMatchRef.current,
+      opponentId: isInMatchRef.current
+        ? seatedOpponentIdRef.current
+        : undefined,
+    });
 
     return () => {
       active = false;
-      if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
+      channel.leave();
+      if (channelRef.current === channel) {
         channelRef.current = null;
       }
+      useAppStore.getState().setChannelStatus(null);
     };
-  }, [roomCode, isConfigured, clientId]);
+  }, [roomCode, clientId, transportKind]);
 
-  const sendEvent = useCallback(
-    async (event: TEvent) => {
-      if (isConfigured && channelRef.current) {
-        console.log("[Realtime] Sending game_event:", event);
-        const resp = await channelRef.current.send({
-          type: "broadcast",
-          event: "game_event",
-          payload: event,
-        });
-        console.log("[Realtime] Send response status:", resp);
-      }
-    },
-    [isConfigured],
-  );
+  const sendEvent = useCallback(async (event: TEvent): Promise<boolean> => {
+    if (!channelRef.current) return false;
+    return channelRef.current.send(event);
+  }, []);
 
   return {
     peers,
     isOpponentOnline,
     opponentProfile,
-    isChannelReady,
+    isChannelReady: channelStatus === ChannelStatus.READY,
     sendEvent,
-    isSupabaseConfigured: isConfigured,
+    isSupabaseConfigured: transportKind === TransportKind.SUPABASE,
     expectedOpponentRole,
+    transportKind,
+    channelStatus,
   };
 }

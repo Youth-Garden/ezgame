@@ -60,10 +60,10 @@ ezgame/
 
 ### Realtime Gameplay
 
-- Two network modes:
-  1. **Local Dev Mode**: Browser `BroadcastChannel` — works between tabs on the same machine without any backend.
-  2. **Supabase Realtime**: WebSocket Broadcast & Presence for cross-machine, cross-network play.
-- Opponent online/offline presence indicators.
+- Two network transports behind the shared `RoomChannel` interface (`src/shared/lib/realtime/`):
+  1. **Local Transport (`BroadcastChannel`)**: Selected automatically when Supabase is not configured. Works between tabs of the same browser profile on the same origin, with presence heartbeats, duplicated-tab recovery, and deterministic two-player seating.
+  2. **Supabase Realtime**: Selected whenever Supabase environment variables are configured. Uses WebSocket Broadcast and Presence for cross-machine, cross-network play. Never falls back to local mode on connection failure; retries with a "Reconnecting" status.
+- Opponent online/offline presence indicators with reload grace periods.
 
 ### Game: Caro (Gomoku 15x15)
 

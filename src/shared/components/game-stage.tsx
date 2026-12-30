@@ -1,10 +1,20 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { type CSSProperties, type ReactNode } from "react";
 import { GameActionBar } from "@/shared/components/game-action-bar";
 import { GAME_BOARD_MAX_WIDTH } from "@/shared/components/game-board";
 import { PageTransition } from "@/shared/components/page-transition";
 import { RoomHeader } from "@/shared/components/room-header";
+import { Button } from "@/shared/components/ui/button";
+import { RouteEnum } from "@/shared/constants/routes";
+import {
+  ChannelStatus,
+  TransportKind,
+} from "@/shared/lib/realtime/room-channel";
+import { cn } from "@/shared/lib/utils";
+import { useAppStore } from "@/shared/store/app.store";
 import { type BoardGrid } from "@/shared/types/board";
 import { GameType } from "@/shared/types/room";
 
@@ -40,6 +50,13 @@ export function GameStage({
   tray,
   children,
 }: GameStageProps) {
+  const router = useRouter();
+  const tGame = useTranslations("game");
+  const tNav = useTranslations("nav");
+  const transportKind = useAppStore((state) => state.transportKind);
+  const channelStatus = useAppStore((state) => state.channelStatus);
+  const isUnavailable = transportKind === TransportKind.NONE;
+  const isReconnecting = channelStatus === ChannelStatus.RECONNECTING;
   const maxWidth = `${GAME_BOARD_MAX_WIDTH[gameType]}px`;
   const stageStyle = {
     "--board-max": maxWidth,
@@ -83,9 +100,26 @@ export function GameStage({
           </div>
           <section
             data-game-type={gameType}
-            className="game-shell-board flex flex-col items-center justify-center"
+            inert={isReconnecting || undefined}
+            className={cn(
+              "game-shell-board flex flex-col items-center justify-center",
+              isReconnecting && "pointer-events-none opacity-60",
+            )}
           >
-            {boardGrid ? (
+            {isUnavailable ? (
+              <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl bg-card p-6 text-center">
+                <p className="text-sm font-medium text-foreground">
+                  {tGame("transportUnavailable")}
+                </p>
+                <Button
+                  variant="default"
+                  size="default"
+                  onClick={() => router.push(RouteEnum.HOME)}
+                >
+                  {tNav("backToLobby")}
+                </Button>
+              </div>
+            ) : boardGrid ? (
               <div className="game-board-box shrink-0">{children}</div>
             ) : (
               <div className="flex min-h-0 w-full max-w-(--board-max) flex-1 flex-col gap-2">

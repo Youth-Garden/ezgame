@@ -30,6 +30,10 @@ import {
 } from "./invite-share-dialog";
 import { RoomCodeButton } from "./room-code-button";
 import { RoomHeaderActions } from "./room-header-actions";
+import {
+  TransportNotice,
+  getTransportNotice,
+} from "@/shared/lib/realtime/room-channel";
 import { cn } from "@/shared/lib/utils";
 import { useAppStore } from "@/shared/store/app.store";
 import { GameType } from "@/shared/types/room";
@@ -55,10 +59,10 @@ export function RoomHeader({
   isInShell = false,
 }: RoomHeaderProps) {
   const router = useRouter();
-  const isSupabaseConfigured = useAppStore(
-    (state) => state.isSupabaseConfigured,
-  );
+  const transportKind = useAppStore((state) => state.transportKind);
+  const channelStatus = useAppStore((state) => state.channelStatus);
   const setIsPageExiting = useAppStore((state) => state.setIsPageExiting);
+  const transportNotice = getTransportNotice(transportKind, channelStatus);
   const tGame = useTranslations("game");
   const tNav = useTranslations("nav");
   const [presentConfirmDialog] = usePortal<ConfirmDialogData>(ConfirmDialog);
@@ -184,7 +188,25 @@ export function RoomHeader({
 
             <RoomCodeButton roomCode={roomCode} />
 
-            {!isSupabaseConfigured && (
+            {transportNotice === TransportNotice.LOCAL_ONLY && (
+              <Badge
+                variant="secondary"
+                size="sm"
+                className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 shrink-0"
+              >
+                {tGame("localBrowserOnly")}
+              </Badge>
+            )}
+            {transportNotice === TransportNotice.RECONNECTING && (
+              <Badge
+                variant="warning"
+                size="sm"
+                className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 shrink-0"
+              >
+                {tGame("reconnecting")}
+              </Badge>
+            )}
+            {transportNotice === TransportNotice.UNAVAILABLE && (
               <Badge
                 variant="destructive"
                 size="sm"
