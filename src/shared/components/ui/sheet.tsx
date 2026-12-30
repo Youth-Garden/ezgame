@@ -164,7 +164,7 @@ export function SheetContent({
         <button
           type="button"
           onClick={() => onOpenChange?.(false)}
-          className="absolute top-4 right-4 rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus:outline-none cursor-pointer"
+          className="absolute top-4 right-4 rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus:outline-none cursor-pointer pointer-coarse:top-1.5 pointer-coarse:right-1.5 pointer-coarse:size-[44px] pointer-coarse:flex pointer-coarse:items-center pointer-coarse:justify-center"
           aria-label="Close"
         >
           <X className="h-4 w-4" />

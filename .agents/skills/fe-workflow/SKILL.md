@@ -31,30 +31,22 @@ This guide specifies the mandatory frontend engineering standards, design system
 Every game board page must follow this layout skeleton:
 
 ```tsx
-<div className="min-h-screen bg-background text-foreground flex flex-col font-game">
-  <RoomHeader
-    roomCode={roomCode}
-    gameTitle={title}
-    gameType={gameType}
-    myRole={myRole}
-    myProfile={myProfile}
-    opponentProfile={opponentProfile}
-    onRandomizeAvatar={randomizeAvatar}
-    isOpponentOnline={isOpponentOnline}
-    isGameActive={isGameActive}
-    onSurrender={promptSurrender}
-  />
-  <main className="flex-1 flex flex-col items-center justify-center p-2 sm:p-4 w-full">
-    <div className="w-full sm:w-fit flex flex-col items-center justify-center">
-      <div className="hidden sm:flex w-full h-8 items-center justify-end gap-2 mb-2">
-        {/* Optional Action Bar */}
-      </div>
-      <div className="mb-2.5 w-full">{/* GameScoreboard */}</div>
-      <GameBoard gameType={gameType}>{/* Custom GameBoard */}</GameBoard>
-    </div>
-  </main>
-</div>
+<GameStage
+  gameType={gameType}
+  gameTitle={title}
+  roomCode={roomCode}
+  isOpponentOnline={isOpponentOnline}
+  isGameActive={isGameActive}
+  onSurrender={promptSurrender}
+  scoreboard={<MyGameScoreboard />}
+  boardGrid={MY_GAME_BOARD_GRID}
+  tray={<MyGameTray />}
+>
+  <MyGameBoard />
+</GameStage>
 ```
+
+`GameStage` owns the header, the action bar, the Stack and Side arrangements and the board size (`docs/DESIGN_SYSTEM.md` section 4). Boards fill their box; omit `boardGrid` for games without a fixed board.
 
 ## Checklist Before Finishing Any Frontend Work
 

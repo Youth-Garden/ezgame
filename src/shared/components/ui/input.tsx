@@ -42,7 +42,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           type={type}
           ref={ref}
           className={cn(
-            "w-full bg-secondary text-foreground placeholder:text-muted-foreground/60 placeholder:font-normal outline-none border-none focus:ring-1.5 focus:ring-primary transition-all font-normal",
+            "w-full pointer-coarse:min-h-11 bg-secondary text-foreground placeholder:text-muted-foreground/60 placeholder:font-normal outline-none border-none focus:ring-1.5 focus:ring-primary transition-all font-normal",
             sizeStyles[inputSize],
             rightElement && !className?.includes("pr-") && "pr-11",
             error && "focus:ring-destructive text-destructive",

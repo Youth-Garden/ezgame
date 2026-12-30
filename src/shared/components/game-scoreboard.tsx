@@ -11,6 +11,9 @@ import { SpreadPing } from "@/shared/components/spread-ping";
 /* Root Component                                                             */
 /* -------------------------------------------------------------------------- */
 
+// Stack: one row that fills the 72px slot of the shell. Side: the two players
+// and the turn stack up in the rail, so full names fit.
+
 export interface ScoreboardRootProps {
   children: ReactNode;
   className?: string;
@@ -20,7 +23,7 @@ function ScoreboardRoot({ children, className }: ScoreboardRootProps) {
   return (
     <Card
       variant="solid"
-      className={`w-full grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-3 px-2 sm:px-3 pt-1 pb-1.5 sm:py-2 rounded-2xl shadow-none border-none select-none overflow-hidden min-h-[46px] sm:min-h-[58px] ${
+      className={`w-full h-full max-h-[72px] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center side:h-auto side:max-h-none side:grid-cols-1 side:gap-1 side:py-2 gap-1.5 sm:gap-3 px-2 sm:px-3 pt-1 pb-1.5 sm:py-2 rounded-2xl shadow-none border-none select-none overflow-hidden min-h-[46px] sm:min-h-[58px] ${
         className || ""
       }`}
     >
@@ -149,7 +152,7 @@ function ScoreboardCenter({
   const t = useTranslations("game");
 
   return (
-    <div className="flex flex-col items-center justify-center shrink-0 min-w-0 px-1 sm:px-2 text-center h-[42px]">
+    <div className="flex flex-col items-center justify-center shrink-0 min-w-0 px-1 sm:px-2 text-center h-[42px] side:h-auto side:min-h-6">
       {children ? (
         children
       ) : isWaiting ? (
@@ -163,7 +166,7 @@ function ScoreboardCenter({
           <span className="truncate">{t("waiting")}</span>
         </Badge>
       ) : (
-        <div className="flex items-center justify-center animate-in fade-in duration-200">
+        <div className="flex items-center justify-center text-[11px] font-semibold sm:text-sm animate-in fade-in duration-200">
           {turnText}
         </div>
       )}

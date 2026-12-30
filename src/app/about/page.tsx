@@ -83,7 +83,7 @@ export default async function AboutPage() {
         <main className="max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 flex flex-col gap-6 sm:gap-8">
           <Link
             href={RouteEnum.HOME}
-            className="self-start text-sm font-medium text-text-secondary hover:text-foreground transition-colors"
+            className="inline-flex items-center self-start text-sm font-medium text-text-secondary pointer-coarse:min-h-11 hover:text-foreground transition-colors"
           >
             ← {tNav("backToLobby")}
           </Link>

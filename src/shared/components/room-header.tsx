@@ -3,8 +3,6 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useCopyToClipboard } from "@uidotdev/usehooks";
-import { CopyLinkButton } from "./copy-link-button";
 import { Button } from "@/shared/components/ui/button";
 import {
   Tooltip,
@@ -15,7 +13,6 @@ import { Badge } from "@/shared/components/ui/badge";
 import { sounds } from "@/shared/lib/sound-effects";
 import {
   RouteEnum,
-  formatUrl,
   getGamePlayRoute,
   getAbsoluteUrl,
 } from "@/shared/constants/routes";
@@ -31,8 +28,10 @@ import {
   InviteShareDialog,
   type InviteShareDialogData,
 } from "./invite-share-dialog";
+import { RoomCodeButton } from "./room-code-button";
+import { RoomHeaderActions } from "./room-header-actions";
+import { cn } from "@/shared/lib/utils";
 import { useAppStore } from "@/shared/store/app.store";
-
 import { GameType } from "@/shared/types/room";
 
 interface RoomHeaderProps {
@@ -42,6 +41,8 @@ interface RoomHeaderProps {
   isOpponentOnline?: boolean;
   isGameActive?: boolean;
   onSurrender?: () => void;
+  /** Inside GameStage: follows the Side layout into the rail. */
+  isInShell?: boolean;
 }
 
 export function RoomHeader({
@@ -51,6 +52,7 @@ export function RoomHeader({
   isOpponentOnline = false,
   isGameActive = false,
   onSurrender,
+  isInShell = false,
 }: RoomHeaderProps) {
   const router = useRouter();
   const isSupabaseConfigured = useAppStore(
@@ -67,8 +69,6 @@ export function RoomHeader({
   const [presentInviteDialog] =
     usePortal<InviteShareDialogData>(InviteShareDialog);
   const [soundOn, setSoundOn] = useState(sounds.isEnabled());
-  const [, copyToClipboard] = useCopyToClipboard();
-  const [copiedCode, setCopiedCode] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
@@ -120,18 +120,6 @@ export function RoomHeader({
     }
   };
 
-  const handleCopyCode = async () => {
-    try {
-      await copyToClipboard(roomCode);
-      setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 2000);
-    } catch {
-      navigator.clipboard?.writeText(roomCode);
-      setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 2000);
-    }
-  };
-
   const toggleSound = () => {
     const nextState = !soundOn;
     sounds.setEnabled(nextState);
@@ -141,6 +129,10 @@ export function RoomHeader({
   const invitePath = getGamePlayRoute(gameType, roomCode);
   const inviteUrl = getAbsoluteUrl(invitePath);
 
+  const openRules = () => presentRulesDialog({ gameType, gameTitle });
+  const openInvite = () =>
+    presentInviteDialog({ roomCode, inviteUrl, gameTitle });
+
   const handleOpenMobileSheet = () => {
     presentMobileSheet({
       roomCode,
@@ -149,17 +141,23 @@ export function RoomHeader({
       isFullscreen,
       onToggleSound: toggleSound,
       onToggleFullscreen: toggleFullscreen,
-      onOpenRules: () => presentRulesDialog({ gameType, gameTitle }),
-      onOpenShare: () =>
-        presentInviteDialog({ roomCode, inviteUrl, gameTitle }),
+      onOpenRules: openRules,
+      onOpenShare: openInvite,
       onSurrender,
       canSurrender: isGameActive,
     });
   };
 
   return (
-    <header className="w-full bg-background/80 backdrop-blur-md px-3 sm:px-4 py-2 sm:py-2.5 sticky top-0 z-30 select-none">
-      <div className="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+    <header
+      className={cn(
+        "sticky top-0 z-30 flex h-[56px] w-full shrink-0 items-center bg-background/80 backdrop-blur-md select-none",
+        isInShell
+          ? "px-1 side:static side:col-start-2 side:row-start-1 side:px-0"
+          : "px-3 sm:px-4",
+      )}
+    >
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 sm:gap-3">
         {/* Left: Back & Game Info */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Tooltip>
@@ -180,38 +178,11 @@ export function RoomHeader({
           </Tooltip>
 
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="font-bold text-xs sm:text-base text-foreground tracking-tight truncate max-w-[110px] sm:max-w-none">
+            <span className="font-bold text-xs sm:text-base text-foreground tracking-tight truncate">
               {gameTitle}
             </span>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleCopyCode}
-                  className="h-7 sm:h-8 px-2 sm:px-3 font-mono text-[10px] sm:text-[11px] gap-1 sm:gap-1.5 font-medium shrink-0"
-                >
-                  <span>#{roomCode}</span>
-                  {copiedCode ? (
-                    <Icons
-                      name="check"
-                      size={12}
-                      className="text-emerald-500 animate-in zoom-in-75 duration-150"
-                    />
-                  ) : (
-                    <Icons
-                      name="copy"
-                      size={12}
-                      className="text-muted-foreground group-hover:text-foreground transition-colors"
-                    />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {tGame("clickToCopyCode")}
-              </TooltipContent>
-            </Tooltip>
+            <RoomCodeButton roomCode={roomCode} />
 
             {!isSupabaseConfigured && (
               <Badge
@@ -228,7 +199,7 @@ export function RoomHeader({
         {/* Right: Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Mobile: Compact 3-dots sheet trigger (visible on mobile, hidden on sm+) */}
-          <div className="block sm:hidden">
+          <div className={cn("sm:hidden", isInShell && "side:block")}>
             <Button
               variant="secondary"
               size="icon-sm"
@@ -240,100 +211,20 @@ export function RoomHeader({
           </div>
 
           {/* Desktop & Tablet: Full action buttons (hidden on mobile, flex on sm+) */}
-          <div className="hidden sm:flex items-center gap-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="secondary"
-                  size="icon-sm"
-                  onClick={() => presentRulesDialog({ gameType, gameTitle })}
-                  aria-label="Game Rules & Guide"
-                >
-                  <Icons name="book" size={16} className="text-foreground" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {tGame("gameRules")}
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="secondary"
-                  size="icon-sm"
-                  onClick={toggleFullscreen}
-                  aria-label={
-                    isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"
-                  }
-                >
-                  <Icons
-                    name={isFullscreen ? "minimize" : "maximize"}
-                    size={16}
-                    className="text-foreground"
-                  />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="secondary"
-                  size="icon-sm"
-                  onClick={toggleSound}
-                >
-                  {soundOn ? (
-                    <Icons
-                      name="volume2"
-                      size={16}
-                      className="text-foreground"
-                    />
-                  ) : (
-                    <Icons
-                      name="volumex"
-                      size={16}
-                      className="text-muted-foreground"
-                    />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {soundOn ? "Mute audio" : "Enable audio"}
-              </TooltipContent>
-            </Tooltip>
-
-            {/* Invite / Share Dialog Trigger Button with Tooltip */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={() =>
-                    presentInviteDialog({
-                      roomCode,
-                      inviteUrl,
-                      gameTitle,
-                    })
-                  }
-                  className="gap-2 text-xs font-semibold"
-                >
-                  <Icons name="share" size={14} />
-                  <span>
-                    {tNav("inviteFriends", { defaultMessage: "Mời bạn" })}
-                  </span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" align="end">
-                {tNav("inviteFriendsTooltip", {
-                  defaultMessage:
-                    "Mời bạn bè cùng chơi qua mã QR hoặc đường dẫn",
-                })}
-              </TooltipContent>
-            </Tooltip>
+          <div
+            className={cn(
+              "hidden items-center gap-2 sm:flex",
+              isInShell && "side:hidden",
+            )}
+          >
+            <RoomHeaderActions
+              isFullscreen={isFullscreen}
+              soundOn={soundOn}
+              onOpenRules={openRules}
+              onToggleFullscreen={toggleFullscreen}
+              onToggleSound={toggleSound}
+              onOpenInvite={openInvite}
+            />
           </div>
         </div>
       </div>

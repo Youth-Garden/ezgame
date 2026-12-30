@@ -40,7 +40,7 @@ export type PlayerRole = "X" | "O" | "SPECTATOR";
    - Use explicit identifiers (`event`, `player`, `position`, `index`, `result`).
 4. Button Usage:
    - Never override button visual tokens manually with custom classes.
-   - Always supply standard `variant` (`default`, `secondary`, `outline`, `ghost`, `subtle`, `destructive`) and `size` (`default`, `sm`, `lg`, `icon`, `icon-sm`).
+   - Always supply standard `variant` (`default`, `secondary`, `outline`, `ghost`, `subtle`, `destructive`) and `size` (`default`, `sm`, `lg`, `icon`, `icon-sm`; `cell` for board cells only).
 
 ---
 
@@ -50,7 +50,7 @@ Whenever a new game is introduced into EzGame, the following 8 architectural tou
 
 1. **Enum Registry** (`@/shared/types/room.ts`):
    - Add the game enum value to `export enum GameType` (e.g., `WORD_DUEL = "word-duel"`).
-   - Define board dimensions in `GAME_BOARD_MAX_WIDTH` (`Record<GameType, string>`).
+   - Add the maximum board width in px to `GAME_BOARD_MAX_WIDTH` (`@/shared/components/game-board.tsx`, the only width table) and a `BoardGrid` in the game's `config/`.
 
 2. **Route Definitions** (`@/shared/constants/routes.ts`):
    - Add the route constant to `RouteEnum` (e.g., `WORD_DUEL_PLAY = "/play/word-duel/:code"`).
@@ -66,7 +66,7 @@ Whenever a new game is introduced into EzGame, the following 8 architectural tou
 5. **Feature Sliced Design Slice** (`@/features/[game-name]/`):
    - `components/`: UI components (board, scoreboard, action items). Each component must not exceed 300 lines. Scoreboards must inherit base contracts from `@/shared/types/scoreboard.ts`.
    - `hooks/`: Game state and engine hook (e.g., `use-[game]-game.ts`).
-   - `pages/`: Page component with the `-page.tsx` suffix (e.g., `word-duel-play-page.tsx`). Must render `<RoomHeader>` with exact `gameType` and mount the scoreboard clearly on stage above `<GameBoard>`.
+   - `pages/`: Page component with the `-page.tsx` suffix (e.g., `word-duel-play-page.tsx`). Must render `<GameStage>` with the exact `gameType`, `scoreboard` and `boardGrid`; it includes the header and the action bar.
    - `types/`: Domain-specific types and event enums.
    - `config/`: Constants and default time configurations.
 

@@ -28,14 +28,14 @@ export function WordChainTimeline({
   }, [chainHistory, currentWord]);
 
   return (
-    <div className="w-full flex-1 flex flex-col items-center justify-between p-4 bg-card rounded-2xl select-none min-h-[300px] max-h-[460px] overflow-hidden">
+    <div className="w-full min-h-0 flex-1 flex flex-col items-center p-3 sm:p-4 side:p-2 bg-card rounded-2xl select-none overflow-hidden">
       {/* Current Target Focus Showcase */}
-      <div className="w-full flex flex-col items-center justify-center py-3 border-b border-border/40">
+      <div className="w-full shrink-0 flex flex-col items-center justify-center pb-2 border-b border-border/40">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           {t("nextWordMustStartWith")}
         </span>
-        <div className="flex items-center gap-2 mt-2">
-          <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center text-2xl font-bold uppercase">
+        <div className="flex items-center gap-2 mt-1">
+          <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center text-2xl font-bold uppercase">
             {targetLetter}
           </div>
         </div>
@@ -44,7 +44,7 @@ export function WordChainTimeline({
       {/* Word History Bubble Stream */}
       <div
         ref={scrollRef}
-        className="w-full flex-1 overflow-y-auto space-y-2.5 py-4 px-2 scrollbar-thin scrollbar-thumb-muted-foreground/20"
+        className="w-full min-h-0 flex-1 overflow-y-auto space-y-2.5 py-2 px-2 scrollbar-thin scrollbar-thumb-muted-foreground/20"
       >
         {chainHistory.map((item) => {
           const isMine = item.player === myRole;

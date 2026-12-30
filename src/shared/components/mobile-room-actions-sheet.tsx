@@ -90,7 +90,11 @@ export function MobileRoomActionsSheet({
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
-      <SheetContent side="bottom" showCloseButton={true} className="space-y-4">
+      <SheetContent
+        side="bottom"
+        showCloseButton={true}
+        className="flex max-h-dvh flex-col gap-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] side:gap-3 side:pt-4"
+      >
         <SheetHeader>
           <div className="flex items-center gap-2">
             <SheetTitle>{t("roomActions")}</SheetTitle>
@@ -99,7 +103,7 @@ export function MobileRoomActionsSheet({
               size="sm"
               onClick={handleCopyCode}
               aria-label={t("clickToCopyCode")}
-              className="h-7 px-2.5 font-mono text-xs gap-1.5 font-semibold !bg-secondary !text-secondary-foreground hover:!bg-secondary/80"
+              className="font-mono gap-1.5 font-semibold"
             >
               <span>#{roomCode}</span>
               {copiedCode ? (
@@ -120,7 +124,7 @@ export function MobileRoomActionsSheet({
         </SheetHeader>
 
         {/* Action List */}
-        <div className="space-y-2">
+        <div className="grid min-h-0 grid-cols-1 gap-2 overflow-y-auto side:grid-cols-2">
           {onOpenRules && (
             <Button
               variant="secondary"
@@ -143,16 +147,13 @@ export function MobileRoomActionsSheet({
           {/* Toggle Sound */}
           <div className="flex items-center justify-between h-11 px-4 rounded-xl bg-secondary text-secondary-foreground text-xs font-semibold select-none">
             <span className="flex items-center gap-2.5">
-              <Icons
-                name={localSoundOn ? "volume-on" : "volume-off"}
-                size={16}
-              />
+              <Icons name={localSoundOn ? "volume2" : "volumex"} size={16} />
               <span>{localSoundOn ? t("soundOn") : t("soundOff")}</span>
             </span>
             <Switch
               checked={localSoundOn}
               onCheckedChange={handleSoundToggle}
-              aria-label={t("toggleSound")}
+              aria-label={tNav("toggleSound")}
             />
           </div>
 

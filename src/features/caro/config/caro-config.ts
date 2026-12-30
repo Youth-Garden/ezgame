@@ -1,4 +1,5 @@
 import { BaseGameConfig } from "@/shared/constants/game-config";
+import { type BoardGrid } from "@/shared/types/board";
 import { GameType } from "@/shared/types/room";
 
 /**
@@ -22,3 +23,5 @@ export const DEFAULT_CARO_CONFIG: CaroGameConfig = {
   boardSize: 15,
   winConsecutiveCount: 5,
 };
+
+export const CARO_BOARD_FRAME: BoardGrid["frame"] = { narrow: 10, wide: 16 };

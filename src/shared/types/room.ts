@@ -29,19 +29,6 @@ export enum GameType {
   VOCAB_BLITZ = "vocab-blitz",
 }
 
-export const GAME_BOARD_MAX_WIDTH: Record<GameType, string> = {
-  [GameType.CARO]: "max-w-[540px]",
-  [GameType.XIANGQI]: "max-w-[540px]",
-  [GameType.CHESS]: "max-w-[540px]",
-  [GameType.ANIMAL_CHESS]: "max-w-[560px]",
-  [GameType.WEREWOLF]: "max-w-[640px]",
-  [GameType.BIDA]: "max-w-[720px]",
-  [GameType.TICTACTOE]: "max-w-[420px]",
-  [GameType.WORD_DUEL]: "max-w-[540px]",
-  [GameType.WORD_GRID]: "max-w-[540px]",
-  [GameType.VOCAB_BLITZ]: "max-w-[540px]",
-};
-
 export interface RoomData {
   id: string;
   code: string;

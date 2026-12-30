@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { GameStage } from "@/shared/components/game-stage";
-import { GameActionBar } from "@/shared/components/game-action-bar";
 import {
   GameType,
   GameWinner,
@@ -12,7 +11,10 @@ import {
 } from "@/shared/types/room";
 import { useGameRoom } from "@/shared/hooks/use-game-room";
 import { useTurnTimer } from "@/shared/hooks/use-turn-timer";
-import { DEFAULT_XIANGQI_CONFIG } from "../config/xiangqi-config";
+import {
+  DEFAULT_XIANGQI_CONFIG,
+  XIANGQI_BOARD_GRID,
+} from "../config/xiangqi-config";
 import { useXiangqiGame } from "../hooks/use-xiangqi-game";
 import { XiangqiBoard } from "../components/xiangqi-board";
 import { XiangqiScoreboard } from "../components/xiangqi-scoreboard";
@@ -190,35 +192,27 @@ export function XiangqiPlayPage() {
       isOpponentOnline={isOpponentOnline}
       isGameActive={isOpponentOnline && !winner}
       onSurrender={promptSurrender}
-      mainClassName="max-w-[1440px] mx-auto"
-      hud={
-        <>
-          <GameActionBar
-            canSurrender={Boolean(isOpponentOnline && !winner)}
-            onSurrender={promptSurrender}
-            maxWidthClass="w-full"
-            className="hidden sm:flex mb-2"
-          />
-          <XiangqiScoreboard
-            currentTurn={currentTurn}
-            myRole={myRole}
-            myColor={myColor}
-            winner={winner}
-            myProfile={myProfile}
-            opponentProfile={opponentProfile}
-            isOpponentOnline={isOpponentOnline}
-            timeLeft={timeLeft}
-            timeFraction={timeFraction}
-            isTimerWarning={isWarning}
-            isInCheckColor={isInCheckColor}
-            capturedByRed={capturedByRed}
-            capturedByBlack={capturedByBlack}
-            isGameStarted={isGameStarted}
-            isHost={isHost}
-            onStartGame={startGame}
-          />
-        </>
+      scoreboard={
+        <XiangqiScoreboard
+          currentTurn={currentTurn}
+          myRole={myRole}
+          myColor={myColor}
+          winner={winner}
+          myProfile={myProfile}
+          opponentProfile={opponentProfile}
+          isOpponentOnline={isOpponentOnline}
+          timeLeft={timeLeft}
+          timeFraction={timeFraction}
+          isTimerWarning={isWarning}
+          isInCheckColor={isInCheckColor}
+          capturedByRed={capturedByRed}
+          capturedByBlack={capturedByBlack}
+          isGameStarted={isGameStarted}
+          isHost={isHost}
+          onStartGame={startGame}
+        />
       }
+      boardGrid={XIANGQI_BOARD_GRID}
     >
       <XiangqiBoard
         board={board}

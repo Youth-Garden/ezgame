@@ -23,7 +23,7 @@ export function GameActionBar({
 
   return (
     <div
-      className={`w-full ${maxWidthClass} h-8 flex items-center justify-between gap-2 select-none ${className}`}
+      className={`w-full ${maxWidthClass} h-8 pointer-coarse:h-11 flex items-center justify-between gap-2 select-none ${className}`}
     >
       <div>{leftContent}</div>
 

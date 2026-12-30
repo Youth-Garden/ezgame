@@ -2,8 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { GameStage } from "@/shared/components/game-stage";
-
-import { GameActionBar } from "@/shared/components/game-action-bar";
 import {
   GameType,
   PlayerRole,
@@ -106,33 +104,33 @@ export function WordDuelPlayPage() {
       isOpponentOnline={isOpponentOnline}
       isGameActive={!winner && isOpponentOnline}
       onSurrender={promptSurrender}
-      boardClassName="gap-3"
-      transitionClassName="select-none"
-      hud={
-        <>
-          <GameActionBar
-            canSurrender={Boolean(isOpponentOnline && !winner)}
-            onSurrender={promptSurrender}
-            maxWidthClass="w-full"
-            className="hidden sm:flex mb-2"
-          />
-          <WordDuelScoreboard
-            currentTurn={currentTurn}
-            myRole={myRole}
-            winner={winner}
-            lives={lives}
-            scores={scores}
-            myProfile={myProfile}
-            opponentProfile={opponentProfile}
-            isOpponentOnline={isOpponentOnline}
-            timeLeft={timeLeft}
-            timeFraction={timeFraction}
-            isTimerWarning={isWarning}
-            isGameStarted={isGameStarted}
-            isHost={isHost}
-            onStartGame={handleStartGame}
-          />
-        </>
+      scoreboard={
+        <WordDuelScoreboard
+          currentTurn={currentTurn}
+          myRole={myRole}
+          winner={winner}
+          lives={lives}
+          scores={scores}
+          myProfile={myProfile}
+          opponentProfile={opponentProfile}
+          isOpponentOnline={isOpponentOnline}
+          timeLeft={timeLeft}
+          timeFraction={timeFraction}
+          isTimerWarning={isWarning}
+          isGameStarted={isGameStarted}
+          isHost={isHost}
+          onStartGame={handleStartGame}
+        />
+      }
+      tray={
+        <WordInputBar
+          expectedLetter={targetLetter}
+          isMyTurn={isMyTurn}
+          disabled={!isGameStarted || !isOpponentOnline || Boolean(winner)}
+          isOpponentOnline={isOpponentOnline}
+          onSubmitWord={(word) => submitWord(word, timeLeft)}
+          errorMessage={errorMessage}
+        />
       }
     >
       <WordChainTimeline
@@ -140,15 +138,6 @@ export function WordDuelPlayPage() {
         currentWord={currentWord}
         targetLetter={targetLetter}
         myRole={myRole}
-      />
-
-      <WordInputBar
-        expectedLetter={targetLetter}
-        isMyTurn={isMyTurn}
-        disabled={!isGameStarted || !isOpponentOnline || Boolean(winner)}
-        isOpponentOnline={isOpponentOnline}
-        onSubmitWord={(word) => submitWord(word, timeLeft)}
-        errorMessage={errorMessage}
       />
     </GameStage>
   );

@@ -212,7 +212,7 @@ export const WerewolfPlayPage: React.FC = () => {
   return (
     <PageTransition
       variant="scale"
-      className={`min-h-screen bg-background text-foreground flex flex-col font-game transition-colors duration-700 ${isNightPhase ? "dark" : ""}`}
+      className={`min-h-dvh bg-background text-foreground flex flex-col font-game transition-colors duration-700 ${isNightPhase ? "dark" : ""}`}
     >
       <RoomHeader
         roomCode={roomCode}

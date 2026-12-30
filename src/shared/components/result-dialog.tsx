@@ -76,11 +76,11 @@ export function ResultDialog({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onDismiss?.()}>
       <DialogContent
         showCloseButton={false}
-        className="sm:w-[460px] sm:max-w-[460px] flex flex-col items-center text-center p-6 sm:p-9 relative overflow-visible bg-transparent backdrop-blur-none border-none shadow-none"
+        className="sm:w-[460px] sm:max-w-[460px] flex flex-col items-center text-center p-6 sm:p-9 side:p-4 relative overflow-visible bg-transparent backdrop-blur-none border-none shadow-none"
       >
         <DialogHeader className="items-center text-center relative z-10 w-full">
           {/* Trophy / Icon container - Clean and focused with subtle radial ambient glow */}
-          <div className="relative mb-4 flex items-center justify-center mx-auto">
+          <div className="relative mb-4 side:mb-1 flex items-center justify-center mx-auto">
             {/* Subtle soft gradient ambient glow behind the icon */}
             <div
               className={cn(
@@ -96,7 +96,7 @@ export function ResultDialog({
             />
 
             {/* Icon enlarged and perfectly centered in container */}
-            <div className="transform hover:scale-105 transition-all duration-300 drop-shadow-md relative z-10 flex items-center justify-center">
+            <div className="transform hover:scale-105 transition-all duration-300 drop-shadow-md relative z-10 flex items-center justify-center side:[&_svg]:size-[88px]">
               {isMeWinner ? (
                 <Icons name="victory-3d" size={120} />
               ) : isDraw ? (
@@ -109,7 +109,7 @@ export function ResultDialog({
 
           <DialogTitle
             className={cn(
-              "text-3xl sm:text-4xl font-extrabold tracking-tight mb-8 font-game select-none",
+              "text-3xl sm:text-4xl font-extrabold tracking-tight mb-8 side:mb-4 font-game select-none",
               isMeWinner &&
                 "bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(245,158,11,0.5)]",
               isDraw &&
@@ -128,7 +128,7 @@ export function ResultDialog({
         </DialogHeader>
 
         {/* Action Buttons */}
-        <div className="w-full flex flex-col gap-3 relative z-10 px-2 sm:px-4">
+        <div className="w-full flex flex-col gap-3 relative z-10 px-2 sm:px-4 side:flex-row side:px-0">
           {reason !== "opponent_left" && (
             <>
               {isRematchRequestedByOpponent ? (

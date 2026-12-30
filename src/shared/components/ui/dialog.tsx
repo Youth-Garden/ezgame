@@ -128,13 +128,13 @@ export function DialogContent({
         // Mobile layout: either auto bottom-sheet or fullScreen slide from right
         isFullScreen
           ? "h-full max-h-[100dvh] rounded-none sm:rounded-3xl"
-          : "rounded-t-3xl rounded-b-none max-h-[92vh] overflow-y-auto",
+          : "rounded-t-3xl rounded-b-none max-h-[92dvh] overflow-y-auto",
         !className?.includes("p-") &&
           !className?.includes("pb-") &&
           !isFullScreen &&
           "pb-8",
         // Desktop Dialog: căn giữa, modal nổi bo góc đều đặn, mặc định 448px (cho phép override qua className)
-        "sm:h-auto sm:rounded-3xl sm:max-h-[90vh]",
+        "sm:h-auto sm:rounded-3xl sm:max-h-[90dvh]",
         !className?.includes("p-") && !className?.includes("pb-") && "sm:pb-6",
         !className?.includes("sm:w-") &&
           !className?.includes("sm:max-w-") &&
@@ -157,7 +157,7 @@ export function DialogContent({
         <button
           type="button"
           onClick={() => onOpenChange?.(false)}
-          className="absolute top-4 right-4 rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus:outline-none cursor-pointer z-10"
+          className="absolute top-4 right-4 rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus:outline-none cursor-pointer z-10 pointer-coarse:top-1.5 pointer-coarse:right-1.5 pointer-coarse:size-[44px] pointer-coarse:flex pointer-coarse:items-center pointer-coarse:justify-center"
           aria-label="Close"
         >
           <X className="h-4 w-4" />

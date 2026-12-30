@@ -93,7 +93,7 @@ export function MatchStartVsDialog({
         className="sm:max-w-lg text-center"
       >
         {/* Game Title Header */}
-        <span className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-primary mb-6 animate-pulse block">
+        <span className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-primary mb-6 side:mb-3 animate-pulse block">
           {data.gameTitle || t("matchReady")} • {t("gameStarting")}
         </span>
 
@@ -111,7 +111,7 @@ export function MatchStartVsDialog({
                   {isXiangqi ? "R" : isChess ? "♔" : isBida ? "1" : "X"}
                 </span>
               }
-              className={`w-20 h-20 sm:w-24 sm:h-24 rounded-3xl ring-4 shadow-2xl bg-neutral-900 ${
+              className={`w-20 h-20 sm:w-24 sm:h-24 side:w-20 side:h-20 rounded-3xl ring-4 shadow-2xl bg-neutral-900 ${
                 isXiangqi
                   ? "ring-rose-500"
                   : isChess
@@ -150,7 +150,7 @@ export function MatchStartVsDialog({
                   {isXiangqi ? "B" : isChess ? "♚" : isBida ? "2" : "O"}
                 </span>
               }
-              className={`w-20 h-20 sm:w-24 sm:h-24 rounded-3xl ring-4 shadow-2xl bg-neutral-900 ${
+              className={`w-20 h-20 sm:w-24 sm:h-24 side:w-20 side:h-20 rounded-3xl ring-4 shadow-2xl bg-neutral-900 ${
                 isXiangqi
                   ? "ring-slate-600 dark:ring-slate-400"
                   : isChess
@@ -172,7 +172,7 @@ export function MatchStartVsDialog({
         </div>
 
         {/* Bottom Status bar */}
-        <div className="mt-8 flex items-center justify-center gap-2">
+        <div className="mt-8 side:mt-4 flex items-center justify-center gap-2">
           <SpreadPing variant="emerald" size="sm" />
           <span className="text-xs font-semibold text-muted-foreground">
             {t("connectingMatch")}

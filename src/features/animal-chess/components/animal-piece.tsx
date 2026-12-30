@@ -35,7 +35,7 @@ export const AnimalPieceView = memo(function AnimalPieceView({
     >
       {/* Distinct Team Base Pedestal under figurine */}
       <div
-        className={`absolute bottom-0.5 w-[88%] h-[18px] rounded-full transition-all duration-150 ${
+        className={`absolute bottom-0.5 w-[88%] h-[24%] rounded-full transition-all duration-150 ${
           isBlue
             ? "bg-sky-500/45 ring-2 ring-sky-400/85 group-hover:bg-sky-500/60 shadow-[0_3px_8px_rgba(14,165,233,0.45)]"
             : "bg-rose-500/45 ring-2 ring-rose-400/85 group-hover:bg-rose-500/60 shadow-[0_3px_8px_rgba(244,63,94,0.45)]"
@@ -45,7 +45,7 @@ export const AnimalPieceView = memo(function AnimalPieceView({
       {/* Compact Circular Rank Badge (1-8) */}
       {showRank && (
         <span
-          className={`absolute top-0.5 right-0.5 size-4 sm:size-5 rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-black leading-none border border-white/90 shadow-xs z-20 pointer-events-none ${
+          className={`absolute top-0.5 right-0.5 size-[clamp(12px,var(--board-cell,64px)*0.28,20px)] rounded-full flex items-center justify-center text-[length:clamp(8px,var(--board-cell,64px)*0.16,11px)] font-black leading-none border border-white/90 shadow-xs z-20 pointer-events-none ${
             isBlue ? "bg-blue-600 text-white" : "bg-rose-600 text-white"
           }`}
         >
@@ -68,7 +68,7 @@ export const AnimalPieceView = memo(function AnimalPieceView({
       {/* Confined Localized Animal Name Tag inside token bounds */}
       {showRank && (
         <span
-          className={`absolute bottom-0 max-w-[92%] truncate px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-bold leading-none tracking-tight border border-white/85 shadow-xs z-20 pointer-events-none ${
+          className={`absolute bottom-0 max-w-[92%] truncate px-1.5 py-0.5 rounded-full text-[length:clamp(7px,var(--board-cell,64px)*0.13,9px)] font-bold leading-none tracking-tight border border-white/85 shadow-xs z-20 pointer-events-none ${
             isBlue ? "bg-blue-600 text-white" : "bg-rose-600 text-white"
           }`}
         >
