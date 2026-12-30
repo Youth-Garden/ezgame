@@ -29,6 +29,32 @@
    - Scratching the cue ball while pocketing the 8-ball on the same shot.
    - Knocking the 8-ball off the table.
 
+## Match State Machine
+
+`utils/match/` holds the complete rules as pure functions. **The page does not use them yet**: until BIDA-04 connects them it still runs `utils/bida-rules.ts`, described under "Game Rules & Progression" above. Types are in `types/match.ts`.
+
+- `createMatch(breaker, options)` and `applyAction(state, action)` in `match-machine.ts` are the entry points for solo, same-device, bot and server play. `applyAction` returns a new state or a typed `MatchRejection`; a rejection never changes the state and is never a foul.
+- The state is plain JSON. There is no React, DOM, timer or randomness inside.
+- **Shot**: `SHOOT` moves to `ROLLING` and stores `pendingShot`. Whoever runs the physics answers with `SHOT_SETTLED`, the same `shotId` and a `ShotReport`. The rules use only that report and the table before the shot.
+- **Clock**: the driver owns the timer. It restarts it when `clockId` changes, stops it when `isClockRunning` is false, and sends `TIME_EXPIRED` with the `clockId` it was timing. Moving the cue ball does not restart it.
+- **Phases**: `BREAK`, `BALL_IN_HAND`, `AIMING`, `ROLLING`, `CHOOSING_GROUP`, `BREAK_DECISION`, `GAME_OVER`.
+
+| File | Content |
+|---|---|
+| `table-geometry.ts` | Head string, cue ball placement, respotting, balls resting on a cushion |
+| `foul-rules.ts` | Fouls in their fixed order, legal break |
+| `group-rules.ts` | Groups, legal targets, pocket call, 8-ball result |
+| `settle-shot.ts` | Applies a report: who plays next and in which phase |
+| `match-flow.ts` | New rack, end of a turn, 20 dry turns, ball in hand |
+| `match-machine.ts` | Actions, checks, clock, surrender, rematch |
+
+Behaviour that is easy to get wrong:
+
+- A break that reaches no cushion is a weak break, not a foul: the opponent plays on or re-racks. After a re-rack the player who chose it is the breaker, and the next rematch alternates from there.
+- A clock that expires before the break shot passes the break. At any later point it gives ball in hand anywhere, also when the player was restricted to behind the head string.
+- An 8-ball respotted after the break is not a ball that stays down, so it does not reset the count of dry turns.
+- An early 8-ball is reported as early even when the shot was also a foul.
+
 ## Online Match Flow
 
 - The shooter sends the shot, both clients simulate it, and the shooter's settled state is authoritative.

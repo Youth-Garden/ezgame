@@ -6,8 +6,9 @@ import {
   type BidaFoulCode,
   type BidaSyncPayload,
 } from "../types";
+import type { SeatRole } from "../types/match";
 
-export type SeatRole = PlayerRole.HOST | PlayerRole.GUEST;
+export type { SeatRole };
 
 export interface BidaMatchSnapshot {
   balls: BidaBall[];

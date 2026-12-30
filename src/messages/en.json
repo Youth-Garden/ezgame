@@ -444,6 +444,7 @@
       "CUE_BALL_POCKETED": "Foul: cue ball pocketed",
       "NO_BALL_HIT": "Foul: no ball hit",
       "WRONG_BALL_FIRST": "Foul: wrong ball hit first",
+      "BEHIND_HEAD_STRING": "Foul: first ball hit was behind the head string",
       "NO_CUSHION": "Foul: no ball reached a cushion",
       "SHOT_CLOCK": "Turn passed: time ran out",
       "EIGHT_BALL_EARLY": "8-ball pocketed too early",
