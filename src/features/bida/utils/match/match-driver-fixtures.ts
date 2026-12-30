@@ -6,8 +6,10 @@ import {
   type MatchAction,
   type MatchState,
   type PocketId,
+  type ShotInput,
   type TablePoint,
 } from "../../types/match";
+import { simulateShot } from "./engine-shot";
 import { createReport, type ShotOutcome } from "./match-fixtures";
 import { applyAction, createMatch } from "./match-machine";
 
@@ -55,6 +57,29 @@ export function playShot(
     type: MatchActionType.SHOT_SETTLED,
     shotId: rolling.shotCount,
     report: createReport(rolling.balls, outcome),
+  });
+}
+
+/** Shoots and lets the real engine produce the report. */
+export function playEngineShot(
+  state: MatchState,
+  input: Partial<ShotInput> & ShotChoice,
+): MatchState {
+  const rolling = expectAccepted(state, {
+    type: MatchActionType.SHOOT,
+    seat: state.turn,
+    angle: 0,
+    power: 50,
+    spinX: 0,
+    spinY: 0,
+    ...input,
+  });
+  const report = rolling.pendingShot && simulateShot(rolling.pendingShot);
+  if (!report) throw new Error("The balls did not stop");
+  return expectAccepted(rolling, {
+    type: MatchActionType.SHOT_SETTLED,
+    shotId: rolling.shotCount,
+    report,
   });
 }
 

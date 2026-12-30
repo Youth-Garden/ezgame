@@ -62,6 +62,7 @@ export function createReport(
       ballId,
       pocket: outcome.pocket ?? PocketId.TOP_RIGHT,
     })),
+    impacts: [],
     finalPositions: startBalls
       .filter((ball) => !ball.pocketed && !pocketedIds.includes(ball.id))
       .map(({ id, x, y }) => ({ id, x, y })),

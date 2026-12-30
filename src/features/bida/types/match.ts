@@ -73,6 +73,23 @@ export interface CushionContact {
   hadSeparated: boolean;
 }
 
+export enum ImpactKind {
+  BALL = "BALL",
+  CUSHION = "CUSHION",
+}
+
+/** For sound; the rules do not use it. */
+export interface ShotImpact {
+  kind: ImpactKind;
+  ballId: number;
+  /** Null for a cushion. */
+  otherBallId: number | null;
+  /** Closing speed along the line of contact, table units per second. */
+  speed: number;
+  /** Physics step in which it happened, 60 per second. */
+  step: number;
+}
+
 /** Everything the rules may know about a shot (AC-35), in order of events. */
 export interface ShotReport {
   firstContactBallId: number | null;
@@ -80,6 +97,7 @@ export interface ShotReport {
   crossedHeadStringBeforeContact: boolean;
   cushionContacts: CushionContact[];
   pocketed: Array<{ ballId: number; pocket: PocketId }>;
+  impacts: ShotImpact[];
   /** Resting place of every ball still on the table. */
   finalPositions: Array<TablePoint & { id: number }>;
 }

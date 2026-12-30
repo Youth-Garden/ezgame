@@ -6,6 +6,12 @@ import {
   TABLE_WIDTH,
 } from "./bida-physics";
 import { BIDA_PHYSICS_CONSTANTS } from "./bida-engine";
+import {
+  JAW_CONTACT_DISTANCE,
+  JAW_TIPS,
+  LEFT_RIGHT_SEGMENTS,
+  TOP_BOTTOM_SEGMENTS,
+} from "./bida-rails";
 import { BidaBall, BidaBallType } from "../types";
 
 export interface AimPoint {
@@ -52,19 +58,6 @@ const CENTER_MIN_X = PLAY_AREA.left + BALL_RADIUS;
 const CENTER_MAX_X = PLAY_AREA.right - BALL_RADIUS;
 const CENTER_MIN_Y = PLAY_AREA.top + BALL_RADIUS;
 const CENTER_MAX_Y = PLAY_AREA.bottom - BALL_RADIUS;
-
-// Cushion nose segments in ball-centre coordinates. These mirror the segment
-// tables the physics engine collides against (TOP_BOTTOM_SEGMENTS and
-// LEFT_RIGHT_SEGMENTS in bida-engine.ts, built from the rail geometry in
-// bida-cushions.ts). The gaps between segments are the pocket mouths, where
-// the edge does not reflect.
-const HORIZONTAL_RAIL_SEGMENTS: ReadonlyArray<readonly [number, number]> = [
-  [86.2, 397.5],
-  [442.5, 753.8],
-];
-const VERTICAL_RAIL_SEGMENTS: ReadonlyArray<readonly [number, number]> = [
-  [60.7, 379.3],
-];
 
 interface PocketMouth {
   pocketId: string;
@@ -203,7 +196,7 @@ export function raycastTable(
     const dist = (CENTER_MIN_Y - startY) / dirY;
     const hitX = startX + dirX * dist;
     if (
-      HORIZONTAL_RAIL_SEGMENTS.some(
+      TOP_BOTTOM_SEGMENTS.some(
         ([segStart, segEnd]) => hitX >= segStart && hitX <= segEnd,
       )
     ) {
@@ -220,7 +213,7 @@ export function raycastTable(
     const dist = (CENTER_MAX_Y - startY) / dirY;
     const hitX = startX + dirX * dist;
     if (
-      HORIZONTAL_RAIL_SEGMENTS.some(
+      TOP_BOTTOM_SEGMENTS.some(
         ([segStart, segEnd]) => hitX >= segStart && hitX <= segEnd,
       )
     ) {
@@ -237,7 +230,7 @@ export function raycastTable(
     const dist = (CENTER_MIN_X - startX) / dirX;
     const hitY = startY + dirY * dist;
     if (
-      VERTICAL_RAIL_SEGMENTS.some(
+      LEFT_RIGHT_SEGMENTS.some(
         ([segStart, segEnd]) => hitY >= segStart && hitY <= segEnd,
       )
     ) {
@@ -254,7 +247,7 @@ export function raycastTable(
     const dist = (CENTER_MAX_X - startX) / dirX;
     const hitY = startY + dirY * dist;
     if (
-      VERTICAL_RAIL_SEGMENTS.some(
+      LEFT_RIGHT_SEGMENTS.some(
         ([segStart, segEnd]) => hitY >= segStart && hitY <= segEnd,
       )
     ) {
@@ -266,6 +259,26 @@ export function raycastTable(
         pocketId: null,
       });
     }
+  }
+
+  for (const tip of JAW_TIPS) {
+    const relX = tip.x - startX;
+    const relY = tip.y - startY;
+    const proj = relX * dirX + relY * dirY;
+    const missSq = relX * relX + relY * relY - proj * proj;
+    if (proj <= 0 || missSq >= JAW_CONTACT_DISTANCE ** 2) continue;
+    const dist = proj - Math.sqrt(JAW_CONTACT_DISTANCE ** 2 - missSq);
+    const point = { x: startX + dirX * dist, y: startY + dirY * dist };
+    consider({
+      kind: "cushion",
+      dist,
+      point,
+      normal: {
+        x: (point.x - tip.x) / JAW_CONTACT_DISTANCE,
+        y: (point.y - tip.y) / JAW_CONTACT_DISTANCE,
+      },
+      pocketId: null,
+    });
   }
 
   for (const mouth of POCKET_MOUTHS) {
@@ -462,6 +475,8 @@ function integrateCueBallPath(
       curSpinX += -unitY * torqueStep;
       curSpinY += unitX * torqueStep;
     } else {
+      curVelX -= (2 / 7) * slipX;
+      curVelY -= (2 / 7) * slipY;
       const speed = Math.hypot(curVelX, curVelY);
       if (speed <= PHYSICS.STOP_SPEED) break;
       const newSpeed = Math.max(0, speed - PHYSICS.ROLLING_DECEL * dt);
